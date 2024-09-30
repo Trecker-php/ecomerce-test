@@ -22,14 +22,14 @@ const Navbar = () => {
                                     Inicio 
                                 </Link>
                                 <NavLinks />
+                                <Link className="transition duration-500 hover:text-primary-300" href="/promociones">
+                                    Promociones
+                                </Link>
                                 <Link className="transition duration-500 hover:text-primary-300" href="/tutoriales">
                                     Tutoriales
                                 </Link>
                                 <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
                                     Ubicaciones
-                                </Link>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/promociones">
-                                    Promociones
                                 </Link>
                             </div>
 

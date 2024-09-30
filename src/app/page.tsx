@@ -1,11 +1,12 @@
 'use client'
 
-import Catalog from "./catalog/CatalogSquare";
-import Navbar from "./navbar/Navbar";
-import Slider from "./slider/slider";
-import Footer from "./footer/Footer";
-import TopSellers from "./top-sellers/TopSellers";
-import Offers from "./ofertas/Offers";
+import Catalog from "./components/catalog/CatalogSquare";
+import Navbar from "./components/navbar/Navbar";
+import Slider from "./components/slider/slider";
+import Footer from "./components/footer/Footer";
+import TopSellers from "./components/top-sellers/TopSellers";
+import Informativa from "./components/informativa/Info";
+import Offers from "./components/ofertas/Offers";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       {/** Promociones idea de los lentes  */}
       <Offers />
       <TopSellers /> {/**  Idea de nike */}
+      <Informativa />
       <Footer /> 
     </div>
   );

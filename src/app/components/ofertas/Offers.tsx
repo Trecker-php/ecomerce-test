@@ -53,7 +53,7 @@ export default function ProductRecommendations() {
 
     return (
         <div className="w-full max-w-100% mx-auto p-4 bg-gray-200">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center">Lo que recomendamos</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center p-2">Lo que recomendamos</h1>
             <div className="relative">
                 <div className="flex justify-between items-center">
                     <ChevronLeftIcon className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 cursor-pointer" onClick={prevSlide} />

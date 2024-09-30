@@ -8,23 +8,23 @@ export const links = [
                 sublink: [
                     {
                         name: "Pinturas industriales",
-                        link: "/pinturas-industriales"
+                        link: "/pinturas/pinturas-industriales"
                     },
                     {
                         name: "Pinturas para el hogar",
-                        link: "/pinturas-para-el-hogar"
+                        link: "/pinturas/pinturas-para-el-hogar"
                     },
                     {
                         name: "Pinturas automotrices",
-                        link: "/pinturas-automotrices"
+                        link: "/pinturas/pinturas-automotrices"
                     },
                     {
                         name: "Pinturas para madera",
-                        link: "/pinturas-para-madera"
+                        link: "/pinturas/pinturas-para-madera"
                     },
                     {
                         name: "Pinturas para metal",
-                        link: "/pinturas-para-metal"
+                        link: "/pinturas/pinturas-para-metal"
                     }
                 ]
             },
