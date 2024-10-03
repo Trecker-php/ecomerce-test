@@ -8,93 +8,62 @@ export const links = [
                 sublink: [
                     {
                         name: "Pinturas industriales",
-                        link: "/pinturas/pinturas-industriales"
+                        link: "/c/pinturas/industriales"
                     },
                     {
                         name: "Pinturas para el hogar",
-                        link: "/pinturas/pinturas-para-el-hogar"
+                        link: "/c/pinturas/hogar"
                     },
                     {
                         name: "Pinturas automotrices",
-                        link: "/pinturas/pinturas-automotrices"
+                        link: "/c/pinturas/automotrices"
                     },
                     {
                         name: "Pinturas para madera",
-                        link: "/pinturas/pinturas-para-madera"
+                        link: "/c/pinturas/madera"
                     },
                     {
                         name: "Pinturas para metal",
-                        link: "/pinturas/pinturas-para-metal"
+                        link: "/c/pinturas/metal"
                     }
-                ]
+                ],
+                href: "/c/pinturas"
             },
             {
                 head: "Herramientas",
                 sublink: [
                     {
                         name: "Herramientas manuales",
-                        link: "/herramientas-manuales"
+                        link: "/c/herramientas/manuales"
                     },
                     {
                         name: "Herramientas electricas",
-                        link: "/herramientas-electricas"
+                        link: "/c/herramientas/electricas"
                     },
                     {
                         name: "Herramientas de medición",
-                        link: "/herramientas-de-medicion"
+                        link: "/c/herramientas/medicion"
                     }
-                ]
+                ],
+                href: "/c/herramientas"
             },
             {
                 head: "Accesorios",
                 sublink: [
                     {
                         name: "Accesorios para pintura",
-                        link: "/accesorios-para-pintura"
+                        link: "/c/accesorios/pintura"
                     },
                     {
                         name: "Accesorios para herramientas",
-                        link: "/accesorios-para-herramientas"
+                        link: "/c/accesorios/herramientas"
                     },
                     {
                         name: "Accesorios para el hogar",
-                        link: "/accesorios-para-el-hogar"
+                        link: "/c/accesorios/hogar"
                     }
-                ]
-            },
-            {
-                head: "Más",
-                sublink: [
-                    {
-                        name: "Más productos",
-                        link: "/mas-productos"
-                    },
-                    {
-                        name: "Más herramientas",
-                        link: "/mas-herramientas"
-                    },
-                    {
-                        name: "Más accesorios",
-                        link: "/mas-accesorios"
-                    }
-                ]
-            },
-            {
-                head: "Marcas",
-                sublink: [
-                    {
-                        name: "Marcas de pintura",
-                        link: "/marcas-de-pintura"
-                    },
-                    {
-                        name: "Marcas de herramientas",
-                        link: "/marcas-de-herramientas"
-                    },
-                    {
-                        name: "Marcas de accesorios",
-                        link: "/marcas-de-accesorios"
-                    }
-                ]
+                ],
+                href: "/c/accesorios"
             }
         ]
     },
