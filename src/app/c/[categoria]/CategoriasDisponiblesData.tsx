@@ -1,5 +1,3 @@
-import { title } from "process";
-
 export const CategoriasDisponiblesData = [
     {
         title: 'Pinturas',
@@ -145,7 +143,7 @@ export const CategoriasDisponiblesData = [
         subcategories: [
             {
                 category: 'Scotch',
-                href: '/c/accesorios/pintura',
+                href: '/c/accesorios/scoth',
                 products: [
                     {
                         description: 'Accesorios para pintura',
@@ -159,7 +157,7 @@ export const CategoriasDisponiblesData = [
             },
             {
                 category: 'prit',
-                href: '/c/accesorios/herramientas',
+                href: '/c/accesorios/prit',
                 products: [
                     {
                         description: 'Accesorios para herramientas',
@@ -173,7 +171,7 @@ export const CategoriasDisponiblesData = [
             },
             {
                 category: '3M',
-                href: '/c/accesorios/automotrices',
+                href: '/c/accesorios/3M',
                 products: [
                     {
                         description: 'Accesorios para automotrices',

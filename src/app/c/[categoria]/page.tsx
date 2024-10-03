@@ -14,7 +14,7 @@ const CategoriaPage = () => {
             <Navbar />
             <div className='container mx-auto px-4 py-8'>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="md:col-span-1 bg-gray-100 p-4">
+                    <div className="hidden md:block md:col-span-1 bg-gray-100 p-4">
                         <h2 className="text-xl font-semibold mb-4">Comprar por categoría</h2>
                         {CategoriasDisponiblesData.map((cat) => (
                             <div key={cat.href} className="mb-4">

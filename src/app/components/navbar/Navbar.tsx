@@ -13,13 +13,14 @@ const Navbar = () => {
             <div className={`${flexBetween} top-0 z-30 w-full py-3`}>
                 <div className={`${flexBetween} mx-auto w-5/6`}>
                     <div className={`${flexBetween} w-full gap-16`}>
-                        <img src="../../assets/logo-acuario.png" alt="logo" width='113' height='24' />
-
+                        <Link href="/">
+                        <img src="/assets/logo-acuario.png" alt="logo" width='113' height='24' />
+                        </Link>
                         {/* Modificamos el punto de quiebre a lg-custom */}
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
                             <div className={`${flexBetween} gap-8`}>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/"> 
-                                    Inicio 
+                                <Link className="transition duration-500 hover:text-primary-300" href="/">
+                                    Inicio
                                 </Link>
                                 <NavLinks />
                                 <Link className="transition duration-500 hover:text-primary-300" href="/promociones">
@@ -34,8 +35,8 @@ const Navbar = () => {
                             </div>
 
                             <div className={`${flexBetween} gap-3`}>
-                            <input type="text" placeholder="Buscar" className="bg-gray-20 rounded-md w-20"/>
-                            <MagnifyingGlassIcon className="w-6 h-6"/>
+                                <input type="text" placeholder="Buscar" className="bg-gray-20 rounded-md w-20" />
+                                <MagnifyingGlassIcon className="w-6 h-6" />
                                 <p> Registrate </p>
                                 <ShoppingCartIcon className="w-6 h-6" />
                             </div>
@@ -43,9 +44,14 @@ const Navbar = () => {
 
                         {/* Botón de menú para pantallas menores a 1140px */}
                         <div className="lg-custom:hidden flex items-center">
-                            <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
-                                {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
-                            </button>
+                            <div className={`${flexBetween} gap-3`}>
+                                <p> Registrate </p>
+                                <ShoppingCartIcon className="w-6 h-6" />
+
+                                <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                                    {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -54,8 +60,8 @@ const Navbar = () => {
             {isMenuOpen && (
                 <div className="lg-custom:hidden">
                     <div className="flex flex-col items-center gap-4 py-4">
-                        <Link className="transition duration-500 hover:text-primary-300" href="/"> 
-                            Inicio 
+                        <Link className="transition duration-500 hover:text-primary-300" href="/">
+                            Inicio
                         </Link>
                         <NavLinks />
                         <Link className="transition duration-500 hover:text-primary-300" href="/tutoriales">
@@ -68,12 +74,8 @@ const Navbar = () => {
                             Promociones
                         </Link>
                         <div className="flex items-center gap-4">
-                            <input type="text" placeholder="Buscar producto" className="bg-gray-20 p-2 rounded-md"/>
-                            <MagnifyingGlassIcon className="w-6 h-6"/>
-                        </div>
-                        <div className="flex items-center gap-8">
-                            <p> Registrate </p>
-                            <ShoppingCartIcon className="w-6 h-6" />
+                            <input type="text" placeholder="Buscar" className="bg-gray-20 rounded-md w-20" />
+                            <MagnifyingGlassIcon className="w-6 h-6" />
                         </div>
                     </div>
                 </div>

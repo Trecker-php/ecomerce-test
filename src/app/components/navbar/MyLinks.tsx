@@ -8,62 +8,62 @@ export const links = [
                 sublink: [
                     {
                         name: "Pinturas industriales",
-                        link: "/pinturas/industriales"
+                        link: "/c/pinturas/industriales"
                     },
                     {
                         name: "Pinturas para el hogar",
-                        link: "/pinturas/hogar"
+                        link: "/c/pinturas/hogar"
                     },
                     {
                         name: "Pinturas automotrices",
-                        link: "/pinturas/automotrices"
+                        link: "/c/pinturas/automotrices"
                     },
                     {
                         name: "Pinturas para madera",
-                        link: "/pinturas/madera"
+                        link: "/c/pinturas/madera"
                     },
                     {
                         name: "Pinturas para metal",
-                        link: "/pinturas/metal"
+                        link: "/c/pinturas/metal"
                     }
                 ],
-                href: "/pinturas"
+                href: "/c/pinturas"
             },
             {
                 head: "Herramientas",
                 sublink: [
                     {
                         name: "Herramientas manuales",
-                        link: "/manuales"
+                        link: "/c/herramientas/manuales"
                     },
                     {
                         name: "Herramientas electricas",
-                        link: "/electricas"
+                        link: "/c/herramientas/electricas"
                     },
                     {
                         name: "Herramientas de medición",
-                        link: "/medicion"
+                        link: "/c/herramientas/medicion"
                     }
                 ],
-                href: "/herramientas"
+                href: "/c/herramientas"
             },
             {
                 head: "Accesorios",
                 sublink: [
                     {
                         name: "Accesorios para pintura",
-                        link: "/pintura"
+                        link: "/c/accesorios/pintura"
                     },
                     {
                         name: "Accesorios para herramientas",
-                        link: "/herramientas"
+                        link: "/c/accesorios/herramientas"
                     },
                     {
                         name: "Accesorios para el hogar",
-                        link: "/hogar"
+                        link: "/c/accesorios/hogar"
                     }
                 ],
-                href: "/accesorios"
+                href: "/c/accesorios"
             }
         ]
     },
