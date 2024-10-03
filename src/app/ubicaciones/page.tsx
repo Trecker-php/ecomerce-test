@@ -11,7 +11,7 @@ const ContactDetails = () => {
                 <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28800.02586901494!2d-103.44885349273683!3d25.538269203111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x868fdb9ff3fea0a7%3A0x33fa08ff004fe952!2sPinturas%20Acuario!5e0!3m2!1sen!2smx!4v1727979933259!5m2!1sen!2smx" className="border:0 w-full" width="600" height="450" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
             </div>
             <div className="container mx-auto px-4 py-8">
-                <h1 className="text-3xl font-bold mb-8">Contact Details</h1>
+                <h1 className="text-3xl font-bold mb-8">Detalles de contacto</h1>
 
                 <div className="grid md:grid-cols-2 gap-8 mb-8">
                     <div className="bg-white p-6 rounded-lg shadow-md">
@@ -63,14 +63,24 @@ const ContactDetails = () => {
                             <input type="text" id="name" name="name" className="w-full px-3 py-2 border rounded-lg" />
                         </div>
                         <div className='mb-4'>
+                            <label htmlFor="sucursal" className="block text-gray-700 font-bold mb-2">Sucursal</label>
+                            <select id="sucursal" name="sucursal" className="w-full px-3 py-2 border rounded-lg">
+                                <option value="cuauh">Cuauhtémoc</option>
+                                <option value="calle-12">Calle 12</option>
+                                <option value="juarez">Juárez</option>
+                            </select>
+                        </div>
+                        <div className='mb-4'>
                             <label htmlFor="correo_departamento" className="block text-gray-700 font-bold mb-2">Departamento</label>
                             <select id="correo_departamento" name="correo_departamento" className="w-full px-3 py-2 border rounded-lg">
-
                                 <option value="ventas">Ventas</option>
                                 <option value="soporte">Soporte</option>
                                 <option value="facturacion">Facturación</option>
-
                             </select>
+                        </div>
+                        <div className='mb-4'>
+                            <label htmlFor="phone" className='block text-gray-700 font-bold mb-2'>Telefono</label>
+                            <input type="tel" id="phone" name="phone" className='w-full px-3 py-2 border rounded-lg' />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="email" className="block text-gray-700 font-bold mb-2">Email</label>
