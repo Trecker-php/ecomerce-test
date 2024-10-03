@@ -1,7 +1,95 @@
-export default function UbicacionesPage() {
+'use client'
+
+import React from 'react';
+import Navbar from "../components/navbar/Navbar";
+
+const ContactDetails = () => {
     return (
-        <div>
-            <h1>Ubicaciones</h1>
+        <div className="min-h-screen">
+            <Navbar />
+            <div className="rounded-lg overflow-hidden shadow-md">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28800.02586901494!2d-103.44885349273683!3d25.538269203111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x868fdb9ff3fea0a7%3A0x33fa08ff004fe952!2sPinturas%20Acuario!5e0!3m2!1sen!2smx!4v1727979933259!5m2!1sen!2smx" className="border:0 w-full" width="600" height="450" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <div className="container mx-auto px-4 py-8">
+                <h1 className="text-3xl font-bold mb-8">Contact Details</h1>
+
+                <div className="grid md:grid-cols-2 gap-8 mb-8">
+                    <div className="bg-white p-6 rounded-lg shadow-md">
+                        <h2 className="text-2xl font-semibold mb-4">Nuestra ubicacion</h2>
+                        <p className="flex items-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                            </svg>
+                            Av. Juarez 3243-OTE, Nuevo Torreón, <br />27060 Torreón, Coah.
+                        </p>
+                        <h2 className="text-2xl font-semibold mt-6 mb-4">Departamentos</h2>
+                        <p className="flex items-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                            info@example.com
+                        </p>
+                        <p className="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                            support@example.com
+                        </p>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-md">
+                        <h2 className="text-2xl font-semibold mb-4">Llamanos</h2>
+                        <p className="flex items-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                            </svg>
+                            +123 456 7890
+                        </p>
+                        <p className="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                            </svg>
+                            +123 456 7891
+                        </p>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h2 className="text-2xl font-semibold mb-4">Comunicate con nosotros</h2>
+                    <form>
+                        <div className="mb-4">
+                            <label htmlFor="name" className="block text-gray-700 font-bold mb-2">Nombre</label>
+                            <input type="text" id="name" name="name" className="w-full px-3 py-2 border rounded-lg" />
+                        </div>
+                        <div className='mb-4'>
+                            <label htmlFor="correo_departamento" className="block text-gray-700 font-bold mb-2">Departamento</label>
+                            <select id="correo_departamento" name="correo_departamento" className="w-full px-3 py-2 border rounded-lg">
+
+                                <option value="ventas">Ventas</option>
+                                <option value="soporte">Soporte</option>
+                                <option value="facturacion">Facturación</option>
+
+                            </select>
+                        </div>
+                        <div className="mb-4">
+                            <label htmlFor="email" className="block text-gray-700 font-bold mb-2">Email</label>
+                            <input type="email" id="email" name="email" className="w-full px-3 py-2 border rounded-lg" />
+                        </div>
+                        <div className="mb-4">
+                            <label htmlFor="subject" className="block text-gray-700 font-bold mb-2">Titulo</label>
+                            <input type="text" id="subject" name="subject" className="w-full px-3 py-2 border rounded-lg" />
+                        </div>
+                        <div className="mb-4">
+                            <label htmlFor="message" className="block text-gray-700 font-bold mb-2">Mensaje</label>
+                            <textarea id="message" name="message" rows={4} className="w-full px-3 py-2 border rounded-lg"></textarea>
+                        </div>
+                        <button type="submit" className="bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Enviar</button>
+                    </form>
+                </div>
+            </div>
         </div>
     );
-} 
+};
+
+export default ContactDetails;
