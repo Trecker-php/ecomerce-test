@@ -61,9 +61,13 @@ const ProductPage = () => {
                             <p className="font-semibold mb-2">SKU: {product.sku}</p>
                             <p className="font-semibold">Stock: {product.stock}</p>
                         </div>
-                        <button className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
+                        <button className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors mb-4">
                             Agregar a la bolsa de compra
                         </button>
+                         <br />
+                        <Link href={`/c/${categoria}/${subcategoria}/`}>
+                            <p className="inline-block bg-blue-500 text-white px-6 py-2 rounded-full ">Volver</p>
+                        </Link>
                     </div>
                 </div>
             </div>
