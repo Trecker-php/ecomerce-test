@@ -15,7 +15,7 @@ interface CartItemProps {
 
 
 const CartItem: React.FC<CartItemProps> = ({ name, description, color, quantity, price, image }) => {
-    const [selectedQuantity, setSelectedQuantity] = useState(1);  // Siempre comienza en 1
+    const [selectedQuantity, setSelectedQuantity] = useState(1); 
 
     const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newQuantity = parseInt(e.target.value);
@@ -63,7 +63,7 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, color, quantity,
                 <div>
                     <p className="text-sm text-green-600 font-medium">Envío gratuito</p>
                     <p className="text-sm">
-                        Llega el lun 14 de oct{' '}
+                        Llega el miercoles 16 de oct{' '}
                         <span className="underline cursor-pointer text-blue-600 hover:text-blue-800">Editar ubicación</span>
                     </p>
                 </div>
@@ -84,7 +84,7 @@ export default function ShoppingCart() {
             name: 'Pintura Verde Industrial',
             description: 'Pintura resistente para uso industrial',
             color: 'Verde',
-            quantity: 4,
+            quantity: 1,
             price: 150.00,
             image: 'https://via.placeholder.com/150'
         },
@@ -92,7 +92,7 @@ export default function ShoppingCart() {
             name: 'Pintura Roja para Exterior',
             description: 'Pintura duradera para exteriores',
             color: 'Rojo',
-            quantity: 32,
+            quantity: 1,
             price: 200.00,
             image: 'https://via.placeholder.com/150'
         },
@@ -100,7 +100,7 @@ export default function ShoppingCart() {
             name: 'Pintura Azul Marino',
             description: 'Pintura de alta calidad para interiores',
             color: 'Azul Marino',
-            quantity: 43,
+            quantity: 1,
             price: 180.00,
             image: 'https://via.placeholder.com/150'
         },
@@ -108,7 +108,7 @@ export default function ShoppingCart() {
             name: 'Pintura Blanca Mate',
             description: 'Pintura blanca con acabado mate',
             color: 'Blanco',
-            quantity: 23,
+            quantity: 1,
             price: 120.00,
             image: 'https://via.placeholder.com/150'
         },
@@ -116,7 +116,7 @@ export default function ShoppingCart() {
             name: 'Pintura Amarilla Brillante',
             description: 'Pintura brillante para detalles',
             color: 'Amarillo',
-            quantity: 4,
+            quantity: 1,
             price: 90.00,
             image: 'https://via.placeholder.com/150'
         }
@@ -133,7 +133,7 @@ export default function ShoppingCart() {
     };
 
     const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    const discount = 370.00;
+    const discount = 20;
     const total = subtotal - discount;
 
     return (
