@@ -58,6 +58,9 @@ const ProductPage = () => {
                             </p>
                         )}
                         <div className="mb-4">
+                            <p className='text-sm text-gray-600'> Categoria: {subcategoria}</p>
+                        </div>
+                        <div className="mb-4">
                             <p className="font-semibold mb-2">SKU: {product.sku}</p>
                             <p className="font-semibold">Stock: {product.stock}</p>
                         </div>
