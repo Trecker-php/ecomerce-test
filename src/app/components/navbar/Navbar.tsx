@@ -14,7 +14,7 @@ const Navbar = () => {
                 <div className={`${flexBetween} mx-auto w-5/6`}>
                     <div className={`${flexBetween} w-full gap-16`}>
                         <Link href="/">
-                        <img src="/assets/logo-acuario.png" alt="logo" width='113' height='24' />
+                            <img src="/assets/logo-acuario.png" alt="logo" width='113' height='24' />
                         </Link>
                         {/* Modificamos el punto de quiebre a lg-custom */}
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
@@ -35,18 +35,30 @@ const Navbar = () => {
                             </div>
 
                             <div className={`${flexBetween} gap-3`}>
-                                <input type="text" placeholder="Buscar" className="bg-gray-20 rounded-md w-20" />
-                                <MagnifyingGlassIcon className="w-6 h-6" />
-                                <p> Registrate </p>
-                                <ShoppingCartIcon className="w-6 h-6" />
+                                <input
+                                    type="text"
+                                    placeholder="Buscar"
+                                    className="bg-gray-20 rounded-md w-20"
+                                    id="search-input"
+                                />
+                                <MagnifyingGlassIcon
+                                    className="w-6 h-6 cursor-pointer"
+                                    onClick={() => document.getElementById('search-input')?.focus()}
+                                />
+                                <Link className="transition duration-500 hover:text-primary-300" href="/iniciar-sesion"> <p> Iniciar sesión  </p> </Link>
+                                <Link href="/carrito">
+                                    <ShoppingCartIcon className="w-6 h-6" />
+                                </Link>
                             </div>
                         </div>
 
                         {/* Botón de menú para pantallas menores a 1140px */}
                         <div className="lg-custom:hidden flex items-center">
                             <div className={`${flexBetween} gap-3`}>
-                                <p> Registrate </p>
-                                <ShoppingCartIcon className="w-6 h-6" />
+                                <Link className="transition duration-500 hover:text-primary-300" href="/iniciar-sesion"> <p> Iniciar sesión  </p> </Link>
+                                <Link href="/carrito">
+                                    <ShoppingCartIcon className="w-6 h-6" />
+                                </Link>
 
                                 <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
                                     {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
@@ -74,8 +86,16 @@ const Navbar = () => {
                             Promociones
                         </Link>
                         <div className="flex items-center gap-4">
-                            <input type="text" placeholder="Buscar" className="bg-gray-20 rounded-md w-20" />
-                            <MagnifyingGlassIcon className="w-6 h-6" />
+                            <input
+                                type="text"
+                                placeholder="Buscar"
+                                className="bg-gray-20 rounded-md w-20"
+                                id="search-input"
+                            />
+                            <MagnifyingGlassIcon
+                                className="w-6 h-6 cursor-pointer"
+                                onClick={() => document.getElementById('search-input')?.focus()}
+                            />
                         </div>
                     </div>
                 </div>
