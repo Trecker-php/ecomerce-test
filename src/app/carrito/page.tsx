@@ -1,51 +1,180 @@
 'use client'
 
-import Link from "next/link";
-import Navbar from "../components/navbar/Navbar";
+import React, { useState } from 'react';
+import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import Navbar from '../components/navbar/Navbar';
 
-export default function CarritoPage() {
+interface CartItemProps {
+    name: string;
+    description: string;
+    color: string;
+    quantity: number;
+    price: number;
+    image: string;
+}
+
+
+const CartItem: React.FC<CartItemProps> = ({ name, description, color, quantity, price, image }) => {
+    const [selectedQuantity, setSelectedQuantity] = useState(1);  // Siempre comienza en 1
+
+    const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newQuantity = parseInt(e.target.value);
+        setSelectedQuantity(newQuantity);
+    };
+
     return (
-        <>
-        <Navbar />
-        <div className="flex flex-col items-center min-h-screen p-4">
-            <div className="w-full max-w-md">
-                <h2 className="text-2xl font-bold text-center mb-6">
-                    Carrito de compras
-                </h2>
-
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-4">
-                        <img src="/assets/pintura-1.jpg" alt="Pintura 1" width='100' height='100' />
-                        <div>
-                            <h3 className="font-bold">Pintura 1</h3>
-                            <p className="text-gray-500">Descripción de la pintura 1</p>
+        <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-gray-100">
+            <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
+            <div className="flex-grow">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h3 className="font-bold text-lg mb-1">{name}</h3>
+                        <p className="text-sm text-gray-600 mb-1">{description}</p>
+                        <p className="text-sm text-gray-600 mb-2">{color}</p>
+                        <div className="flex items-center space-x-4 mb-3">
+                            <div className="flex items-center space-x-2">
+                                <span className="text-sm">Cantidad</span>
+                                <div className="relative">
+                                    <select
+                                        className="appearance-none bg-gray-100 border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm"
+                                        value={selectedQuantity}
+                                        onChange={handleQuantityChange}
+                                    >
+                                        {Array.from({ length: Math.min(quantity, 10) }, (_, i) => (
+                                            <option key={i + 1} value={i + 1}>
+                                                {i + 1}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <ChevronDownIcon className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" />
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <img src="/assets/pintura-2.jpg" alt="Pintura 2" width='100' height='100' />
-                        <div>
-                            <h3 className="font-bold">Pintura 2</h3>
-                            <p className="text-gray-500">Descripción de la pintura 2</p>
-                        </div>
-                    </div>
+                    <span className="font-bold text-lg">${(price * selectedQuantity).toLocaleString()}</span>
                 </div>
 
-                <div className="flex items-center justify-between mb-4">
-                    <span>Total</span>
-                    <span>$ 1,000.00</span>
-                </div>
-
-                <button className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 transition duration-300 mb-4">
-                    Pagar
-                </button>
-
-                <Link href="/">
-                    <button className="w-full bg-gray-300 text-black py-3 rounded font-bold hover:bg-gray-400 transition duration-300">
-                        Volver
+                <div className="flex items-center space-x-4 mb-3">
+                    <button className="flex items-center text-sm text-gray-600 hover:text-black">
+                        <TrashIcon className="w-5 h-5 mr-1" />
+                        Eliminar
                     </button>
-                </Link>
+                </div>
+                <div>
+                    <p className="text-sm text-green-600 font-medium">Envío gratuito</p>
+                    <p className="text-sm">
+                        Llega el lun 14 de oct{' '}
+                        <span className="underline cursor-pointer text-blue-600 hover:text-blue-800">Editar ubicación</span>
+                    </p>
+                </div>
+                {quantity < 5 && (
+                    <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200">
+                        <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
+                        <p className="text-sm text-yellow-800">Solo quedan algunos productos. Haz tu pedido pronto.</p>
+                    </div>
+                )}
             </div>
         </div>
+    );
+};
+
+export default function ShoppingCart() {
+    const initialCartItems = [
+        {
+            name: 'Pintura Verde Industrial',
+            description: 'Pintura resistente para uso industrial',
+            color: 'Verde',
+            quantity: 4,
+            price: 150.00,
+            image: 'https://via.placeholder.com/150'
+        },
+        {
+            name: 'Pintura Roja para Exterior',
+            description: 'Pintura duradera para exteriores',
+            color: 'Rojo',
+            quantity: 32,
+            price: 200.00,
+            image: 'https://via.placeholder.com/150'
+        },
+        {
+            name: 'Pintura Azul Marino',
+            description: 'Pintura de alta calidad para interiores',
+            color: 'Azul Marino',
+            quantity: 43,
+            price: 180.00,
+            image: 'https://via.placeholder.com/150'
+        },
+        {
+            name: 'Pintura Blanca Mate',
+            description: 'Pintura blanca con acabado mate',
+            color: 'Blanco',
+            quantity: 23,
+            price: 120.00,
+            image: 'https://via.placeholder.com/150'
+        },
+        {
+            name: 'Pintura Amarilla Brillante',
+            description: 'Pintura brillante para detalles',
+            color: 'Amarillo',
+            quantity: 4,
+            price: 90.00,
+            image: 'https://via.placeholder.com/150'
+        }
+    ];
+
+    const [cartItems, setCartItems] = useState(initialCartItems);
+
+    const handleQuantityChange = (name: string, quantity: number) => {
+        setCartItems((prevItems) =>
+            prevItems.map((item) =>
+                item.name === name ? { ...item, quantity } : item
+            )
+        );
+    };
+
+    const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const discount = 370.00;
+    const total = subtotal - discount;
+
+    return (
+        <>
+            <Navbar />
+            <div className="container mx-auto px-4 py-8 min-h-screen">
+                <div className="flex flex-col lg-custom:flex-row gap-8">
+                    <div className="lg-custom:w-2/3">
+                        <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
+                        {cartItems.map((item, index) => (
+                            <CartItem key={index} {...item} />
+                        ))}
+                    </div>
+                    <div className="lg-custom:w-1/3">
+                        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                            <h2 className="text-2xl font-bold mb-6">Resumen</h2>
+                            <div className="space-y-4 mb-6">
+                                <div className="flex justify-between">
+                                    <span>Subtotal</span>
+                                    <span>${subtotal.toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>Gastos de envío y gestión estimados</span>
+                                    <span className="font-bold text-green-600">Gratis</span>
+                                </div>
+                                <div className="flex justify-between text-green-600">
+                                    <span>Descuento total</span>
+                                    <span>-${discount.toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between font-bold text-lg pt-4 border-t">
+                                    <span>Total</span>
+                                    <span>${total.toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300">
+                                Comprar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </>
     );
 }

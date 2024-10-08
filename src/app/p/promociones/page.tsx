@@ -17,7 +17,6 @@ const PromocionesPage = () => {
                     <>
                         <h1 className="text-2xl font-bold my-4">Promociones ({subcategoriaData?.products.length})</h1>
                         <div className="flex justify-between items-center mb-4">
-                            <button className="bg-gray-200 px-4 py-2 rounded">Mostrar filtros</button>
                             <select className="bg-gray-200 px-4 py-2 rounded">
                                 <option>Ordenar por</option>
                             </select>

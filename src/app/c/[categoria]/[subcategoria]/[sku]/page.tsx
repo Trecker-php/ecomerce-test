@@ -11,6 +11,10 @@ const ProductPage = () => {
     const product = ProductosData.flatMap(category => category.products).find(p => p.sku === sku);
     const [selectedImage, setSelectedImage] = useState(product ? product.img[0] : '');
 
+    const showProduct = (sku: number) => {
+        alert('Producto agregado a la bolsa de compra ' + sku);
+    }
+
     if (!product) {
         return (
             <>
@@ -64,7 +68,7 @@ const ProductPage = () => {
                             <p className="font-semibold mb-2">SKU: {product.sku}</p>
                             <p className="font-semibold">Stock: {product.stock}</p>
                         </div>
-                        <button className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors mb-4">
+                        <button onClick={() => showProduct(Number(product.sku))} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors mb-4">
                             Agregar a la bolsa de compra
                         </button>
                          <br />

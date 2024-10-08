@@ -50,6 +50,20 @@ export default function AuthPage() {
                     <li>Letras mayúsculas, minúsculas y un número</li>
                 </ul>
 
+                <div className='relative mb-2'>
+                    <input type="phone" placeholder="Teléfono*" className="w-full p-3 border border-gray-300 rounded pr-10" />
+                </div>
+
+                {/**  Agregar ubicacion, ej. calle, numero de calle, colonia y cp */}
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                    <input type="text" placeholder="Calle*" className="p-3 border border-gray-300 rounded" />
+                    <input type="text" placeholder="Número*" className="p-3 border border-gray-300 rounded" />
+                </div>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                    <input type="text" placeholder="Colonia*" className="p-3 border border-gray-300 rounded" />
+                    <input type="text" placeholder="Código Postal*" className="p-3 border border-gray-300 rounded" />
+                </div>
+                
                 <button className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 transition duration-300">
                     Crear una cuenta
                 </button>
