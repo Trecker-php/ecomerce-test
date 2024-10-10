@@ -26,9 +26,9 @@ const Navbar = () => {
                                 <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
                                     Promociones
                                 </Link>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/tutoriales">
+                                {/* <Link className="transition duration-500 hover:text-primary-300" href="/tutoriales">
                                     Tutoriales
-                                </Link>
+                                </Link> */}
                                 <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
                                     Ubicaciones
                                 </Link>
@@ -70,7 +70,7 @@ const Navbar = () => {
                         <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
                             Ubicaciones
                         </Link>
-                        <Link className="transition duration-500 hover:text-primary-300" href="/promociones">
+                        <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
                             Promociones
                         </Link>
                         <div className="flex items-center gap-4">
