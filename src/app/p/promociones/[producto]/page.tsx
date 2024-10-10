@@ -60,6 +60,10 @@ const ProductosPage = () => {
                         <div className="mb-4">
                             <p className='text-sm text-gray-600'> Categoria: {product.category}</p>
                         </div>
+                        <div className="mb-4">
+                            <p className="font-semibold mb-2">SKU: {product.sku}</p>
+                            <p className="font-semibold">Stock: {product.stock}</p>
+                        </div>
                         <button className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors mb-4">
                             Agregar a la bolsa de compra
                         </button>
