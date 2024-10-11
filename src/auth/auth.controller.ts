@@ -1,4 +1,17 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
+import { AuthService } from './auth.service';
 
 @Controller('auth')
-export class AuthController {}
+export class AuthController {
+    constructor(private readonly authService: AuthService) { }
+
+    @Post('verify-email')
+    async verifyEmail(@Body('email') email: string): Promise<any> {
+        return await this.authService.verifyEmail(email);
+    }
+
+    @Post('login')
+    async login(@Body('email') email: string, @Body('password') password: string): Promise<any> {
+        return await this.authService.login(email, password);
+    }
+}
