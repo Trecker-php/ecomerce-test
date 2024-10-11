@@ -5,7 +5,7 @@ import { VerificationCodeService } from './verification_code.service';
 export class VerificationCodeController {
     constructor(private readonly VerificationCodeService: VerificationCodeService) {}
 
-    @Post()
+    @Post('send')
     async createVerificationCode(@Body() body: { email: string }) {
         return this.VerificationCodeService.sendVerificationCode(body.email);
     }

@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS "user"
+(
+    user_id integer NOT NULL DEFAULT nextval('user_user_id_seq'::regclass),
+    first_name character varying(40) COLLATE pg_catalog."default" NOT NULL,
+    last_name character varying(40) COLLATE pg_catalog."default" NOT NULL,
+    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    telephone character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    password character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    role character varying(50) COLLATE pg_catalog."default" DEFAULT 'user'::character varying,
+    is_active boolean DEFAULT true,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    CONSTRAINT user_pkey PRIMARY KEY (user_id),
+    CONSTRAINT user_email_key UNIQUE (email),
+    CONSTRAINT user_telephone_key UNIQUE (telephone)
+)
+
+
+CREATE TABLE IF NOT EXISTS "verification_code"
+(
+    code_id integer NOT NULL DEFAULT nextval('verification_code_code_id_seq'::regclass),
+    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    code character varying(7) COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT verification_code_pkey PRIMARY KEY (code_id)
+)
+
+CREATE TABLE IF NOT EXISTS "address" (
+    address_id SERIAL PRIMARY KEY,
+    street VARCHAR(50) NOT NULL,
+    number_street VARCHAR(50) NOT NULL,
+    neighborhood VARCHAR(255) NOT NULL,
+    zip_code VARCHAR(5) NOT NULL,
+	city VARCHAR(50) NOT NULL,
+	state VARCHAR(50) NOT NULL,
+ 	user_id INT NOT NULL,
+	FOREIGN KEY (user_id) REFERENCES "user"(user_id),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
