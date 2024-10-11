@@ -1,11 +1,17 @@
 'use client'
 
 import Link from 'next/link';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import Recaptcha from '../components/recaptcha/page';
 
-export default function LoginPage() {
+export default function MainPage() {
+    // Al momento de iniciar que se borre lo que haya en el localstorage
+    useEffect(() => {
+        localStorage.removeItem('userEmail');
+    }, []);
+    
+
     const [recaptchaToken, setRecaptchaToken] = useState<string>('');
     const [email, setEmail] = useState<string>('');
 
@@ -26,18 +32,44 @@ export default function LoginPage() {
         console.log(result);
 
         if (result.success) {
-            console.log('Inicio de sesión exitoso');
-            // Aquí puedes redirigir al usuario o realizar otra acción
+            const verification = await fetch('http://localhost:3030/auth/verify-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email }),
+            });
+
+            const verificationData = await verification.json();
+
+            // Guardar el email en localStorage
+            localStorage.setItem('userEmail', email);
+
+            if (verificationData.success) {
+                alert('Correo no registrado');
+                await fetch('http://localhost:3030/verification-code/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email }),
+                });
+
+                
+                window.location.href = '/registrarse';
+            } else {
+                alert('Correo ya registrado');
+                window.location.href = '/i/login';
+            }
         } else {
+            alert("Favor de intentar de nuevo");
             console.error('Error de verificación de reCAPTCHA:', result.error);
-            // Manejar error (mostrar mensaje al usuario, etc.)
         }
-    }, [recaptchaToken]);
+    }, [recaptchaToken, email]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (email) {
-            // Trigger reCAPTCHA verification
             document.getElementById('recaptcha-button')?.click();
         }
     };
