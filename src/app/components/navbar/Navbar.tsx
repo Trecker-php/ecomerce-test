@@ -45,7 +45,7 @@ const Navbar = () => {
                                     className="w-6 h-6 cursor-pointer"
                                     onClick={() => document.getElementById('search-input')?.focus()}
                                 />
-                                <Link className="transition duration-500 hover:text-primary-300" href="/iniciar-sesion"> <p> Iniciar sesión  </p> </Link>
+                                <Link className="transition duration-500 hover:text-primary-300" href="/i"> <p> Iniciar sesión  </p> </Link>
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6" />
                                 </Link>
@@ -55,7 +55,7 @@ const Navbar = () => {
                         {/* Botón de menú para pantallas menores a 1140px */}
                         <div className="lg-custom:hidden flex items-center">
                             <div className={`${flexBetween} gap-3`}>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/iniciar-sesion"> <p> Iniciar sesión  </p> </Link>
+                                <Link className="transition duration-500 hover:text-primary-300" href="/i"> <p> Iniciar sesión  </p> </Link>
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6" />
                                 </Link>

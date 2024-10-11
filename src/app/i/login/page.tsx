@@ -1,0 +1,93 @@
+'use client'
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { EyeIcon } from '@heroicons/react/24/solid';
+
+export default function LoginPage() {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        const storedEmail = localStorage.getItem('userEmail');
+        if (!storedEmail) {
+            window.location.href = '/i';
+        } else {
+            setEmail(storedEmail);
+        }
+    }, []);
+
+
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const email = localStorage.getItem('userEmail');
+        if (!email) return;
+
+        const response = await fetch('http://localhost:3030/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, password }),
+        });
+
+        const result = await response.json();
+        console.log(result);
+
+        if (result.success) {
+            localStorage.removeItem('userEmail');
+            localStorage.setItem('token', result.token);
+            window.location.href = '/';
+        } else {
+            alert('Correo o contraseña incorrectos');
+        }
+    }
+
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+            <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
+                <div className="flex justify-center mb-8">
+                    <img src="/assets/logo-acuario.png" alt="Logo de pinturas acuario del norte" className="w-48" />
+                </div>
+
+                <h2 className="text-2xl font-bold mb-6">Introduce tu contraseña</h2>
+
+                <div className="mb-6 flex items-center justify-between">
+                    <span className="text-gray-700">{email}</span>
+                    <Link href="/i" className="text-blue-500 hover:underline text-sm">
+                        Editar
+                    </Link>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="relative">
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Contraseña*"
+                            className="w-full p-3 border border-gray-300 rounded-md pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <EyeIcon
+                            className="absolute w-5 h-5 right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer"
+                            onClick={() => setShowPassword(!showPassword)}
+                        />
+                    </div>
+
+                    <Link href="/i/recuperar-contrasena" className="block text-right text-sm text-blue-500 hover:underline">
+                        ¿Olvidaste tu contraseña?
+                    </Link>
+
+                    <button
+                        type="submit"
+                        className="w-full bg-black text-white py-3 rounded-md font-bold hover:bg-gray-800 transition duration-300"
+                    >
+                        Continuar
+                    </button>
+                </form>
+            </div>
+        </div>
+    );
+}
