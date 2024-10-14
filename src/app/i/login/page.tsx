@@ -65,7 +65,7 @@ export default function LoginPage() {
 
         if (result.success) {
             localStorage.removeItem('userEmail');
-            localStorage.setItem('token', result.token);
+            localStorage.setItem('token', result.data.acces_token);
             window.location.href = '/';
         } else {
             setIsAlertOpen(true);
