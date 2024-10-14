@@ -5,9 +5,38 @@ import Link from 'next/link';
 import { EyeIcon } from '@heroicons/react/24/solid';
 
 export default function LoginPage() {
+
+    interface AlertModalProps {
+        isOpen: boolean;
+        onClose: () => void;
+        message: string;
+    }
+    
+    const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
+        if (!isOpen) return null;
+    
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white p-6 rounded-lg shadow-lg">
+                    <h2 className="text-xl font-bold mb-4">Alerta</h2>
+                    <p className="mb-6">{message}</p>
+                    <button
+                        onClick={onClose}
+                        className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
+                    >
+                        OK
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [alertMessage, setAlertMessage] = useState('');
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
 
     useEffect(() => {
         const storedEmail = localStorage.getItem('userEmail');
@@ -39,7 +68,8 @@ export default function LoginPage() {
             localStorage.setItem('token', result.token);
             window.location.href = '/';
         } else {
-            alert('Correo o contraseña incorrectos');
+            setIsAlertOpen(true);
+            setAlertMessage("La contraseña es incorrecta");
         }
     }
 
@@ -86,6 +116,11 @@ export default function LoginPage() {
                     </button>
                 </form>
             </div>
+            <AlertModal
+                isOpen={isAlertOpen}
+                onClose={() => setIsAlertOpen(false)}
+                message={alertMessage}
+            />
         </div>
     );
 }

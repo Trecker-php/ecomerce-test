@@ -7,6 +7,9 @@ import Recaptcha from '../components/recaptcha/page';
 import { emailRegex } from '@/app/utils/regex';
 
 export default function MainPage() {
+    // Estado para controlar el loading
+    const [isLoading, setIsLoading] = useState(false);
+
     // Al momento de iniciar que se borre lo que haya en el localstorage
     useEffect(() => {
         localStorage.removeItem('userEmail');
@@ -25,34 +28,23 @@ export default function MainPage() {
         setRecaptchaToken(token);
         console.log('reCAPTCHA Token:', token);
 
-        const response = await fetch('http://localhost:3030/verify-recaptcha', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ token }),
-        });
+        // Iniciar el loading
+        setIsLoading(true);
 
-        const result = await response.json();
-        console.log(result);
-
-        if (result.success) {
-            const verification = await fetch('http://localhost:3030/auth/verify-email', {
+        try {
+            const response = await fetch('http://localhost:3030/verify-recaptcha', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ email }),
+                body: JSON.stringify({ token }),
             });
 
-            const verificationData = await verification.json();
+            const result = await response.json();
+            console.log(result);
 
-            // Guardar el email en localStorage
-            localStorage.setItem('userEmail', email);
-
-            if (verificationData.success) {
-                alert('Correo no registrado');
-                await fetch('http://localhost:3030/verification-code/send', {
+            if (result.success) {
+                const verification = await fetch('http://localhost:3030/auth/verify-email', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -60,15 +52,33 @@ export default function MainPage() {
                     body: JSON.stringify({ email }),
                 });
 
+                const verificationData = await verification.json();
 
-                window.location.href = '/registrarse';
+                // Guardar el email en localStorage
+                localStorage.setItem('userEmail', email);
+
+                if (verificationData.success) {
+                    await fetch('http://localhost:3030/verification-code/send', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ email }),
+                    });
+
+                    window.location.href = '/registrarse';
+                } else {
+                    window.location.href = '/i/login';
+                }
             } else {
-                alert('Correo ya registrado');
-                window.location.href = '/i/login';
+                alert("Favor de intentar de nuevo");
+                console.error('Error de verificación de reCAPTCHA:', result.error);
             }
-        } else {
-            alert("Favor de intentar de nuevo");
-            console.error('Error de verificación de reCAPTCHA:', result.error);
+        } catch (error) {
+            console.error('Error en la verificación:', error);
+        } finally {
+            // Desactivar el loading después del proceso
+            setIsLoading(false);
         }
     }, [recaptchaToken, email]);
 
@@ -124,6 +134,15 @@ export default function MainPage() {
                     </Link>
                 </div>
             </div>
+
+            {/* Loading Screen */}
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </GoogleReCaptchaProvider>
     );
 }

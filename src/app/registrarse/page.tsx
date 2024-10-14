@@ -5,7 +5,33 @@ import { ChevronDownIcon, EyeIcon, ArrowPathIcon } from '@heroicons/react/24/sol
 import Link from 'next/link';
 import { verificationCodeRegex, nameRegex, passwordRegex, phoneRegex, cityRegex, postalCodeRegex, stateRegex, streetNameRegex, streetNumberRegex } from '../utils/regex';
 
-export default function AuthPage() {
+// Custom Alert Modal component
+interface AlertModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    message: string;
+}
+
+const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg shadow-lg">
+                <h2 className="text-xl font-bold mb-4">Alerta</h2>
+                <p className="mb-6">{message}</p>
+                <button
+                    onClick={onClose}
+                    className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
+                >
+                    OK
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default function RegisterPage() {
     useEffect(() => {
         if (!localStorage.getItem('userEmail')) {
             window.location.href = '/i';
@@ -49,132 +75,84 @@ export default function AuthPage() {
     const [state, setState] = useState('');
     const [isStateValid, setIsStateValid] = useState(true);
 
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [alertMessage, setAlertMessage] = useState('');
+
     useEffect(() => {
         const storedEmail = localStorage.getItem('userEmail');
         if (storedEmail) setEmail(storedEmail);
     }, []);
 
+    const showAlert = (message: string) => {
+        setAlertMessage(message);
+        setIsAlertOpen(true);
+    };
+
     const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setCode(value);
-
-        if (!verificationCodeRegex.test(value)) {
-            setIsCodeValid(false);
-        } else {
-            setIsCodeValid(true);
-        }
+        setIsCodeValid(verificationCodeRegex.test(value));
     };
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setFirstName(value);
-
-        if (!nameRegex.test(value)) {
-            setIsFirstNameValid(false);
-        } else {
-            setIsFirstNameValid(true);
-        }
+        setIsFirstNameValid(nameRegex.test(value));
     }
 
     const handleLastNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setLastName(value);
-
-        if (!nameRegex.test(value)) {
-            setIsLastNameValid(false);
-        } else {
-            setIsLastNameValid(true);
-        }
+        setIsLastNameValid(nameRegex.test(value));
     }
 
     const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setPassword(value);
-
-        if (!passwordRegex.test(value)) {
-            setIsPasswordValid(false);
-        } else {
-            setIsPasswordValid(true);
-        }
+        setIsPasswordValid(passwordRegex.test(value));
     }
 
     const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setTelephone(value);
-
-        if (!phoneRegex.test(value)) {
-            setIsTelephoneValid(false);
-        } else {
-            setIsTelephoneValid(true);
-        }
+        setIsTelephoneValid(phoneRegex.test(value));
     }
 
     const handleStreetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setStreet(value);
-
-        if (!streetNameRegex.test(value)) {
-            setIsStreetValid(false);
-        } else {
-            setIsStreetValid(true);
-        }
+        setIsStreetValid(streetNameRegex.test(value));
     }
 
     const handleNumberStreetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setNumberStreet(value);
-
-        if (!streetNumberRegex.test(value)) {
-            setIsNumberStreetValid(false);
-        } else {
-            setIsNumberStreetValid(true);
-        }
+        setIsNumberStreetValid(streetNumberRegex.test(value));
     }
 
     const handleNeighborhoodChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setNeighborhood(value);
-
-        if (!nameRegex.test(value)) {
-            setIsNeighborhoodValid(false);
-        } else {
-            setIsNeighborhoodValid(true);
-        }
+        setIsNeighborhoodValid(nameRegex.test(value));
     }
 
     const handleZipCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setZipCode(value);
-
-        if (!postalCodeRegex.test(value)) {
-            setIsZipCodeValid(false);
-        } else {
-            setIsZipCodeValid(true);
-        }
+        setIsZipCodeValid(postalCodeRegex.test(value));
     }
 
     const handleCityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setCity(value);
-
-        if (!cityRegex.test(value)) {
-            setIsCityValid(false);
-        } else {
-            setIsCityValid(true);
-        }
+        setIsCityValid(cityRegex.test(value));
     }
 
     const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setState(value);
-
-        if (!stateRegex.test(value)) {
-            setIsStateValid(false);
-        } else {
-            setIsStateValid(true);
-        }
+        setIsStateValid(stateRegex.test(value));
     }
-
     useEffect(() => {
         const interval = setInterval(() => {
             setCountdown((prev) => {
@@ -200,86 +178,69 @@ export default function AuthPage() {
             body: JSON.stringify({ email }),
         });
 
-        console.log('Verification code sent:', response);
+        if (response.ok) {
+            showAlert('Código enviado');
+            setCountdown(17); // Reiniciar el countdown
+        } else {
+            showAlert('Error al enviar el código');
+        }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        // Validar si el código es válido antes de continuar
         if (!isCodeValid) {
-            alert('Por favor, introduce un código válido.');
-            setIsCodeValid(false);
+            showAlert('Por favor, introduce un código válido.');
             return;
         }
 
-        // Validar si el nombre es válido antes de continuar
         if (!isFirstNameValid) {
-            alert('Por favor, introduce un nombre válido.');
-            setIsFirstNameValid(false);
+            showAlert('Por favor, introduce un nombre válido.');
             return;
         }
 
-        // Validar si el apellido es válido antes de continuar
         if (!isLastNameValid) {
-            alert('Por favor, introduce un apellido válido.');
-            setIsLastNameValid(false);
+            showAlert('Por favor, introduce un apellido válido.');
             return;
         }
 
-        // Validar si la contraseña es válida antes de continuar
         if (!isPasswordValid) {
-            alert('Por favor, introduce una contraseña válida.');
-            setIsPasswordValid(false);
+            showAlert('Por favor, introduce una contraseña válida.');
             return;
         }
 
-        // Validar si el teléfono es válido antes de continuar
         if (!isTelephoneValid) {
-            alert('Por favor, introduce un teléfono válido.');
-            setIsTelephoneValid(false);
+            showAlert('Por favor, introduce un teléfono válido.');
             return;
         }
 
-        // Validar si la calle es válida antes de continuar
         if (!isStreetValid) {
-            alert('Por favor, introduce una calle válida.');
-            setIsStreetValid(false);
+            showAlert('Por favor, introduce una calle válida.');
             return;
         }
 
-        // Validar si el número de calle es válido antes de continuar
         if (!isNumberStreetValid) {
-            alert('Por favor, introduce un número de calle válido.');
-            setIsNumberStreetValid(false);
+            showAlert('Por favor, introduce un número de calle válido.');
             return;
         }
 
-        // Validar si la colonia es válida antes de continuar
         if (!isNeighborhoodValid) {
-            alert('Por favor, introduce una colonia válida.');
-            setIsNeighborhoodValid(false);
+            showAlert('Por favor, introduce una colonia válida.');
             return;
         }
 
-        // Validar si el código postal es válido antes de continuar
         if (!isZipCodeValid) {
-            alert('Por favor, introduce un código postal válido.');
-            setIsZipCodeValid(false);
+            showAlert('Por favor, introduce un código postal válido.');
             return;
         }
 
-        // Validar si la ciudad es válida antes de continuar
         if (!isCityValid) {
-            alert('Por favor, introduce una ciudad válida.');
-            setIsCityValid(false);
+            showAlert('Por favor, introduce una ciudad válida.');
             return;
         }
 
-        // Validar si el estado es válido antes de continuar
         if (!isStateValid) {
-            alert('Por favor, introduce un estado válido.');
-            setIsStateValid(false);
+            showAlert('Por favor, introduce un estado válido.');
             return;
         }
 
@@ -303,8 +264,12 @@ export default function AuthPage() {
 
             const responseUserData = await responseUser.json();
 
-            if (responseUserData.success) {
+            if (responseUserData.error?.noCode == 430) {
+                showAlert('No puedes usar ese número de teléfono');
+                return;
+            }
 
+            if (responseUserData.success) {
                 const addressData = {
                     street,
                     number_street,
@@ -329,17 +294,19 @@ export default function AuthPage() {
                     console.log('Address created:', addressDataResponse);
                     console.log('User created successfully');
 
+                    showAlert('Usuario creado exitosamente');
                     window.location.href = '/i/login';
                 } else {
                     console.error('Error creating address');
-                    alert('Verifica los datos ingresados');
+                    showAlert('Verifica los datos ingresados');
                 }
             } else {
                 console.error('Error creating user');
-                alert('Verifica los datos ingresados');
+                showAlert('Verifica los datos ingresados');
             }
         } catch (error) {
             console.error('Error:', error);
+            showAlert('Ha ocurrido un error. Por favor, inténtalo de nuevo.');
         }
     };
 
@@ -362,7 +329,7 @@ export default function AuthPage() {
                         <input
                             type="text"
                             placeholder="Código*"
-                            className={`w-full p-3 border rounded pr-10 ${!isCodeValid ? 'border-red-500' : 'border-gray-300'}`} 
+                            className={`w-full p-3 border rounded pr-10 ${!isCodeValid ? 'border-red-500' : 'border-gray-300'}`}
                             value={code}
                             onChange={handleCodeChange}
                         />
@@ -541,6 +508,11 @@ export default function AuthPage() {
                     </button>
                 </form>
             </div>
+            <AlertModal
+                isOpen={isAlertOpen}
+                onClose={() => setIsAlertOpen(false)}
+                message={alertMessage}
+            />
         </div>
     );
 }
