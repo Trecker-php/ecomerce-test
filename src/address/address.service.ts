@@ -13,9 +13,16 @@ export class AddressService {
 
     async create(address: CreateAddressDto): Promise<any> {
        try {
-            return await this.addressRepository.save(address);
+            return {
+                success: true,
+                data: await this.addressRepository.save(address),
+                message: 'Address created',
+            }
        } catch (error) {
-            return error;
+            return {
+                success: false,
+                message: 'Error creating address',
+            }
        }
     }
 

@@ -14,4 +14,9 @@ export class AuthController {
     async login(@Body('email') email: string, @Body('password') password: string): Promise<any> {
         return await this.authService.login(email, password);
     }
+
+    @Post('change-password')
+    async changePassword(@Body('email') email: string, @Body('code') code: string, @Body() password: string): Promise<any> {
+        return await this.authService.changePassword(email, code, password);
+    }
 }
