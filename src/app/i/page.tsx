@@ -4,16 +4,21 @@ import Link from 'next/link';
 import { useState, useCallback, useEffect } from 'react';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import Recaptcha from '../components/recaptcha/page';
+import { emailRegex } from '@/app/utils/regex';
 
 export default function MainPage() {
     // Al momento de iniciar que se borre lo que haya en el localstorage
     useEffect(() => {
         localStorage.removeItem('userEmail');
     }, []);
-    
 
     const [recaptchaToken, setRecaptchaToken] = useState<string>('');
     const [email, setEmail] = useState<string>('');
+
+    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setEmail(value);
+    };
 
     const handleVerify = useCallback(async (token: string) => {
         if (token === recaptchaToken) return;
@@ -55,7 +60,7 @@ export default function MainPage() {
                     body: JSON.stringify({ email }),
                 });
 
-                
+
                 window.location.href = '/registrarse';
             } else {
                 alert('Correo ya registrado');
@@ -69,9 +74,14 @@ export default function MainPage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (email) {
-            document.getElementById('recaptcha-button')?.click();
+        // Validar el email antes de continuar
+        if (!emailRegex.test(email)) {
+            alert('Por favor, introduce un correo electrónico válido.');
+            return;
         }
+
+        // Si el correo es válido, realizar el siguiente paso
+        document.getElementById('recaptcha-button')?.click();
     };
 
     return (
@@ -96,7 +106,7 @@ export default function MainPage() {
                             placeholder="Correo electrónico"
                             className="w-full p-3 border border-gray-300 rounded mb-4"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleEmailChange(e)}
                             required
                         />
 
