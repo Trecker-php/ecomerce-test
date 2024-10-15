@@ -37,3 +37,11 @@ CREATE TABLE IF NOT EXISTS "address" (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE  IF NOT EXISTS "sessions" (
+    session_id SERIAL PRIMARY KEY, 
+    user_id INT REFERENCES "user"(user_id) ON DELETE CASCADE,  
+    session_token TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),  
+    expires_at TIMESTAMP NOT NULL
+);

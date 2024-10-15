@@ -9,6 +9,8 @@ import { VerificationCode } from './verification_code/verification_code.entity';
 import { VerificationCodeModule } from './verification_code/verification_code.module';
 import { AddressModule } from './address/address.module';
 import { Address } from './address/address.entity';
+import { SessionsModule } from './sessions/sessions.module';
+import { Sessions } from './sessions/sessions.entity';
 
 @Module({
   imports: [
@@ -20,9 +22,9 @@ import { Address } from './address/address.entity';
       username: 'murillo',
       password: '1234',
       database: 'e-commerce',
-      entities: [User, VerificationCode, Address],
+      entities: [User, VerificationCode, Address, Sessions],
       synchronize: false,
-    }), UserModule, AuthModule, VerificationCodeModule, AddressModule],
+    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule],
   controllers: [],
   providers: [],
 })

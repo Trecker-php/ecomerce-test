@@ -8,12 +8,15 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
 import { VerificationCode } from 'src/verification_code/verification_code.entity';
 import { VerificationCodeModule } from 'src/verification_code/verification_code.module';
+import { SessionsModule } from 'src/sessions/sessions.module';
+import { Sessions } from 'src/sessions/sessions.entity';
 
 @Module({
   imports: [
     UserModule, 
     VerificationCodeModule,
-    TypeOrmModule.forFeature([User, VerificationCode]),
+    SessionsModule,
+    TypeOrmModule.forFeature([User, VerificationCode, Sessions]),
     JwtModule.register({
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '48h' },
