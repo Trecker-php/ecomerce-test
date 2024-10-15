@@ -22,14 +22,20 @@ export class VerificationCodeService {
             }
         });
     }
-    private async sendMail(to: string, subject: string, text: string) {
+
+    public async sendMail(to: string, subject: string, text: string) {
         try {
             const info = await this.transporter.sendMail({ from: 'angelmurillov60@gmail.com', to, subject, text });
             console.log('Correo enviado: %s', info.messageId);
-            return info;
+            return {
+                success: true,
+                message: 'Email sent',
+            }
         } catch (error) {
-            console.error('Error al enviar el correo: %s', error);
-            throw error;
+            return {
+                success: false,
+                message: 'Error sending email',
+            }
         }
     }
 
@@ -42,10 +48,16 @@ export class VerificationCodeService {
             }
 
             const verificationCode = this.verificationCodeRepository.create({ email, code });
-            return this.verificationCodeRepository.save(verificationCode);
+            return {
+                success: true,
+                data: await this.verificationCodeRepository.save(verificationCode),
+                message: 'Verification code saved',
+            }
         } catch (error) {
-            console.error('Error al guardar el código de verificación:', error);
-            throw error;
+            return {
+                success: false,
+                message: 'Error saving verification code',
+            }
         }
     }
 
@@ -54,10 +66,15 @@ export class VerificationCodeService {
             const code = Math.random().toString().slice(2, 9);
             await this.saveVerificationCode(to, code);
             await this.sendMail(to, 'Verification Code', `Your verification code is: ${code}`);
-            return { code };
+            return { 
+                success: true,
+                message: 'Verification code sent',
+            };
         } catch (error) {
-            console.error('Error sending verification code:', error);
-            throw error;
+            return {
+                success: false,
+                message: 'Error sending verification code',
+            };
         }
     }
 }
