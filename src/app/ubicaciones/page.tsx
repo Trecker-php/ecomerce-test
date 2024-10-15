@@ -1,9 +1,41 @@
 'use client'
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Navbar from "../components/navbar/Navbar";
 
 const ContactDetails = () => {
+
+    const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+    const [firstName, setFirstName] = React.useState('');
+    const [lastName, setLastName] = React.useState('');
+    const [email, setEmail] = React.useState('');
+    const [phone, setPhone] = React.useState('');
+
+    useEffect(() => {
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                setIsLoggedIn(true);
+                setFirstName(result.data.user.first_name + " " + result.data.user.last_name);
+                // setLastName(result.data.user.last_name);
+                setEmail(result.data.user.email);
+                setPhone(result.data.user.telephone);
+            } else {
+                setIsLoggedIn(false);
+            }
+        };
+        verifyToken();
+    }, []);
+
     return (
         <div className="min-h-screen">
             <Navbar />
@@ -60,14 +92,39 @@ const ContactDetails = () => {
                     <form>
                         <div className="mb-4">
                             <label htmlFor="name" className="block text-gray-700 font-bold mb-2">Nombre</label>
-                            <input type="text" id="name" name="name" className="w-full px-3 py-2 border rounded-lg" />
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value={isLoggedIn ? `${firstName} ${lastName}` : `${firstName} ${lastName}`}
+                                onChange={(e) => {
+                                    if (!isLoggedIn) {
+                                        const [newFirstName, ...rest] = e.target.value.split(' ');
+                                        setFirstName(newFirstName);
+                                        setLastName(rest.join(' '));
+                                    }
+                                }}
+                                className="w-full px-3 py-2 border rounded-lg"
+                                readOnly={isLoggedIn}
+                            />
                         </div>
                         <div className='mb-4'>
-                            <label htmlFor="sucursal" className="block text-gray-700 font-bold mb-2">Sucursal</label>
+                            <label htmlFor="sucursal" className="block text-gray-700 font-bold mb-2">Sucursal a la que se quiere contactar</label>
                             <select id="sucursal" name="sucursal" className="w-full px-3 py-2 border rounded-lg">
-                                <option value="cuauh">Cuauhtémoc</option>
+                                <option value="cuauhtemoc">Cuauhtémoc</option>
+                                <option value="lazaro-cardenas">Lázaro Cárdenas</option>
+                                <option value="Allende">Allende</option>
                                 <option value="calle-12">Calle 12</option>
+                                <option value="madero">Madero</option>
+                                <option value="avila-camacho">Ávila Camacho</option>
+                                <option value="division-del-norte">División del Norte</option>
                                 <option value="juarez">Juárez</option>
+                                <option value="aviacion">Avición</option>
+                                <option value="bravo">Bravo</option>
+                                <option value="lazaro-cardenas-dgo">Lázaro Cardenas Dgo</option>
+                                <option value="lafragua-saltillo">Lafragua Saltillo</option>
+                                <option value="juventud-dgo">Juventud Dgo</option>
+                                <option value="cardenas-saltillo">Cárdenas Saltillo</option>
                             </select>
                         </div>
                         <div className='mb-4'>
@@ -76,15 +133,33 @@ const ContactDetails = () => {
                                 <option value="ventas">Ventas</option>
                                 <option value="soporte">Soporte</option>
                                 <option value="facturacion">Facturación</option>
+                                <option value="sistemas">Sistemas</option>
+                                <option value="infraestructura">Infraestructura</option>
                             </select>
                         </div>
                         <div className='mb-4'>
                             <label htmlFor="phone" className='block text-gray-700 font-bold mb-2'>Telefono</label>
-                            <input type="tel" id="phone" name="phone" className='w-full px-3 py-2 border rounded-lg' />
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                value={phone}
+                                onChange={(e) => !isLoggedIn && setPhone(e.target.value)}
+                                className='w-full px-3 py-2 border rounded-lg'
+                                readOnly={isLoggedIn}
+                            />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="email" className="block text-gray-700 font-bold mb-2">Email</label>
-                            <input type="email" id="email" name="email" className="w-full px-3 py-2 border rounded-lg" />
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value={email}
+                                onChange={(e) => !isLoggedIn && setEmail(e.target.value)}
+                                className="w-full px-3 py-2 border rounded-lg"
+                                readOnly={isLoggedIn}
+                            />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="subject" className="block text-gray-700 font-bold mb-2">Titulo</label>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
+import { useEffect } from 'react';
 
 interface CartItemProps {
     name: string;
@@ -21,6 +22,7 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, color, quantity,
         const newQuantity = parseInt(e.target.value);
         setSelectedQuantity(newQuantity);
     };
+
 
     return (
         <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-gray-100">
@@ -123,6 +125,25 @@ export default function ShoppingCart() {
     ];
 
     const [cartItems, setCartItems] = useState(initialCartItems);
+
+    useEffect(() => {
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+
+            const result = await response.json();
+
+            if (!result.success) {
+                window.location.href = '/i';
+            }
+        };
+        verifyToken();
+    }, []);
 
     const handleQuantityChange = (name: string, quantity: number) => {
         setCartItems((prevItems) =>

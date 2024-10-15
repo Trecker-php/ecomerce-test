@@ -12,7 +12,23 @@ export default function MainPage() {
 
     // Al momento de iniciar que se borre lo que haya en el localstorage
     useEffect(() => {
-        localStorage.removeItem('userEmail');
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+            
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = '/';
+            }
+
+        };
+        verifyToken();
     }, []);
 
     const [recaptchaToken, setRecaptchaToken] = useState<string>('');

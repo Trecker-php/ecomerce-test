@@ -39,6 +39,25 @@ export default function LoginPage() {
     const [isAlertOpen, setIsAlertOpen] = useState(false);
 
     useEffect(() => {
+
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+            
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = '/';
+            }
+
+        };
+        verifyToken();
+
         const storedEmail = localStorage.getItem('userEmail');
         if (!storedEmail) {
             window.location.href = '/i';
@@ -46,6 +65,16 @@ export default function LoginPage() {
             setEmail(storedEmail);
         }
     }, []);
+
+    const handleSubmitEmail = async () => {
+        const response = await fetch('http://localhost:3030/verification-code/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+        })
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -104,7 +133,7 @@ export default function LoginPage() {
                         />
                     </div>
 
-                    <Link href="/i/recuperar-contrasena" className="block text-right text-sm text-blue-500 hover:underline">
+                    <Link href="/i/recuperar-contrasena" className="block text-right text-sm text-blue-500 hover:underline" onClick={handleSubmitEmail}>
                         ¿Olvidaste tu contraseña?
                     </Link>
 
