@@ -1,17 +1,78 @@
 'use client'
 
-import React, { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Navbar from "../components/navbar/Navbar";
+import { nameRegex, phoneRegex, emailRegex } from '../utils/regex'; 
 
 const ContactDetails = () => {
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+    const [stores, setStores] = useState<{ store_id: number; slug_store: string; name_store: string }[]>([]);
+    const [departments, setDepartments] = useState<{ departament_id: number; slug_departament: string; name_departament: string; email: string }[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
 
-    const [isLoggedIn, setIsLoggedIn] = React.useState(false);
-    const [firstName, setFirstName] = React.useState('');
-    const [lastName, setLastName] = React.useState('');
-    const [email, setEmail] = React.useState('');
-    const [phone, setPhone] = React.useState('');
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setIsLoading(true);
+    
+        const formData = new FormData(e.currentTarget);
+        
+        // Find the selected store and department
+        const selectedStore = stores.find(store => store.slug_store === formData.get('sucursal'));
+        const selectedDepartment = departments.find(dept => dept.slug_departament === formData.get('correo_departamento'));
+    
+        const data = {
+            name_store: selectedStore?.name_store || '',
+            name_departament: selectedDepartment?.name_departament || '',
+            email_departament: selectedDepartment?.email || '',
+            user_name: formData.get('name') as string,
+            user_phone: formData.get('phone') as string,
+            user_email: formData.get('email') as string,
+            report_title: formData.get('subject') as string,
+            report_message: formData.get('message') as string,
+        };
+    
+        try {
+            const response = await fetch('http://localhost:3030/reports', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+    
+            const result = await response.json();
+            if (result.status === 201) {
+                alert('Mensaje enviado correctamente');
+            } else {
+                alert('Ocurrió un error al enviar el mensaje');
+            }
+        } catch (error) {
+            console.error('Error al enviar el formulario:', error);
+            alert('Ocurrió un error al enviar el mensaje');
+        }
+    }
 
     useEffect(() => {
+        const fetchStores = async () => {
+            const response = await fetch('http://localhost:3030/stores');
+            const result = await response.json();
+            if (result.status === 200) {
+                setStores(result.data);
+            }
+        };
+
+        const fetchDepartments = async () => {
+            const response = await fetch('http://localhost:3030/departaments');
+            const result = await response.json();
+            if (result.status === 200) {
+                setDepartments(result.data);
+            }
+        };
+
         const verifyToken = async () => {
             const response = await fetch('http://localhost:3030/auth/verify-token', {
                 method: 'POST',
@@ -25,16 +86,19 @@ const ContactDetails = () => {
 
             if (result.success) {
                 setIsLoggedIn(true);
-                setFirstName(result.data.user.first_name + " " + result.data.user.last_name);
-                // setLastName(result.data.user.last_name);
+                setFirstName(result.data.user.first_name + ' ' + result.data.user.last_name);     
                 setEmail(result.data.user.email);
                 setPhone(result.data.user.telephone);
             } else {
                 setIsLoggedIn(false);
             }
         };
+
+        fetchStores();
+        fetchDepartments();
         verifyToken();
     }, []);
+
 
     return (
         <div className="min-h-screen">
@@ -54,21 +118,6 @@ const ContactDetails = () => {
                             </svg>
                             Av. Juarez 3243-OTE, Nuevo Torreón, <br />27060 Torreón, Coah.
                         </p>
-                        <h2 className="text-2xl font-semibold mt-6 mb-4">Departamentos</h2>
-                        <p className="flex items-center mb-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                            </svg>
-                            info@example.com
-                        </p>
-                        <p className="flex items-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                            </svg>
-                            support@example.com
-                        </p>
                     </div>
                     <div className="bg-white p-6 rounded-lg shadow-md">
                         <h2 className="text-2xl font-semibold mb-4">Llamanos</h2>
@@ -76,26 +125,27 @@ const ContactDetails = () => {
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                                 <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                             </svg>
-                            +123 456 7890
+                            +52 1 871 718 3868
                         </p>
                         <p className="flex items-center">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                                 <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                             </svg>
-                            +123 456 7891
+                            +52 1 55 5321 2500
                         </p>
                     </div>
                 </div>
 
                 <div className="bg-white p-6 rounded-lg shadow-md mb-8">
                     <h2 className="text-2xl font-semibold mb-4">Comunicate con nosotros</h2>
-                    <form>
+                    <form onSubmit={handleSubmit}>
                         <div className="mb-4">
                             <label htmlFor="name" className="block text-gray-700 font-bold mb-2">Nombre</label>
                             <input
                                 type="text"
                                 id="name"
                                 name="name"
+                                required
                                 value={isLoggedIn ? `${firstName} ${lastName}` : `${firstName} ${lastName}`}
                                 onChange={(e) => {
                                     if (!isLoggedIn) {
@@ -111,30 +161,23 @@ const ContactDetails = () => {
                         <div className='mb-4'>
                             <label htmlFor="sucursal" className="block text-gray-700 font-bold mb-2">Sucursal a la que se quiere contactar</label>
                             <select id="sucursal" name="sucursal" className="w-full px-3 py-2 border rounded-lg">
-                                <option value="cuauhtemoc">Cuauhtémoc</option>
-                                <option value="lazaro-cardenas">Lázaro Cárdenas</option>
-                                <option value="Allende">Allende</option>
-                                <option value="calle-12">Calle 12</option>
-                                <option value="madero">Madero</option>
-                                <option value="avila-camacho">Ávila Camacho</option>
-                                <option value="division-del-norte">División del Norte</option>
-                                <option value="juarez">Juárez</option>
-                                <option value="aviacion">Avición</option>
-                                <option value="bravo">Bravo</option>
-                                <option value="lazaro-cardenas-dgo">Lázaro Cardenas Dgo</option>
-                                <option value="lafragua-saltillo">Lafragua Saltillo</option>
-                                <option value="juventud-dgo">Juventud Dgo</option>
-                                <option value="cardenas-saltillo">Cárdenas Saltillo</option>
+                                <option value="">Seleccione una sucursal</option>
+                                {stores.map(store => (
+                                    <option key={store.store_id} value={store.slug_store}>
+                                        {store.name_store}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                         <div className='mb-4'>
                             <label htmlFor="correo_departamento" className="block text-gray-700 font-bold mb-2">Departamento</label>
                             <select id="correo_departamento" name="correo_departamento" className="w-full px-3 py-2 border rounded-lg">
-                                <option value="ventas">Ventas</option>
-                                <option value="soporte">Soporte</option>
-                                <option value="facturacion">Facturación</option>
-                                <option value="sistemas">Sistemas</option>
-                                <option value="infraestructura">Infraestructura</option>
+                                <option value="">Seleccione un departamento</option>
+                                {departments.map(dept => (
+                                    <option key={dept.departament_id} value={dept.slug_departament}>
+                                        {dept.name_departament}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                         <div className='mb-4'>
@@ -144,6 +187,7 @@ const ContactDetails = () => {
                                 id="phone"
                                 name="phone"
                                 value={phone}
+                                required
                                 onChange={(e) => !isLoggedIn && setPhone(e.target.value)}
                                 className='w-full px-3 py-2 border rounded-lg'
                                 readOnly={isLoggedIn}
@@ -155,6 +199,7 @@ const ContactDetails = () => {
                                 type="email"
                                 id="email"
                                 name="email"
+                                required
                                 value={email}
                                 onChange={(e) => !isLoggedIn && setEmail(e.target.value)}
                                 className="w-full px-3 py-2 border rounded-lg"
@@ -163,16 +208,23 @@ const ContactDetails = () => {
                         </div>
                         <div className="mb-4">
                             <label htmlFor="subject" className="block text-gray-700 font-bold mb-2">Titulo</label>
-                            <input type="text" id="subject" name="subject" className="w-full px-3 py-2 border rounded-lg" />
+                            <input type="text" id="subject" required name="subject" className="w-full px-3 py-2 border rounded-lg" />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="message" className="block text-gray-700 font-bold mb-2">Mensaje</label>
-                            <textarea id="message" name="message" rows={4} className="w-full px-3 py-2 border rounded-lg"></textarea>
+                            <textarea id="message" required name="message" rows={4} className="w-full px-3 py-2 border rounded-lg"></textarea>
                         </div>
                         <button type="submit" className="bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Enviar</button>
                     </form>
                 </div>
             </div>
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

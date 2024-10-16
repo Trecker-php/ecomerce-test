@@ -39,6 +39,8 @@ const PasswordResetPage = () => {
     const [resendTimer, setResendTimer] = useState(23);
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
 
 
     const showAlert = (message: string) => {
@@ -83,6 +85,7 @@ const PasswordResetPage = () => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setIsLoading(true);
 
         if (!isValidPassword) {
             showAlert('La contraseña debe tener al menos 8 caracteres, una mayuscula, una minuscula y un numero');
@@ -229,6 +232,13 @@ const PasswordResetPage = () => {
                 onClose={() => setIsAlertOpen(false)}
                 message={alertMessage}
             />
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

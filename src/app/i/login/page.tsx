@@ -11,10 +11,10 @@ export default function LoginPage() {
         onClose: () => void;
         message: string;
     }
-    
+
     const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
         if (!isOpen) return null;
-    
+
         return (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                 <div className="bg-white p-6 rounded-lg shadow-lg">
@@ -37,6 +37,8 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
 
     useEffect(() => {
 
@@ -48,7 +50,7 @@ export default function LoginPage() {
                 },
                 body: JSON.stringify({ token: localStorage.getItem('token') }),
             });
-            
+
             const result = await response.json();
 
             if (result.success) {
@@ -78,6 +80,8 @@ export default function LoginPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
+
         const email = localStorage.getItem('userEmail');
         if (!email) return;
 
@@ -150,6 +154,13 @@ export default function LoginPage() {
                 onClose={() => setIsAlertOpen(false)}
                 message={alertMessage}
             />
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

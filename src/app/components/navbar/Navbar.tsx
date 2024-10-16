@@ -9,6 +9,8 @@ const Navbar = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [userName, setUserName] = useState("");
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
 
     useEffect(() => {
         const verifyToken = async () => {
@@ -32,6 +34,8 @@ const Navbar = () => {
     }, []);
 
     const closeSession = async () => {
+        setIsLoading(true);
+        
         const response = await fetch("http://localhost:3030/auth/logout", {
             method: "POST",
             headers: {
@@ -173,6 +177,13 @@ const Navbar = () => {
                                 onClick={() => document.getElementById("search-input-mobile")?.focus()}
                             />
                         </div>
+                    </div>
+                </div>
+            )}
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
                     </div>
                 </div>
             )}
