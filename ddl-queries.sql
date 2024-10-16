@@ -45,3 +45,36 @@ CREATE TABLE  IF NOT EXISTS "sessions" (
     created_at TIMESTAMP DEFAULT NOW(),  
     expires_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS stores (
+	store_id SERIAL PRIMARY KEY,
+	name_store VARCHAR(150) NOT NULL,
+	internal_reference CHAR NOT NULL,
+	slug_store VARCHAR(150) NOT NULL,
+	created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+CREATE TABLE IF NOT EXISTS departaments (
+	departament_id SERIAL PRIMARY KEY,
+	name_departament VARCHAR(150) NOT NULL,
+	email VARCHAR(255) NOT NULL,
+	slug_departament VARCHAR(150) NOT NULL,
+	created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+	report_id SERIAL PRIMARY KEY,
+	name_store VARCHAR(120) NOT NULL,
+	name_departament VARCHAR(120) NOT NULL,
+	email_departament VARCHAR(255) NOT NULL,
+	user_name VARCHAR(255) NOT NULL,
+	user_phone VARCHAR(10) NOT NULL,
+	user_email VARCHAR(255) NOT NULL,
+	report_title VARCHAR(120) NOT NULL,
+	report_message TEXT NOT NULL,
+	created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);

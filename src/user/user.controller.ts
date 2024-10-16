@@ -1,8 +1,7 @@
-import { Controller, Get, Post, Body, Res, Put } from '@nestjs/common';
+import { Controller, Post, Body, Put } from '@nestjs/common';
 import { User } from './user.entity';
 import { UserService } from './user.service';
 import { CreateUserDto } from '../dto/user.dto';
-import { first } from 'rxjs';
 
 @Controller('user')
 export class UserController {
