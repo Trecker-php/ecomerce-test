@@ -5,6 +5,33 @@ import Navbar from "../components/navbar/Navbar";
 import { nameRegex, phoneRegex, emailRegex } from '../utils/regex'; 
 
 const ContactDetails = () => {
+
+
+    interface AlertModalProps {
+        isOpen: boolean;
+        onClose: () => void;
+        message: string;
+    }
+
+    const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
+        if (!isOpen) return null;
+
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white p-6 rounded-lg shadow-lg">
+                    <h2 className="text-xl font-bold mb-4">Alerta</h2>
+                    <p className="mb-6">{message}</p>
+                    <button
+                        onClick={onClose}
+                        className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
+                    >
+                        OK
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
@@ -13,11 +40,11 @@ const ContactDetails = () => {
     const [stores, setStores] = useState<{ store_id: number; slug_store: string; name_store: string }[]>([]);
     const [departments, setDepartments] = useState<{ departament_id: number; slug_departament: string; name_departament: string; email: string }[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [alertMessage, setAlertMessage] = useState('');
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setIsLoading(true);
-    
+        e.preventDefault();    
         const formData = new FormData(e.currentTarget);
         
         // Find the selected store and department
@@ -36,6 +63,7 @@ const ContactDetails = () => {
         };
     
         try {
+            setIsLoading(true);
             const response = await fetch('http://localhost:3030/reports', {
                 method: 'POST',
                 headers: {
@@ -46,13 +74,18 @@ const ContactDetails = () => {
     
             const result = await response.json();
             if (result.status === 201) {
-                alert('Mensaje enviado correctamente');
+                setIsLoading(false);
+                setIsAlertOpen(true);
+                setAlertMessage('Mensaje enviado correctamente');
             } else {
-                alert('Ocurrió un error al enviar el mensaje');
+                setIsLoading(false);
+                setIsAlertOpen(true);
+                setAlertMessage('Verifica los datos ingresados');
             }
         } catch (error) {
-            console.error('Error al enviar el formulario:', error);
-            alert('Ocurrió un error al enviar el mensaje');
+            setIsLoading(false);
+            setIsAlertOpen(true);
+            setAlertMessage('Ocurrió un error al enviar el mensaje');
         }
     }
 
@@ -218,6 +251,11 @@ const ContactDetails = () => {
                     </form>
                 </div>
             </div>
+            <AlertModal
+                isOpen={isAlertOpen}
+                onClose={() => setIsAlertOpen(false)}
+                message={alertMessage}
+            />
             {isLoading && (
                 <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
                     <div className="text-white">
