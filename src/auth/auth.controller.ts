@@ -16,7 +16,17 @@ export class AuthController {
     }
 
     @Post('change-password')
-    async changePassword(@Body('email') email: string, @Body('code') code: string, @Body() password: string): Promise<any> {
+    async changePassword(@Body('email') email: string, @Body('code') code: string, @Body('password') password: string): Promise<any> {
         return await this.authService.changePassword(email, code, password);
+    }
+
+    @Post('verify-token')
+    async verifyToken(@Body('token') token: string): Promise<any> {
+        return await this.authService.verifyToken(token);
+    }
+
+    @Post('logout')
+    async logout(@Body('token') token: string): Promise<any> {
+        return await this.authService.logout(token);
     }
 }

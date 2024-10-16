@@ -5,6 +5,7 @@ import { User } from './user.entity';
 import { CreateUserDto } from '../dto/user.dto';
 import * as bcrypt from 'bcrypt';
 import { VerificationCode } from 'src/verification_code/verification_code.entity';
+import { Sessions } from 'src/sessions/sessions.entity';
 
 @Injectable()
 export class UserService {
@@ -13,6 +14,8 @@ export class UserService {
         private readonly userRepository: Repository<User>,
         @InjectRepository(VerificationCode)
         private readonly verificationCodeRepository: Repository<VerificationCode>,
+        @InjectRepository(Sessions)
+        private readonly sessionsRepository: Repository<Sessions>,
     ) { }
 
     async create(createUserDto: CreateUserDto, code: string): Promise<any> {
@@ -61,6 +64,52 @@ export class UserService {
             return {
                 success: false,
                 message: 'Error creating user',
+            }
+        }
+    }
+
+    async update(token: string, first_name: string, last_name: string, telephone: string): Promise<any> {
+        try {
+            const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+
+            if (!session) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'session',
+                        message: 'Session not found',
+                    }],
+                };
+            }
+
+            const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+
+            if (!user) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'user',
+                        message: 'User not found',
+                    }],
+                };
+            }
+
+            user.first_name = first_name;
+            user.last_name = last_name;
+            user.telephone = telephone;
+
+            return {
+                success: true,
+                data: await this.userRepository.save(user),
+                message: 'User updated',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
             }
         }
     }

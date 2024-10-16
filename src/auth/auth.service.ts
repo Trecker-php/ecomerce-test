@@ -1,11 +1,12 @@
 import { Injectable, Post, Res } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/user.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { VerificationCode } from 'src/verification_code/verification_code.entity';
 import { VerificationCodeService } from 'src/verification_code/verification_code.service';
+import { Sessions } from 'src/sessions/sessions.entity';
 
 @Injectable()
 export class AuthService {
@@ -16,42 +17,62 @@ export class AuthService {
         @InjectRepository(VerificationCode)
         private readonly verificationCodeRepository: Repository<VerificationCode>,
         private verificationCodeService: VerificationCodeService,
+        @InjectRepository(Sessions)
+        private readonly sessionsRepository: Repository<Sessions>,
     ) { }
 
     async login(email: string, password: string): Promise<any> {
-        const user = await this.userRepository.findOne({ where: { email } });
+        try {
+            const user = await this.userRepository.findOne({ where: { email } });
+            if (!user) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'email',
+                        message: 'User not found',
+                    }],
+                };
+            }
 
-        if (!user) {
+            const session = await this.sessionsRepository.findOne({ where: { user_id: user.user_id } });
+            if (session) {
+                await this.sessionsRepository.remove(session);
+            }
+
+
+            const isPasswordValid = await bcrypt.compare(password, user.password);
+            if (!isPasswordValid) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'password',
+                        message: 'Password is incorrect',
+                    }],
+                };
+            }
+
+            const payload = { email: user.email, sub: user.user_id };
+            const token = this.jwtService.sign(payload);
+
+            await this.sessionsRepository.save({ user_id: user.user_id, session_token: token, created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+            await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
+            return {
+                success: true,
+                data: {
+                    user,
+                    acces_token: token,
+                },
+                message: 'User logged in',
+            };
+        } catch (error) {
             return {
                 success: false,
-                errors: [{
-                    code: 'email',
-                    message: 'User not found',
-                }],
-            };
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
+            }
         }
-
-        const isPasswordValid = await bcrypt.compare(password, user.password);
-        if (!isPasswordValid) {
-            return {
-                success: false,
-                errors: [{
-                    code: 'password',
-                    message: 'Password is incorrect',
-                }],
-            };
-        }
-
-        const payload = { email: user.email, sub: user.user_id };
-
-        return {
-            success: true,
-            data: {
-                user,
-                acces_token: this.jwtService.sign(payload),
-            },
-            message: 'User logged in',
-        };
     }
 
     async verifyEmail(email: string): Promise<any> {
@@ -83,10 +104,10 @@ export class AuthService {
             if (!user) {
                 return {
                     success: false,
-                    errors: [{
+                    errors: {
                         code: 'email',
-                        message: 'User not found',
-                    }],
+                        message: 'Usuario no encontrado',
+                    },
                 };
             }
 
@@ -97,14 +118,15 @@ export class AuthService {
             if (!codeVerification) {
                 return {
                     success: false,
-                    errors: [{
+                    errors: {
                         code: 'code',
-                        message: 'Code is invalid',
-                    }],
+                        message: 'Codigo de verificacion invalido',
+                    },
                 };
             }
 
-            const newPassword = await bcrypt.hash(code, 10);
+            const saltRounds = 10;
+            const newPassword = await bcrypt.hash(password, saltRounds);
             user.password = newPassword;
 
             await this.verificationCodeRepository.remove(codeVerification);
@@ -116,17 +138,81 @@ export class AuthService {
                 data: {
                     email: email,
                 },
-                message: 'Password changed',
+                message: 'La contraseña ha sido cambiada',
             };
         } catch (error) {
             return {
                 success: false,
-                errors: [{
+                errors: {
                     code: 'error',
                     message: error.message,
-                }],
+                },
             };
         }
+    }
 
+    async verifyToken(token: string): Promise<any> {
+        try {
+            const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+            const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            if (!session) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'token',
+                        message: 'Token invalido',
+                    },
+                };
+            }
+
+            return {
+                success: true,
+                data: {
+                    token: token,
+                    user,
+                },
+                message: 'Token valido',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
+            }
+        }
+    }
+
+    async logout(token: string): Promise<any> {
+        try {
+            const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+            const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            if (!session) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'token',
+                        message: 'Token invalido',
+                    },
+                };
+            }
+
+            await this.verificationCodeService.sendMail(user.email, 'Sesión cerrada', 'Se ha cerrado la sesión');
+            await this.sessionsRepository.remove(session);
+
+            return {
+                success: true,
+                message: 'Sesion cerrada',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
+            }
+        }
     }
 }
