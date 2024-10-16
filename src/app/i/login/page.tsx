@@ -11,10 +11,10 @@ export default function LoginPage() {
         onClose: () => void;
         message: string;
     }
-    
+
     const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
         if (!isOpen) return null;
-    
+
         return (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                 <div className="bg-white p-6 rounded-lg shadow-lg">
@@ -37,8 +37,29 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
 
     useEffect(() => {
+
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = '/';
+            }
+
+        };
+        verifyToken();
+
         const storedEmail = localStorage.getItem('userEmail');
         if (!storedEmail) {
             window.location.href = '/i';
@@ -47,8 +68,20 @@ export default function LoginPage() {
         }
     }, []);
 
+    const handleSubmitEmail = async () => {
+        const response = await fetch('http://localhost:3030/verification-code/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+        })
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
+
         const email = localStorage.getItem('userEmail');
         if (!email) return;
 
@@ -104,7 +137,7 @@ export default function LoginPage() {
                         />
                     </div>
 
-                    <Link href="/i/recuperar-contrasena" className="block text-right text-sm text-blue-500 hover:underline">
+                    <Link href="/i/recuperar-contrasena" className="block text-right text-sm text-blue-500 hover:underline" onClick={handleSubmitEmail}>
                         ¿Olvidaste tu contraseña?
                     </Link>
 
@@ -121,6 +154,13 @@ export default function LoginPage() {
                 onClose={() => setIsAlertOpen(false)}
                 message={alertMessage}
             />
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

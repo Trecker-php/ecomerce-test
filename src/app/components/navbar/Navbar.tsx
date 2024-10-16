@@ -1,24 +1,79 @@
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/solid";
-import { MagnifyingGlassIcon, ShoppingCartIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, ShoppingCartIcon, UserIcon } from "@heroicons/react/24/outline";
 import NavLinks from "./NavLinks";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const flexBetween = "flex justify-between items-center";
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [userName, setUserName] = useState("");
+    const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
+
+    useEffect(() => {
+        const verifyToken = async () => {
+            const response = await fetch("http://localhost:3030/auth/verify-token", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ token: localStorage.getItem("token") }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                setIsLoggedIn(true);
+                setUserName(result.data.user.first_name);
+            }
+        };
+
+        verifyToken();
+    }, []);
+
+    const closeSession = async () => {
+        setIsLoading(true);
+        
+        const response = await fetch("http://localhost:3030/auth/logout", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ token: localStorage.getItem("token") }),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            localStorage.removeItem("token");
+            window.location.href = "/";
+        }
+    };
+
+    const AccountMenu = () => (
+        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+            <Link href="/cuenta/perfil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Perfil</Link>
+            <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pedidos</Link>
+            {/* <Link href="/cuenta/favoritos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Favoritos</Link>
+            <Link href="/cuenta/bandeja" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Bandeja de entrada</Link>
+            <Link href="/cuenta/experiencias" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Experiencias</Link>
+            <Link href="/cuenta/configuracion" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Configuración de la cuenta</Link> */}
+            <button onClick={closeSession} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Cerrar sesión</button>
+        </div>
+    );
 
     return (
         <nav>
-            <div className={`${flexBetween} top-0 z-30 w-full py-3`}>
-                <div className={`${flexBetween} mx-auto w-5/6`}>
-                    <div className={`${flexBetween} w-full gap-16`}>
+            <div className="flex justify-between items-center top-0 z-30 w-full py-3">
+                <div className="flex justify-between items-center mx-auto w-5/6">
+                    <div className="flex justify-between items-center w-full gap-16">
                         <Link href="/">
-                            <img src="/assets/logo-acuario.png" alt="logo" width='113' height='24' />
+                            <img src="/assets/logo-acuario.png" alt="logo" width="113" height="24" />
                         </Link>
-                        {/* Modificamos el punto de quiebre a lg-custom */}
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
-                            <div className={`${flexBetween} gap-8`}>
+                            <div className="flex justify-between items-center gap-8">
                                 <Link className="transition duration-500 hover:text-primary-300" href="/">
                                     Inicio
                                 </Link>
@@ -26,15 +81,12 @@ const Navbar = () => {
                                 <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
                                     Promociones
                                 </Link>
-                                {/* <Link className="transition duration-500 hover:text-primary-300" href="/tutoriales">
-                                    Tutoriales
-                                </Link> */}
                                 <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
                                     Ubicaciones
                                 </Link>
                             </div>
 
-                            <div className={`${flexBetween} gap-3`}>
+                            <div className="flex justify-between items-center gap-3">
                                 <input
                                     type="text"
                                     placeholder="Buscar"
@@ -43,23 +95,51 @@ const Navbar = () => {
                                 />
                                 <MagnifyingGlassIcon
                                     className="w-6 h-6 cursor-pointer"
-                                    onClick={() => document.getElementById('search-input')?.focus()}
+                                    onClick={() => document.getElementById("search-input")?.focus()}
                                 />
-                                <Link className="transition duration-500 hover:text-primary-300" href="/i"> <p> Iniciar sesión  </p> </Link>
+                                {isLoggedIn ? (
+                                    <div className="relative">
+                                        <button 
+                                            onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                                            className="flex items-center gap-1 transition duration-500 hover:text-primary-300"
+                                        >
+                                            <UserIcon className="w-6 h-6" />
+                                            <span>Hola, {userName}</span>
+                                        </button>
+                                        {isAccountMenuOpen && <AccountMenu />}
+                                    </div>
+                                ) : (
+                                    <Link className="transition duration-500 hover:text-primary-300" href="/i">
+                                        <p>Iniciar sesión</p>
+                                    </Link>
+                                )}
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6" />
                                 </Link>
                             </div>
                         </div>
 
-                        {/* Botón de menú para pantallas menores a 1140px */}
                         <div className="lg-custom:hidden flex items-center">
-                            <div className={`${flexBetween} gap-3`}>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/i"> <p> Iniciar sesión  </p> </Link>
+                            <div className="flex justify-between items-center gap-3">
+                                {isLoggedIn ? (
+                                    <div className="relative">
+                                        <button 
+                                            onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                                            className="flex items-center gap-1 transition duration-500 hover:text-primary-300"
+                                        >
+                                            <UserIcon className="w-6 h-6" />
+                                            <span>Hola, {userName}</span>
+                                        </button>
+                                        {isAccountMenuOpen && <AccountMenu />}
+                                    </div>
+                                ) : (
+                                    <Link className="transition duration-500 hover:text-primary-300" href="/i">
+                                        <p>Iniciar sesión</p>
+                                    </Link>
+                                )}
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6" />
                                 </Link>
-
                                 <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
                                     {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
                                 </button>
@@ -90,13 +170,20 @@ const Navbar = () => {
                                 type="text"
                                 placeholder="Buscar"
                                 className="bg-gray-20 rounded-md w-20"
-                                id="search-input"
+                                id="search-input-mobile"
                             />
                             <MagnifyingGlassIcon
                                 className="w-6 h-6 cursor-pointer"
-                                onClick={() => document.getElementById('search-input')?.focus()}
+                                onClick={() => document.getElementById("search-input-mobile")?.focus()}
                             />
                         </div>
+                    </div>
+                </div>
+            )}
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
                     </div>
                 </div>
             )}

@@ -154,6 +154,22 @@ export default function RegisterPage() {
         setIsStateValid(stateRegex.test(value));
     }
     useEffect(() => {
+        const verifyToken = async () => {
+            const response = await fetch('http://localhost:3030/auth/verify-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ token: localStorage.getItem('token') }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = '/';
+            }
+        };
+        verifyToken();
         const interval = setInterval(() => {
             setCountdown((prev) => {
                 if (prev <= 0) {
