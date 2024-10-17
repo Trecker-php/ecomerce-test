@@ -101,6 +101,7 @@ export default function LoginPage() {
             localStorage.setItem('token', result.data.acces_token);
             window.location.href = '/';
         } else {
+            setIsLoading(false);
             setIsAlertOpen(true);
             setAlertMessage("La contraseña es incorrecta");
         }
