@@ -55,7 +55,7 @@ const Navbar = () => {
     const AccountMenu = () => (
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
             <Link href="/cuenta/perfil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Perfil</Link>
-            <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pedidos</Link>
+            {/* <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pedidos</Link> */}
             {/* <Link href="/cuenta/favoritos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Favoritos</Link>
             <Link href="/cuenta/bandeja" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Bandeja de entrada</Link>
             <Link href="/cuenta/experiencias" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Experiencias</Link>
