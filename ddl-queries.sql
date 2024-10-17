@@ -78,3 +78,30 @@ CREATE TABLE IF NOT EXISTS reports (
 	created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+
+ALTER TABLE "verification_code" RENAME TO "res_partner_verification_code_web";
+ALTER TABLE "user" RENAME TO "res_partner_web";
+ALTER TABLE "address" RENAME TO "res_partner_address_web";
+ALTER TABLE "sessions" RENAME TO "res_partner_session_web";
+ALTER TABLE "stores" RENAME TO "res_warehouse_web";
+ALTER TABLE "departaments" RENAME TO "res_departaments_web";
+ALTER TABLE "reports" RENAME TO "res_reports_web";
+
+CREATE TABLE sale_order_line_web (
+	product_id SERIAL PRIMARY KEY,
+	category VARCHAR(150) NOT NULL,
+	quantity INT NOT NULL,
+	quantity_done NOT NULL,
+);
+
+CREATE TABLE sale_order_web (
+	order_id SERIAL PRIMARY KEY,
+	folio_sequence VARCHAR(120) UNIQUE NOT NULL,
+	folio_web INT UNIQUE NOT NULL,
+	warehouse_id REFERENCES "res_warehouse_web"(store_id) ON DELETE CASCADE,
+	partner_id REFERENCES "res_partner_web"(user_id) ON DELETE CASCADE,
+	product_id REFERENCES "sale_order_line_web"(product_id) ON DELETE CASCADE,
+	date TIMESTAMPTZ NOT NULL,
+	status BOOLEAN NOT NULL
+);

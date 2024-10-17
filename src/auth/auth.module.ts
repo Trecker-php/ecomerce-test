@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { UserModule } from 'src/user/user.module';
+import { UserModule } from 'src/res_partner_web/res_partner_web.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from 'src/user/user.entity';
+import { res_partner_web } from 'src/res_partner_web/res_partner_web.entity';
 import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
-import { VerificationCode } from 'src/verification_code/verification_code.entity';
-import { VerificationCodeModule } from 'src/verification_code/verification_code.module';
-import { SessionsModule } from 'src/sessions/sessions.module';
-import { Sessions } from 'src/sessions/sessions.entity';
+import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity';
+import { VerificationCodeModule } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.module';
+import { SessionsModule } from 'src/res_partner_session_web/res_partner_session_web.module';
+import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
 
 @Module({
   imports: [
     UserModule, 
     VerificationCodeModule,
     SessionsModule,
-    TypeOrmModule.forFeature([User, VerificationCode, Sessions]),
+    TypeOrmModule.forFeature([res_partner_web, res_partner_verification_code_web, res_partner_session_web]),
     JwtModule.register({
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '48h' },

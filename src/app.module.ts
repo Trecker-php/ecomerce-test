@@ -2,21 +2,21 @@ import { Module } from '@nestjs/common';
 import { RecaptchaModule } from './recaptcha/recaptcha.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { UserModule } from './user/user.module';
-import { User } from './user/user.entity';
+import { UserModule } from './res_partner_web/res_partner_web.module';
+import { res_partner_web } from './res_partner_web/res_partner_web.entity';
 import { AuthModule } from './auth/auth.module';
-import { VerificationCode } from './verification_code/verification_code.entity';
-import { VerificationCodeModule } from './verification_code/verification_code.module';
-import { AddressModule } from './address/address.module';
-import { Address } from './address/address.entity';
-import { SessionsModule } from './sessions/sessions.module';
-import { Sessions } from './sessions/sessions.entity';
-import { StoresModule } from './stores/stores.module';
-import { DepartamentsModule } from './departaments/departaments.module';
-import { ReportsModule } from './reports/reports.module';
-import { Stores } from './stores/stores.entity';
-import { Departaments } from './departaments/departaments.entity';
-import { Reports } from './reports/reports.entity';
+import { res_partner_verification_code_web } from './res_partner_verification_code_web/res_partner_verification_code_web.entity';
+import { VerificationCodeModule } from './res_partner_verification_code_web/res_partner_verification_code_web.module';
+import { AddressModule } from './res_partner_address_web/res_partner_address_web.module';
+import { res_partner_address_web } from './res_partner_address_web/res_partner_address_web.entity';
+import { SessionsModule } from './res_partner_session_web/res_partner_session_web.module';
+import { res_partner_session_web } from './res_partner_session_web/res_partner_session_web.entity';
+import { StoresModule } from './res_warehouse_web/res_warehouse_web.module';
+import { DepartamentsModule } from './res_departaments_web/res_departaments_web.module';
+import { ReportsModule } from './res_reports_web/res_reports_web.module';
+import { res_warehouse_web } from './res_warehouse_web/res_warehouse_web.entity';
+import { res_departaments_web } from './res_departaments_web/res_departaments_web.entity';
+import { res_reports_web } from './res_reports_web/res_reports_web.entity';
 
 @Module({
   imports: [
@@ -28,7 +28,7 @@ import { Reports } from './reports/reports.entity';
       username: 'murillo',
       password: '1234',
       database: 'e-commerce',
-      entities: [User, VerificationCode, Address, Sessions, Stores, Departaments, Reports],
+      entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web],
       synchronize: false,
     }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule],
   controllers: [],
