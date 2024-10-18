@@ -20,7 +20,11 @@ export class res_partner_web {
     @Column()
     password: string;
 
-    @Column()
+    @Column({
+        type: 'enum',
+        enum: ['admin', 'user', 'officer', 'support'],
+        default: 'user'
+    })
     role: string;
 
     @Column({ default: true })
