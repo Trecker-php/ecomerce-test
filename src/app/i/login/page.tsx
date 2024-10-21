@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { EyeIcon } from '@heroicons/react/24/solid';
+import { setCookie } from 'cookies-next';
 
 export default function LoginPage() {
 
@@ -99,7 +100,16 @@ export default function LoginPage() {
         if (result.success) {
             localStorage.removeItem('userEmail');
             localStorage.setItem('token', result.data.acces_token);
-            window.location.href = '/';
+            setCookie('token', result.data.acces_token);
+            if (result.data.user.role === 'admin') {
+                window.location.href = '/admin';
+            } else if (result.data.user.role === 'user') {
+                window.location.href = '/';
+            } else if (result.data.user.role === 'officer') {
+                window.location.href = '/officer';
+            } else if (result.data.user.role === 'support') {
+                window.location.href = '/support';
+            }
         } else {
             setIsLoading(false);
             setIsAlertOpen(true);

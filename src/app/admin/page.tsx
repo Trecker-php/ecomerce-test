@@ -1,8 +1,12 @@
+'use client'
+
+import Navbar from "./components/navbar"
 
 export default function AdminPage() {
     return (
         <div>
-            <h1>Admin Page</h1>
+            <Navbar />
+            <h1> Bienvenido </h1>
         </div>
     )
 }
