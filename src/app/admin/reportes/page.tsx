@@ -1,7 +1,12 @@
+"use client"
+
+import Navbar from "../components/navbar"
+
 export default function ReportesPage() {
     return (
-        <div>
+        <>
+            <Navbar />
             <h1>Reportes Page</h1>
-        </div>
+        </>
     )
 }
