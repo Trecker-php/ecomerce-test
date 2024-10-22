@@ -35,4 +35,7 @@ export class res_partner_web {
 
     @Column()
     updated_at: Date;
+
+    @Column()
+    vat: string;
 }

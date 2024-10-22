@@ -132,3 +132,19 @@ CREATE TABLE IF NOT EXISTS stock_location_web (
 	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS product_product_web (
+	product_id SERIAL PRIMARY KEY,
+	short_description VARCHAR(255) NOT NULL,
+	description TEXT NOT NULL,
+	odoo_product_id INT NOT NULL,
+	status_product_promotions BOOLEAN NOT NULL,
+	product_performance VARCHAR(200),
+	product_durability VARCHAR(40),
+	category_id INT NOT NULL,
+	is_active BOOLEAN NOT NULL,
+	price DECIMAL(10,4) NOT NULL,
+	internal_code VARCHAR(30) NOT NULL,
+	images TEXT NOT NULL,
+	unit_measurement VARCHAR(10) NOT NULL
+);
