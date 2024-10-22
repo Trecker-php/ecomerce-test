@@ -105,3 +105,30 @@ CREATE TABLE sale_order_web (
 	date TIMESTAMPTZ NOT NULL,
 	status BOOLEAN NOT NULL
 );
+
+CREATE TYPE type_user_enum AS ENUM('user', 'admin', 'officer', 'support');
+
+ALTER TABLE "res_partner_web" 
+ALTER COLUMN "role" TYPE "type_user_enum"
+USING "role"::"type_user_enum";
+
+ALTER TABLE "res_partner_web"
+ALTER COLUMN "role" SET DEFAULT 'user';
+
+CREATE TABLE IF NOT EXISTS stock_warehouse_web (
+	stock_warehouse_id SERIAL PRIMARY KEY,
+	name VARCHAR(150) NOT NULL,
+	internal_reference VARCHAR(4) NOT NULL,
+	odoo_id INT UNIQUE,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stock_location_web (
+	stock_location_id SERIAL PRIMARY KEY,
+	name VARCHAR(150) NOT NULL,
+	odoo_id INT UNIQUE NOT NULL,
+	stock_warehouse_id INT NOT NULL REFERENCES "stock_warehouse_web"(stock_warehouse_id) ON DELETE CASCADE,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
