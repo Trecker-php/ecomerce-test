@@ -20,7 +20,9 @@ const SubcategoriaPage = () => {
                         <h1 className="text-2xl font-bold my-4">{subcategoriaData?.category} ({subcategoriaData?.products.length})</h1>
                         <div className="flex justify-between items-center mb-4">
                             <select className="bg-gray-200 px-4 py-2 rounded">
-                                <option>Ordenar por</option>
+                                <option> Alfabeticamente </option>  
+                                <option> Del mayor al menor </option>
+                                <option> Del menor al mayor </option>
                             </select>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
