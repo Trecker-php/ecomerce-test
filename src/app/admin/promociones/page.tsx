@@ -1,7 +1,12 @@
+'use client'
+
+import Navbar from "../components/navbar"
+
 export default function PromocionesPage() {
     return (
-        <div>
+        <>
+            <Navbar />
             <h1>Promociones Page</h1>
-        </div>
+        </>
     )
 }

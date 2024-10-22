@@ -12,6 +12,9 @@ const roleBasedRoutes: { [key: string]: string } = {
 // Rutas públicas que no requieren autenticación
 const publicRoutes = ['/', '/i', '/unauthorized'];
 
+// Rutas restringidas (no accesibles para usuarios regulares)
+const restrictedRoutes = /^\/(?:admin|officer|support)/;
+
 // Lista de extensiones de archivos estáticos
 const staticExtensions = [
     'css', 'scss',
@@ -38,6 +41,12 @@ function isPublicRoute(pathname: string): boolean {
 }
 
 function isRoleAllowed(pathname: string, userRole: string): boolean {
+    // Para usuarios regulares, permitir todo excepto rutas restringidas
+    if (userRole === 'user') {
+        return !restrictedRoutes.test(pathname);
+    }
+
+    // Para roles administrativos, solo permitir sus rutas específicas
     if (!roleBasedRoutes[userRole]) return false;
     const baseRoute = roleBasedRoutes[userRole];
     return pathname === baseRoute || pathname.startsWith(`${baseRoute}/`);
@@ -103,14 +112,6 @@ export async function middleware(request: NextRequest) {
 // Configuración del matcher para el middleware
 export const config = {
     matcher: [
-        /*
-         * Match all request paths except:
-         * 1. api (API routes)
-         * 2. _next/static (static files)
-         * 3. _next/image (image optimization files)
-         * 4. favicon.ico (favicon file)
-         * 5. Archivos con extensión
-         */
         '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*$).*)',
     ],
 };
