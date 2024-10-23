@@ -18,7 +18,7 @@ const PromocionesPage = () => {
                         <h1 className="text-2xl font-bold my-4">Promociones ({subcategoriaData?.products.length})</h1>
                         <div className="flex justify-between items-center mb-4">
                             <select className="bg-gray-200 px-4 py-2 rounded">
-                                <option> Alfabeticamente </option>3                    
+                                <option> Alfabeticamente </option>                  
                                 <option> Del mayor al menor </option>
                                 <option> Del menor al mayor </option>
                             </select>
@@ -26,7 +26,7 @@ const PromocionesPage = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                             {subcategoriaData?.products.map((product) => (
                                 <div key={product.sku} className="border rounded-lg overflow-hidden">
-                                    <Link href={`/p/promociones/${product.sku}`}>
+                                    <Link href={`/p/promociones/${product.unique_name}`}>
                                         <img src={product.img[0]} alt={product.title} className="w-full h-48 object-cover" />
                                     </Link>
                                     <div className="p-4">
@@ -39,7 +39,7 @@ const PromocionesPage = () => {
                                                 Descuento: {product.discount}% - Antes: ${product.price.toFixed(2)}
                                             </p>
                                         )}
-                                        <Link href={`/p/promociones/${product.sku}`}>
+                                        <Link href={`/p/promociones/${product.unique_name}`}>
                                             <p className="mt-2 inline-block bg-blue-500 text-white px-4 py-2 rounded">Ver detalles</p>
                                         </Link>
                                     </div>

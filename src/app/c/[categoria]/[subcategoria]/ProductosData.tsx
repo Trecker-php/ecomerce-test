@@ -12,7 +12,8 @@ export const ProductosData = [
                 stock: 10,
                 discount: 20,
                 price: 120,
-                href: '/c/pinturas/industriales/123456'
+                unique_name: 'verde',
+                href: '/c/pinturas/industriales/pintura-industrial-verde'
             },
             {
                 title: 'Pintura Azul',
@@ -23,6 +24,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 300,
+                unique_name: 'azul',
                 href: '/c/pinturas/industriales/123457'
             },
             {
@@ -34,11 +36,12 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 250,
+                unique_name: 'roja',
                 href: '/c/pinturas/industriales/123458'
             },
 
             {
-                title: 'Pintura Roja',
+                title: 'Pintura Morada',
                 price_final: 250,
                 sku: '123458',
                 description: 'Pintura para uso industrial 3',
@@ -46,6 +49,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 250,
+                unique_name: 'morada',
                 href: '/c/pinturas/industriales/123458'
             }
         ]
@@ -63,6 +67,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'amarilla',
                 href: '/c/pinturas/decorativas/123459'
             },
             {
@@ -74,6 +79,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'blanca',
                 href: '/c/pinturas/decorativas/123460'
             },
             {
@@ -85,6 +91,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'negra',
                 href: '/c/pinturas/decorativas/123461'
             },
 
@@ -97,6 +104,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 100,
                 price: 250,
+                unique_name: 'roja',
                 href: '/c/pinturas/industriales/123458'
             }
         ]
@@ -114,6 +122,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'naranja',
                 href: '/c/pinturas/automotrices/123462'
             },
             {
@@ -125,6 +134,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'gris',
                 href: '/c/pinturas/automotrices/123463'
             },
             {
@@ -136,6 +146,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'morada',
                 href: '/c/pinturas/automotrices/123464'
             }
         ]
@@ -153,6 +164,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'martillo',
                 href: '/c/herramientas/manuales/123465'
             },
             {
@@ -164,6 +176,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'destornillador',
                 href: '/c/herramientas/manuales/123466'
             },
             {
@@ -175,6 +188,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'pinzas',
                 href: '/c/herramientas/manuales/123467'
             }
         ]
@@ -192,6 +206,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'taladro',
                 href: '/c/herramientas/electricas/123468'
             },
             {
@@ -203,6 +218,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'sierra',
                 href: '/c/herramientas/electricas/123469'
             },
             {
@@ -214,6 +230,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'pulidora',
                 href: '/c/herramientas/electricas/123470'
             }
         ]
@@ -231,6 +248,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'brochas',
                 href: '/c/accesorios/pinturas/123471'
             },
             {
@@ -242,6 +260,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'rodillos',
                 href: '/c/accesorios/pinturas/123472'
             },
             {
@@ -253,6 +272,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'cubetas',
                 href: '/c/accesorios/pinturas/123473'
             }
         ]
@@ -270,6 +290,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 100,
+                unique_name: 'cinta-metrica',
                 href: '/c/accesorios/herramientas/123474'
             },
             {
@@ -281,6 +302,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 200,
+                unique_name: 'nivel',
                 href: '/c/accesorios/herramientas/123475'
             },
             {
@@ -292,6 +314,7 @@ export const ProductosData = [
                 stock: 10,
                 discount: 0,
                 price: 150,
+                unique_name: 'llave',
                 href: '/c/accesorios/herramientas/123476'
             }
         ]
