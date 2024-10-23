@@ -10,7 +10,7 @@ const roleBasedRoutes: { [key: string]: string } = {
 };
 
 // Rutas públicas que no requieren autenticación
-const publicRoutes = ['/', '/i', '/unauthorized'];
+const publicRoutes = ['/', '/i', '/unauthorized', /^\/c\/.*$/, /^\/p\/.*$/, '/ubicaciones'];
 
 // Rutas restringidas (no accesibles para usuarios regulares)
 const restrictedRoutes = /^\/(?:admin|officer|support)/;
@@ -36,7 +36,7 @@ function isPublicRoute(pathname: string): boolean {
     
     // Verifica otras rutas públicas
     return publicRoutes.some(route => 
-        route !== '/' && pathname.startsWith(route)
+        route !== '/' && (typeof route === 'string' ? pathname.startsWith(route) : route.test(pathname))
     );
 }
 
