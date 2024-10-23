@@ -12,6 +12,7 @@ export const ProductosEnPromocionData = [
                 discount: 23,
                 price: 400,
                 href: '/p/promociones/123456',
+                unique_name: 'pintura',
                 category: 'Industrial',  
             },
             {
@@ -24,6 +25,7 @@ export const ProductosEnPromocionData = [
                 discount: 48,
                 price: 200,
                 href: '/p/promociones/123457',     
+                unique_name: 'pintura2',
                 category: 'Industrial',       
             },
             {
@@ -36,6 +38,7 @@ export const ProductosEnPromocionData = [
                 discount: 12,
                 price: 300,
                 href: '/p/promociones/123458', 
+                unique_name: 'pintura3',
                 category: 'Industrial',           
             },
             {
@@ -48,6 +51,7 @@ export const ProductosEnPromocionData = [
                 discount: 23,
                 price: 100,
                 href: '/p/promociones/123462',
+                unique_name: 'pintura-naranja',
                 category: 'Automotriz',
             },
             {
@@ -60,6 +64,7 @@ export const ProductosEnPromocionData = [
                 discount: 48,
                 price: 200,
                 href: '/p/promociones/123463',
+                unique_name: 'pintura-gris',
                 category: 'Automotriz',
             },
             {
@@ -72,6 +77,7 @@ export const ProductosEnPromocionData = [
                 discount: 12,
                 price: 150,
                 href: '/p/promociones/123464',
+                unique_name: 'pintura-morada',
                 category: 'Automotriz',
             }
         ]

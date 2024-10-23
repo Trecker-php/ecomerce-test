@@ -6,10 +6,52 @@ import { ProductosData } from '../ProductosData';
 import Navbar from '@/app/components/navbar/Navbar';
 import Link from 'next/link';
 
+interface Product {
+    title: string;
+    sku: string;
+    price_final: number;
+    description: string;
+    img: string[];
+    stock: number;
+    discount: number;
+    price: number;
+    unique_name: string;
+    href: string;
+    colors: string[]; // Add this line
+}
+
+// Modal Component
+interface ModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    title: string;
+    content: React.ReactNode;
+}
+
+const Modal = ({ isOpen, onClose, title, content }: ModalProps) => {
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                <h2 className="text-xl font-bold mb-4">{title}</h2>
+                <div className="mb-4">{content}</div>
+                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    );
+};
+
 const ProductPage = () => {
     const { sku, categoria, subcategoria } = useParams();
-    const product = ProductosData.flatMap(category => category.products).find(p => p.sku === sku);
+    const product: Product | undefined = ProductosData.flatMap(category => category.products).find(p => p.unique_name === sku) as Product;
     const [selectedImage, setSelectedImage] = useState(product ? product.img[0] : '');
+
+    // States to control the modals
+    const [isStockModalOpen, setIsStockModalOpen] = useState(false);
+    const [isColorsModalOpen, setIsColorsModalOpen] = useState(false);
 
     const showProduct = (sku: number) => {
         alert('Producto agregado a la bolsa de compra ' + sku);
@@ -62,22 +104,57 @@ const ProductPage = () => {
                             </p>
                         )}
                         <div className="mb-4">
-                            <p className='text-sm text-gray-600'> Categoria: {subcategoria}</p>
+                            <p className='text-sm text-gray-600'>Categoria: {subcategoria}</p>
                         </div>
                         <div className="mb-4">
                             <p className="font-semibold mb-2">SKU: {product.sku}</p>
                             <p className="font-semibold">Stock: {product.stock}</p>
                         </div>
-                        <button onClick={() => showProduct(Number(product.sku))} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors mb-4">
-                            Agregar a la bolsa de compra
-                        </button>
-                         <br />
-                        <Link href={`/c/${categoria}/${subcategoria}/`}>
-                            <p className="inline-block bg-blue-500 text-white px-6 py-2 rounded-full ">Volver</p>
-                        </Link>
+                        <div className="space-y-4">
+                            <button onClick={() => showProduct(Number(product.sku))} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
+                                Agregar a la bolsa de compra
+                            </button>
+                            <br />
+                            <button onClick={() => setIsStockModalOpen(true)} className="bg-gray-200 text-black px-6 py-2 rounded-full hover:bg-gray-300 transition-colors">
+                                Checar existencias por sucursal
+                            </button>
+                            <div className="flex space-x-4">
+                                <button onClick={() => setIsColorsModalOpen(true)} className="bg-gray-200 text-black px-6 py-2 rounded-full hover:bg-gray-300 transition-colors">
+                                    Ver colores
+                                </button>
+                                <Link href={`/c/${categoria}/${subcategoria}/`}>
+                                    <p className="inline-block bg-blue-500 text-white px-6 py-2 rounded-full text-center">Volver</p>
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            {/* Stock Modal */}
+            <Modal
+                isOpen={isStockModalOpen}
+                onClose={() => setIsStockModalOpen(false)}
+                title="Existencias"
+                content={<p>Stock disponible: {product.stock}</p>}
+            />
+
+            {/* Colors Modal */}
+            <Modal
+                isOpen={isColorsModalOpen}
+                onClose={() => setIsColorsModalOpen(false)}
+                title="Colores disponibles"
+                content={
+                    // <ul>
+                    //     {product.colors.map((color, index) => (
+                    //         <li key={index}>{color}</li>
+                    //     ))}
+                    // </ul>
+                    <p>
+                        Hola
+                    </p>
+                }
+            />
         </>
     );
 };

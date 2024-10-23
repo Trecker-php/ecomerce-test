@@ -28,7 +28,7 @@ const SubcategoriaPage = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                             {subcategoriaData?.products.map((product) => (
                                 <div key={product.sku} className="border rounded-lg overflow-hidden">
-                                    <Link href={`/c/${categoria}/${subcategoria}/${product.sku}`}>
+                                    <Link href={`/c/${categoria}/${subcategoria}/${product.unique_name}`}>
                                         <img src={product.img[0]} alt={product.title} className="w-full h-48 object-cover" />
                                     </Link>
                                     <div className="p-4">
@@ -40,7 +40,7 @@ const SubcategoriaPage = () => {
                                                 Descuento: {product.discount}% - Antes: ${product.price.toFixed(2)}
                                             </p>
                                         )}
-                                        <Link href={`/c/${categoria}/${subcategoria}/${product.sku}`}>
+                                        <Link href={`/c/${categoria}/${subcategoria}/${product.unique_name}`}>
                                             <p className="mt-2 inline-block bg-blue-500 text-white px-4 py-2 rounded">Ver detalles</p>
                                         </Link>
                                     </div>
