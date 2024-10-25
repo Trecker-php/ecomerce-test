@@ -62,9 +62,9 @@ export class AddressService {
         }
     }
 
-    async updateAddress(address_id: number, address: CreateAddressDto, token: string): Promise<any> {
+    async updateAddress(res_partner_address_web_id: number, address: CreateAddressDto, token: string): Promise<any> {
         try {
-            if (!address_id) {
+            if (!res_partner_address_web_id) {
                 return {
                     success: false,
                     message: 'Address id is required',
@@ -86,9 +86,9 @@ export class AddressService {
                 }
             }
 
-            const user_id = session.user_id;
+            const res_partner_id = session.user_id;
 
-            const addressFound = await this.addressRepository.findOne({ where: { address_id, user_id } });
+            const addressFound = await this.addressRepository.findOne({ where: { res_partner_address_web_id, res_partner_id } });
             if (!addressFound) {
                 return {
                     success: false,
@@ -110,7 +110,7 @@ export class AddressService {
         }
     }
 
-    async deleteAddress(address_id: number, token: string): Promise<any> {
+    async deleteAddress(res_partner_address_web_id: number, token: string): Promise<any> {
         try {
             if (!token) {
                 return {
@@ -127,9 +127,9 @@ export class AddressService {
                 }
             }
 
-            const user_id = session.user_id;
+            const res_partner_id = session.user_id;
 
-            const addressFound = await this.addressRepository.findOne({ where: { address_id, user_id } });
+            const addressFound = await this.addressRepository.findOne({ where: { res_partner_address_web_id, res_partner_id } });
             if (!addressFound) {
                 return {
                     success: false,
@@ -137,7 +137,7 @@ export class AddressService {
                 }
             }
 
-            await this.addressRepository.delete({ address_id, user_id });
+            await this.addressRepository.delete({ res_partner_address_web_id, res_partner_id });
 
             return {
                 success: true,
@@ -169,9 +169,9 @@ export class AddressService {
                 }
             }
 
-            const user_id = session.user_id;
+            const res_partner_id = session.user_id;
 
-            const addresses = await this.addressRepository.find({ where: { user_id } });
+            const addresses = await this.addressRepository.find({ where: { res_partner_id } });
 
             return {
                 success: true,

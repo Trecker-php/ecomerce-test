@@ -48,22 +48,21 @@ CREATE TABLE IF NOT EXISTS "res_partner_verification_code_web"
 );
 
 
-/*
-CREATE TABLE IF NOT EXISTS "address" (
-    address_id SERIAL PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS "res_partner_address_web" (
+    res_partner_address_web_id SERIAL PRIMARY KEY,
     street VARCHAR(50) NOT NULL,
     number_street VARCHAR(50) NOT NULL,
     neighborhood VARCHAR(255) NOT NULL,
     zip_code VARCHAR(5) NOT NULL,
 	city VARCHAR(50) NOT NULL,
 	state VARCHAR(50) NOT NULL,
- 	user_id INT NOT NULL,
-	FOREIGN KEY (user_id) REFERENCES "user"(user_id),
+ 	res_partner_id INT NOT NULL,
+	FOREIGN KEY (res_partner_id) REFERENCES "res_partner_web"(res_partner_id),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-
+/*
 CREATE TABLE IF NOT EXISTS stores (
 	store_id SERIAL PRIMARY KEY,
 	name_store VARCHAR(150) NOT NULL,
@@ -100,7 +99,6 @@ CREATE TABLE IF NOT EXISTS reports (
 
 ALTER TABLE "verification_code" RENAME TO "res_partner_verification_code_web";
 ALTER TABLE "user" RENAME TO "res_partner_web";
-ALTER TABLE "address" RENAME TO "res_partner_address_web";
 ALTER TABLE "sessions" RENAME TO "res_partner_session_web";
 ALTER TABLE "stores" RENAME TO "res_warehouse_web";
 ALTER TABLE "departaments" RENAME TO "res_departaments_web";
