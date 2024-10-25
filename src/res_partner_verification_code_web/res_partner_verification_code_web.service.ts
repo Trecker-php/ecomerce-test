@@ -41,22 +41,33 @@ export class VerificationCodeService {
 
     private async saveVerificationCode(email: string, code: string) {
         try {
+            console.log('Iniciando saveVerificationCode:', { email, code });
+            
             const existingCode = await this.verificationCodeRepository.findOne({ where: { email } });
+            console.log('Código existente:', existingCode);
+            
             if (existingCode) {
                 await this.verificationCodeRepository.remove(existingCode);
-                console.log('El código de verificación existente ha sido eliminado.');
+                console.log('Código anterior eliminado');
             }
-
+    
             const verificationCode = this.verificationCodeRepository.create({ email, code });
+            console.log('Nuevo código creado:', verificationCode);
+            
+            const savedCode = await this.verificationCodeRepository.save(verificationCode);
+            console.log('Código guardado en BD:', savedCode);
+    
             return {
                 success: true,
-                data: await this.verificationCodeRepository.save(verificationCode),
                 message: 'Verification code saved',
             }
         } catch (error) {
+            // Agregar log del error específico
+            console.error('Error al guardar el código:', error);
             return {
                 success: false,
                 message: 'Error saving verification code',
+                error: error.message  // Agregar el mensaje de error específico
             }
         }
     }

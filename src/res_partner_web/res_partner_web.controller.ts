@@ -13,8 +13,8 @@ export class UserController {
         return this.userService.create(createUserDto, code);
     }
 
-    @Put()
-    async update(@Body('token') token: string, @Body('first_name') first_name: string, @Body('last_name') last_name: string, @Body('telephone') telephone: string): Promise<any> {
-        return this.userService.update(token, first_name, last_name, telephone);
-    }
+    // @Put()
+    // async update(@Body('token') token: string, @Body('first_name') first_name: string, @Body('last_name') last_name: string, @Body('telephone') telephone: string): Promise<any> {
+    //     return this.userService.update(token, first_name, last_name, telephone);
+    // }
 }

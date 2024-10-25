@@ -1,28 +1,41 @@
-CREATE TABLE IF NOT EXISTS "user"
-(
-    user_id integer NOT NULL DEFAULT nextval('user_user_id_seq'::regclass),
-    first_name character varying(40) COLLATE pg_catalog."default" NOT NULL,
-    last_name character varying(40) COLLATE pg_catalog."default" NOT NULL,
-    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
-    telephone character varying(20) COLLATE pg_catalog."default" NOT NULL,
-    password character varying(255) COLLATE pg_catalog."default" NOT NULL,
-    role character varying(50) COLLATE pg_catalog."default" DEFAULT 'user'::character varying,
-    is_active boolean DEFAULT true,
-    created_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now(),
-    CONSTRAINT user_pkey PRIMARY KEY (user_id),
-    CONSTRAINT user_email_key UNIQUE (email),
-    CONSTRAINT user_telephone_key UNIQUE (telephone)
-)
+CREATE TABLE IF NOT EXISTS "res_partner_web"(
+	res_partner_id SERIAL PRIMARY KEY,
+	name VARCHAR(200) NOT NULL,
+	vat VARCHAR(13) UNIQUE DEFAULT(''),
+	role type_user_enum NOT NULL DEFAULT('user'),
+	category_id INT UNIQUE,
+	street_name VARCHAR(255),
+	street_number INT,
+	street_number_2 INT,
+	zip INT,
+	phone VARCHAR(18) NOT NULL,
+	mobile VARCHAR(18) NOT NULL,
+	email VARCHAR(255) UNIQUE NOT NULL,
+	username VARCHAR(50) UNIQUE NOT NULL,
+	password VARCHAR(255) NOT NULL,
+	odoo_id INT UNIQUE,
+	cfdi_usage VARCHAR(255),
+	l10n_mx_edi_fiscal_regime VARCHAR(255),
+	created_at TIMESTAMP DEFAULT NOW(),
+	updated_at TIMESTAMP DEFAULT NOW(),
+	is_active BOOLEAN DEFAULT(1)
+);
 
 
-CREATE TABLE IF NOT EXISTS "verification_code"
+CREATE TABLE "res_partner_session_web" (
+    session_id SERIAL PRIMARY KEY, 
+    res_partner_id INT REFERENCES "res_partner_web"(res_partner_id) ON DELETE CASCADE,  
+    session_token TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),  
+    expires_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "res_partner_verification_code_web"
 (
-    code_id integer NOT NULL DEFAULT nextval('verification_code_code_id_seq'::regclass),
-    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
-    code character varying(7) COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT verification_code_pkey PRIMARY KEY (code_id)
-)
+    code_id SERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    code VARCHAR(7) NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS "address" (
     address_id SERIAL PRIMARY KEY,
@@ -38,13 +51,6 @@ CREATE TABLE IF NOT EXISTS "address" (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE  IF NOT EXISTS "sessions" (
-    session_id SERIAL PRIMARY KEY, 
-    user_id INT REFERENCES "user"(user_id) ON DELETE CASCADE,  
-    session_token TEXT UNIQUE NOT NULL,
-    created_at TIMESTAMP DEFAULT NOW(),  
-    expires_at TIMESTAMP NOT NULL
-);
 
 CREATE TABLE IF NOT EXISTS stores (
 	store_id SERIAL PRIMARY KEY,
