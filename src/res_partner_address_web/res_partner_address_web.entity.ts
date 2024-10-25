@@ -4,7 +4,7 @@ import { Entity, Column, PrimaryGeneratedColumn, Table } from "typeorm";
 export class res_partner_address_web{
 
     @PrimaryGeneratedColumn()
-    address_id: number;
+    res_partner_address_web_id: number;
 
     @Column()
     street: string;
@@ -25,7 +25,7 @@ export class res_partner_address_web{
     state: string;
 
     @Column()
-    user_id: number;
+    res_partner_id: number;
 
     @Column()
     created_at: Date;
