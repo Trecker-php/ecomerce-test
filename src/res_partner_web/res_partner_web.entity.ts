@@ -1,24 +1,15 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn } from 'typeorm';
 
 @Entity()
 export class res_partner_web {
     @PrimaryGeneratedColumn()
-    user_id: number;
+    res_partner_id: number;
 
     @Column()
-    first_name: string;
+    name: string;
 
     @Column()
-    last_name: string;
-
-    @Column()
-    email: string;
-
-    @Column()
-    telephone: string;
-
-    @Column()
-    password: string;
+    vat: string;
 
     @Column({
         type: 'enum',
@@ -27,15 +18,51 @@ export class res_partner_web {
     })
     role: string;
 
-    @Column({ default: true })
-    is_active: boolean;
+    @Column()
+    category_id: number;
 
     @Column()
+    street_name: string;
+
+    @Column()
+    street_number: number;
+
+    @Column()
+    street_number_2: number;
+
+    @Column()
+    zip: number;
+
+    @Column()
+    phone: string;
+
+    @Column()
+    mobile: string;
+
+    @Column()
+    email: string;
+
+    @Column()
+    username: string;
+
+    @Column()
+    password: string;
+
+    @Column()
+    odoo_id: number;
+
+    @Column()
+    cfdi_usage: string;
+
+    @Column()
+    l10n_mx_edi_fiscal_regime: string;
+
+    @CreateDateColumn()
     created_at: Date;
 
-    @Column()
+    @CreateDateColumn()
     updated_at: Date;
 
     @Column()
-    vat: string;
+    is_active: boolean;
 }

@@ -34,7 +34,7 @@ export class AuthService {
                 };
             }
 
-            const session = await this.sessionsRepository.findOne({ where: { user_id: user.user_id } });
+            const session = await this.sessionsRepository.findOne({ where: { user_id: user.res_partner_id } });
             if (session) {
                 await this.sessionsRepository.remove(session);
             }
@@ -51,10 +51,10 @@ export class AuthService {
                 };
             }
 
-            const payload = { email: user.email, sub: user.user_id };
+            const payload = { email: user.email, sub: user.res_partner_id };
             const token = this.jwtService.sign(payload);
 
-            await this.sessionsRepository.save({ user_id: user.user_id, session_token: token, created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+            await this.sessionsRepository.save({ user_id: user.res_partner_id, session_token: token, created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
             await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
             return {
                 success: true,
@@ -164,7 +164,7 @@ export class AuthService {
             }
 
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
-            const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            const user = await this.userRepository.findOne({ where: { res_partner_id: session.user_id } });
             if (!session) {
                 return {
                     success: false,
@@ -196,7 +196,7 @@ export class AuthService {
     async logout(token: string): Promise<any> {
         try {
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
-            const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            const user = await this.userRepository.findOne({ where: { res_partner_id: session.user_id } });
             if (!session) {
                 return {
                     success: false,

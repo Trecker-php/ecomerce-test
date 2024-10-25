@@ -1,12 +1,19 @@
 export class CreateUserDto {
-    first_name: string;
-    last_name: string;
-    email: string;
-    code: string;
-    telephone: string;
-    password: string;
+    name: string;
+    vat: string;
     role: string;
-    is_active: boolean;
-    created_at: Date;
-    updated_at: Date;
+    category_id: number;
+    street_name: string;
+    street_number: number;
+    street_number_2: number;
+    zip: number;
+    phone: string;
+    mobile: string;
+    email: string;
+    username: string;
+    password: string;
+    odoo_id: number;
+    cfdi_usage: string;
+    l10n_mx_edi_fiscal_regime: string;
+    code: string;
 }
