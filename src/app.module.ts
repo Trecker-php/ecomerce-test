@@ -17,7 +17,9 @@ import { ReportsModule } from './res_reports_web/res_reports_web.module';
 import { res_warehouse_web } from './res_warehouse_web/res_warehouse_web.entity';
 import { res_departaments_web } from './res_departaments_web/res_departaments_web.entity';
 import { res_reports_web } from './res_reports_web/res_reports_web.entity';
-import { ExternalApiModule } from './external-api/external-api.module';
+import { VentasModule } from './external-api/ventas/ventas.module';
+import { ProductosModule } from './external-api/productos/productos.module';
+import { ClientesModule } from './external-api/clientes/clientes.module';
 
 @Module({
   imports: [
@@ -31,7 +33,7 @@ import { ExternalApiModule } from './external-api/external-api.module';
       database: 'e-commerce',
       entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web],
       synchronize: false,
-    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, ExternalApiModule],
+    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule,],
   controllers: [],
   providers: [],
 })

@@ -2,7 +2,7 @@ import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
 @Injectable()
-export class ExternalApiService {
+export class ProductosService {
     private readonly axiosInstance: AxiosInstance;
 
     constructor() {
@@ -37,16 +37,8 @@ export class ExternalApiService {
         }
     }
 
-    async postUser(data: any): Promise<any> {
-        return this.postData('/cliente', data);
-    }
-
     async getProducts(): Promise<any> {
         return this.getData('/products');
-    }
-
-    async postClient(data: any): Promise<any> {
-        return this.postData('/cliente', data);
     }
 
     private handleError(error: any) {
