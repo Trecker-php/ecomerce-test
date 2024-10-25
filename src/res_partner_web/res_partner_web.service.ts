@@ -6,7 +6,7 @@ import { CreateUserDto } from '../dto/user.dto';
 import * as bcrypt from 'bcrypt';
 import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity';
 import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
-import { ExternalApiService } from 'src/external-api/external-api.service';
+import { ClientesService } from 'src/external-api/clientes/clientes.service';
 
 @Injectable()
 export class UserService {
@@ -17,7 +17,7 @@ export class UserService {
         private readonly verificationCodeRepository: Repository<res_partner_verification_code_web>,
         @InjectRepository(res_partner_session_web)
         private readonly sessionsRepository: Repository<res_partner_session_web>,
-        private readonly externalApiService: ExternalApiService,
+        private readonly ClientesService: ClientesService,
 
     ) { }
 
@@ -79,7 +79,7 @@ export class UserService {
                 phone: user.phone,
                 mobile: user.mobile,
             };
-            const response = await this.externalApiService.postUser(userForExternalApi);
+            const response = await this.ClientesService.postClient(userForExternalApi);
             return {
                 success: true,
                 data: await this.userRepository.save(user),

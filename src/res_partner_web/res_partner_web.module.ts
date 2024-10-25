@@ -7,7 +7,7 @@ import { VerificationCodeModule } from 'src/res_partner_verification_code_web/re
 import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity'; 
 import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
 import { SessionsModule } from 'src/res_partner_session_web/res_partner_session_web.module';
-import { ExternalApiService } from 'src/external-api/external-api.service';
+import { ClientesService } from 'src/external-api/clientes/clientes.service';
 
 @Module({
     imports: [
@@ -15,7 +15,7 @@ import { ExternalApiService } from 'src/external-api/external-api.service';
         VerificationCodeModule,
         SessionsModule,
     ],
-    providers: [UserService, ExternalApiService],
+    providers: [UserService, ClientesService],
     controllers: [UserController],
 })
 export class UserModule {}
