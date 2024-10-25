@@ -1,3 +1,13 @@
+CREATE TYPE type_user_enum AS ENUM('user', 'admin', 'officer', 'support');
+
+ALTER TABLE "res_partner_web" 
+ALTER COLUMN "role" TYPE "type_user_enum"
+USING "role"::"type_user_enum";
+
+ALTER TABLE "res_partner_web"
+ALTER COLUMN "role" SET DEFAULT 'user';
+
+
 CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	res_partner_id SERIAL PRIMARY KEY,
 	name VARCHAR(200) NOT NULL,
@@ -37,6 +47,8 @@ CREATE TABLE IF NOT EXISTS "res_partner_verification_code_web"
     code VARCHAR(7) NOT NULL
 );
 
+
+/*
 CREATE TABLE IF NOT EXISTS "address" (
     address_id SERIAL PRIMARY KEY,
     street VARCHAR(50) NOT NULL,
@@ -112,14 +124,6 @@ CREATE TABLE sale_order_web (
 	status BOOLEAN NOT NULL
 );
 
-CREATE TYPE type_user_enum AS ENUM('user', 'admin', 'officer', 'support');
-
-ALTER TABLE "res_partner_web" 
-ALTER COLUMN "role" TYPE "type_user_enum"
-USING "role"::"type_user_enum";
-
-ALTER TABLE "res_partner_web"
-ALTER COLUMN "role" SET DEFAULT 'user';
 
 CREATE TABLE IF NOT EXISTS stock_warehouse_web (
 	stock_warehouse_id SERIAL PRIMARY KEY,
@@ -154,3 +158,4 @@ CREATE TABLE IF NOT EXISTS product_product_web (
 	images TEXT NOT NULL,
 	unit_measurement VARCHAR(10) NOT NULL
 );
+*/
