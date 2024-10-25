@@ -1,11 +1,14 @@
 'use client'
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/solid';
 import Navbar from '../components/navbar';
 import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/24/outline';
 
 const EditProductPage = () => {
+    const [products, setProducts] = useState<any[]>([]); // Idealmente deberías crear una interfaz para el tipo de producto
+
+
     const [product, setProduct] = useState({
         short_description: '',
         description: '',
@@ -43,6 +46,42 @@ const EditProductPage = () => {
         // Handle form submission logic here
     };
 
+    const handleGetProducts = () => {
+        fetch('http://localhost:3030/external-api/products', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.status === "success") {
+                    setProducts(data.data);
+                }
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+    };
+
+    useEffect(() => {
+        fetch('http://localhost:3030/external-api/products', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then((response) => response.json()) // Convierte la respuesta a JSON
+            .then((data) => {
+                if (data.status === "success") {
+                    setProducts(data.data); // Guarda los productos en el estado
+                }
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+    }, []);
+
     return (
         <>
             <Navbar />
@@ -50,6 +89,7 @@ const EditProductPage = () => {
                 <div className="flex justify-between items-center mb-4">
                     <h1 className="text-2xl font-bold">Editar Producto</h1>
                     <button
+                        onClick={handleGetProducts}
                         className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-400 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                         <ArrowDownIcon className="h-5 w-5 mr-2" />
@@ -66,9 +106,11 @@ const EditProductPage = () => {
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                     >
                         <option value="">Seleccione un producto</option>
-                        {/* Aquí puedes mapear los productos disponibles */}
-                        <option value="1">Producto 1</option>
-                        <option value="2">Producto 2</option>
+                        {products.map((product) => (
+                            <option key={product.id} value={product.id}>
+                                {`${product.name} - ${product.default_code || 'Sin código'} - $${product.list_price}`}
+                            </option>
+                        ))}
                     </select>
                 </div>
                 <form onSubmit={handleSubmit} className="space-y-4">
