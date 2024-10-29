@@ -7,6 +7,8 @@ import { JwtService } from '@nestjs/jwt';
 import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity';
 import { VerificationCodeService } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.service';
 import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
+import { CreateUserDto } from 'src/dto/user.dto';
+import { ClientesService } from 'src/external-api/clientes/clientes.service';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +21,8 @@ export class AuthService {
         private verificationCodeService: VerificationCodeService,
         @InjectRepository(res_partner_session_web)
         private readonly sessionsRepository: Repository<res_partner_session_web>,
+        private readonly ClientesService: ClientesService,
+
     ) { }
 
     async login(email: string, password: string): Promise<any> {
@@ -34,7 +38,7 @@ export class AuthService {
                 };
             }
 
-            const session = await this.sessionsRepository.findOne({ where: { user_id: user.res_partner_id } });
+            const session = await this.sessionsRepository.findOne({ where: { res_partner_id: user.res_partner_id } });
             if (session) {
                 await this.sessionsRepository.remove(session);
             }
@@ -61,6 +65,49 @@ export class AuthService {
                 data: {
                     user,
                     acces_token: token,
+                },
+                message: 'User logged in',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
+            }
+        }
+    }
+
+    async loginFirstTime(email: string, odoo_token: string): Promise<any> {
+        try {
+            const user = await this.userRepository.findOne({ where: { email } });
+            if (!user) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'email',
+                        message: 'User not found',
+                    }],
+                };
+            }
+
+            const session = await this.sessionsRepository.findOne({ where: { res_partner_id: user.res_partner_id } });
+            if (session) {
+                await this.sessionsRepository.remove(session);
+            }
+
+            const payload = { email: user.email, sub: user.res_partner_id };
+            const token = this.jwtService.sign(payload);
+
+            await this.sessionsRepository.save({ res_partner_id: user.res_partner_id, session_token: token, odoo_token: odoo_token,created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+
+            await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
+            return {
+                success: true,
+                data: {
+                    user,
+                    access_token: token,
                 },
                 message: 'User logged in',
             };
@@ -164,7 +211,7 @@ export class AuthService {
             }
 
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
-            const user = await this.userRepository.findOne({ where: { res_partner_id: session.user_id } });
+            const user = await this.userRepository.findOne({ where: { res_partner_id: session.res_partner_id } });
             if (!session) {
                 return {
                     success: false,
@@ -196,7 +243,7 @@ export class AuthService {
     async logout(token: string): Promise<any> {
         try {
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
-            const user = await this.userRepository.findOne({ where: { res_partner_id: session.user_id } });
+            const user = await this.userRepository.findOne({ where: { res_partner_id: session.res_partner_id } });
             if (!session) {
                 return {
                     success: false,
@@ -221,6 +268,129 @@ export class AuthService {
                     code: 'error',
                     message: error.message,
                 },
+            }
+        }
+    }
+
+    async register(createUserDto: CreateUserDto, code: string): Promise<any> {
+        try {
+            console.log('Verifying code:', code, 'for email:', createUserDto.email);
+
+            const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
+
+            if (isPhoneExist) {
+                return {
+                    success: false,
+                    error: {
+                        noCode: 430,
+                        code: 'telephone',
+                        message: 'Telephone already exists',
+                    },
+                };
+            }
+
+
+            const isMobileExist = await this.userRepository.findOne({ where: { mobile: createUserDto.mobile } });
+
+            if (isMobileExist) {
+                return {
+                    success: false,
+                    error: {
+                        noCode: 431,
+                        code: 'mobile',
+                        message: 'Mobile already exists',
+                    },
+                };
+            }
+
+
+            const codeVerification = await this.verificationCodeRepository.findOne({
+                where: { code, email: createUserDto.email },
+            });
+
+            if (!codeVerification) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'code',
+                        message: 'Code is invalid',
+                    }],
+                };
+            }
+
+            const userExist = await this.userRepository.findOne({ where: { username: createUserDto.username } });
+
+            if (userExist) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'username',
+                        message: 'Username already exists',
+                    }],
+                };
+            }
+
+            console.log('Verification passed');
+            const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+            const user = this.userRepository.create({ ...createUserDto, password: hashedPassword });
+
+            const userForExternalApi = {
+                name: user.name,
+                username: user.username,
+                phone: user.phone,
+                mobile: user.mobile,
+            };
+
+            let response: any;
+            let response_user: any;
+
+            console.log('Data:', userForExternalApi);
+            response = await this.ClientesService.postClient(userForExternalApi);
+
+            if (!response) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'external_api',
+                        message: 'Error creating user in external api',
+                    }],
+                };
+            }
+
+            // aceder al 500
+            const statusCode = response?.result?.[1];
+
+            if (statusCode === 500) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'external_api',
+                        message: 'Error creating user in external api',
+                        message_external: response,
+                    }],
+                };
+            }
+
+            // updated user with odoo id
+            user.odoo_id = response.result.id;
+            const odoo_token = response.result.token;
+            await this.userRepository.save(user);
+            response_user = await this.userRepository.save(user)
+            await this.verificationCodeRepository.remove(codeVerification);
+            const session = await this.loginFirstTime(user.email, odoo_token);
+
+            return {
+                success: true,
+                data: session,
+                data_odoo: response,
+                message: 'User created',
+            };
+        }
+        catch (error) {
+            return {
+                success: false,
+                message: 'Error creating user',
+                m: error.message
             }
         }
     }

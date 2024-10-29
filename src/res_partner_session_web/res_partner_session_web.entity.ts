@@ -6,10 +6,13 @@ export class res_partner_session_web {
     session_id: number;
 
     @Column()
-    user_id: number;
+    res_partner_id: number;
 
     @Column()
     session_token: string;
+
+    @Column()
+    odoo_token: string;
 
     @CreateDateColumn()
     created_at: Date;

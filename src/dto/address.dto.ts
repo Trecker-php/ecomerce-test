@@ -5,7 +5,7 @@ export class CreateAddressDto {
     zip_code: string;
     city: string;
     state: string;
-    user_id: number;
+    res_partner_id: number;
     created_at: Date;
     updated_at: Date;
 }

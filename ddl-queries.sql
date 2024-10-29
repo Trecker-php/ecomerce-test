@@ -11,7 +11,7 @@ ALTER COLUMN "role" SET DEFAULT 'user';
 CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	res_partner_id SERIAL PRIMARY KEY,
 	name VARCHAR(200) NOT NULL,
-	vat VARCHAR(13) UNIQUE DEFAULT(''),
+	vat VARCHAR(13) UNIQUE,
 	role type_user_enum NOT NULL DEFAULT('user'),
 	category_id INT UNIQUE,
 	street_name VARCHAR(255),
@@ -26,9 +26,9 @@ CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	odoo_id INT UNIQUE,
 	cfdi_usage VARCHAR(255),
 	l10n_mx_edi_fiscal_regime VARCHAR(255),
+	is_active BOOLEAN DEFAULT(TRUE),
 	created_at TIMESTAMP DEFAULT NOW(),
-	updated_at TIMESTAMP DEFAULT NOW(),
-	is_active BOOLEAN DEFAULT(1)
+	updated_at TIMESTAMP DEFAULT NOW()
 );
 
 

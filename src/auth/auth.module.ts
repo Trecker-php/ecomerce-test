@@ -10,6 +10,7 @@ import { res_partner_verification_code_web } from 'src/res_partner_verification_
 import { VerificationCodeModule } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.module';
 import { SessionsModule } from 'src/res_partner_session_web/res_partner_session_web.module';
 import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
+import { ClientesService } from 'src/external-api/clientes/clientes.service';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { res_partner_session_web } from 'src/res_partner_session_web/res_partner
       global: true,
     }),
   ],  
-  providers: [AuthService],
+  providers: [AuthService, ClientesService],
   controllers: [AuthController],
   exports: [AuthService]
 })
