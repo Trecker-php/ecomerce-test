@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { EyeIcon } from '@heroicons/react/24/solid';
 import { setCookie } from 'cookies-next';
 import AlertModal from '../../components/alert/AlertModal';
-import { sendEmailCode } from '@/app/api/requests';
+import { sendEmailCode, verifyToken, login } from '@/app/api/requests';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -18,23 +18,16 @@ export default function LoginPage() {
 
     useEffect(() => {
 
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                window.location.href = '/';
+        const verifyUserToken = async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                const response = await verifyToken(token);
+                if (response.success) {
+                    window.location.href = '/';
+                }
             }
-
         };
-        verifyToken();
+        verifyUserToken();
 
         const storedEmail = localStorage.getItem('userEmail');
         if (!storedEmail) {
@@ -45,13 +38,9 @@ export default function LoginPage() {
     }, []);
 
     const handleSubmitEmail = async () => {
-        await fetch('http://localhost:3030/verification-code/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email }),
-        })
+        setIsLoading(true);
+        await sendEmailCode({ email });
+        setIsLoading(false);
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -61,22 +50,15 @@ export default function LoginPage() {
         const email = localStorage.getItem('userEmail');
         if (!email) return;
 
-        const response = await fetch('http://localhost:3030/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password }),
-        });
+        const responseLogin = await login(email, password);
 
-        const result = await response.json();
-        console.log(result);
+        console.log(responseLogin);
 
-        if (result.success) {
+        if (responseLogin.success) {
             localStorage.removeItem('userEmail');
-            localStorage.setItem('token', result.data.acces_token);
-            setCookie('token', result.data.acces_token);
-            switch (result.data.user.role) {
+            localStorage.setItem('token', responseLogin.data.acces_token);
+            setCookie('token', responseLogin.data.acces_token);
+            switch (responseLogin.data.user.role) {
                 case 'admin':
                     window.location.href = '/admin';
                     break;

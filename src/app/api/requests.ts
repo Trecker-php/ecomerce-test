@@ -128,3 +128,27 @@ export const changePassword = async (data: ChangePasswordInterface) => {
         throw error;
     }
 }
+
+export const logout = async (token: string) => {
+    try {
+        const response = await api.post('/auth/logout', { token });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const login = async (email: string, password: string) => {
+    try {
+        const response = await api.post('/auth/login', { email, password });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}

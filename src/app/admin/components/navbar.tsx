@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { MinusIcon, HomeIcon, TagIcon, UserIcon, ChartBarIcon, CogIcon } from '@heroicons/react/24/outline';
 import { LockClosedIcon } from '@heroicons/react/24/solid';
-import { cookies } from 'next/headers';
 import { deleteCookie } from 'cookies-next';
+import { logout } from '@/app/api/requests';
 
 const Navbar: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -12,23 +12,23 @@ const Navbar: React.FC = () => {
         setIsOpen(!isOpen);
     };
 
-    const logout = async () => {
+    const logoutUser = async () => {
         setIsLoading(true);
         
-        const response = await fetch("http://localhost:3030/auth/logout", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ token: localStorage.getItem("token") }),
-        });
+        const token = localStorage.getItem("token");
 
-        const result = await response.json();
+        if (token) {
+            const response = await logout(token);
+            const result = await response.json();
 
-        if (result.success) {
-            localStorage.removeItem("token");
-            deleteCookie("token");
-            window.location.href = "/";
+            if (result.success) {
+                localStorage.removeItem("token");
+                deleteCookie("token");
+                window.location.href = "/";
+            }
+        } else {
+            setIsLoading(false);
+            console.error("Token is null");
         }
     };
 
@@ -65,7 +65,7 @@ const Navbar: React.FC = () => {
                         <CogIcon className="h-5 w-5 mr-1" />
                         Configuración
                     </a>
-                    <button onClick={logout} className="text-white flex items-center">
+                    <button onClick={logoutUser} className="text-white flex items-center">
                         <LockClosedIcon className="h-5 w-5 mr-1" />
                         Logout
                     </button>
@@ -93,7 +93,7 @@ const Navbar: React.FC = () => {
                         <CogIcon className="h-5 w-5 mr-1" />
                         Configuración
                     </a>
-                    <button onClick={logout} className="text-white flex items-center">
+                    <button onClick={logoutUser} className="text-white flex items-center">
                         <LockClosedIcon className="h-5 w-5 mr-1" />
                         Logout
                     </button>
