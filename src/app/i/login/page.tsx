@@ -56,8 +56,9 @@ export default function LoginPage() {
 
         if (responseLogin.success) {
             localStorage.removeItem('userEmail');
-            localStorage.setItem('token', responseLogin.data.acces_token);
-            setCookie('token', responseLogin.data.acces_token);
+            localStorage.setItem('token', responseLogin.data.access_token);
+            setCookie('token', responseLogin.data.access_token);
+            setCookie('user', responseLogin.data_odoo.result.token);
             switch (responseLogin.data.user.role) {
                 case 'admin':
                     window.location.href = '/admin';

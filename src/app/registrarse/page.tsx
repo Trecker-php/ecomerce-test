@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { verificationCodeRegex, nameRegex, passwordRegex, phoneRegex, cityRegex, postalCodeRegex, stateRegex, streetNameRegex, streetNumberRegex } from '../utils/regex';
 import AlertModal from '../components/alert/AlertModal';
 import { sendEmailCode, createAddress, createAccount, verifyToken } from '../api/requests';
+import { setCookie } from 'cookies-next';
 
 export default function RegisterPage() {
     useEffect(() => {
@@ -175,14 +176,12 @@ export default function RegisterPage() {
         try {
             const responseUser = await createAccount(userData);
 
-            const responseUserData = await responseUser.json();
-
-            if (responseUserData.error?.noCode == 430) {
+            if (responseUser.error?.noCode == 430) {
                 showAlert('No puedes usar ese número de teléfono');
                 return;
             }
 
-            if (responseUserData.success) {
+            if (responseUser.success) {
                 const addressData = {
                     street,
                     number_street,
@@ -190,7 +189,7 @@ export default function RegisterPage() {
                     zip_code,
                     city,
                     state,
-                    user_id: responseUserData.data.user_id
+                    res_partner_id: responseUser.data.user.res_partner_id
                 };
 
                 const addressResponse = await createAddress(addressData);
@@ -199,8 +198,12 @@ export default function RegisterPage() {
                     console.log('Address created:', addressResponse.data);
                     console.log('User created successfully');
 
+                    localStorage.setItem('token', responseUser.data.access_token);
+                    setCookie('token', responseUser.data.access_token);
+                    setCookie('user', responseUser.data_odoo.result.token);
+
                     showAlert('Usuario creado exitosamente');
-                    window.location.href = '/i/login';
+                    window.location.href = '/';
                 } else {
                     console.error('Error creating address');
                     showAlert('Verifica los datos ingresados');

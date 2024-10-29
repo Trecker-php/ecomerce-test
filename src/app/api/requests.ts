@@ -29,7 +29,7 @@ export interface AddressInterface {
     zip_code: string;
     city: string;
     state: string;
-    user_id: number;
+    res_partner_id: number;
 }
 
 export interface ChangePasswordInterface {
