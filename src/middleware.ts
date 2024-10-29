@@ -10,7 +10,7 @@ const roleBasedRoutes: { [key: string]: string } = {
 };
 
 // Rutas públicas que no requieren autenticación
-const publicRoutes = ['/', '/i', '/unauthorized', /^\/c\/.*$/, /^\/p\/.*$/, '/ubicaciones'];
+const publicRoutes = ['/', '/i', '/unauthorized', /^\/c\/.*$/, /^\/p\/.*$/, '/ubicaciones', '/registrarse'];
 
 // Rutas restringidas (no accesibles para usuarios regulares)
 const restrictedRoutes = /^\/(?:admin|officer|support)/;
