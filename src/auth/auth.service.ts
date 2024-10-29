@@ -107,7 +107,7 @@ export class AuthService {
                 success: true,
                 data: {
                     user,
-                    acces_token: token,
+                    access_token: token,
                 },
                 message: 'User logged in',
             };
@@ -377,11 +377,11 @@ export class AuthService {
             await this.userRepository.save(user);
             response_user = await this.userRepository.save(user)
             await this.verificationCodeRepository.remove(codeVerification);
-            await this.loginFirstTime(user.email, odoo_token);
+            const session = await this.loginFirstTime(user.email, odoo_token);
 
             return {
                 success: true,
-                data: response_user,
+                data: session,
                 data_odoo: response,
                 message: 'User created',
             };
