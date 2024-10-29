@@ -1,0 +1,154 @@
+import axios from 'axios';
+
+export interface CreateAccountInterface {
+    name: string;
+    phone: string;
+    mobile: string;
+    email: string;
+    password: string;
+    username: string;
+    code: string;
+    vat?: string;
+    category_id?: number;
+    street_name?: string;
+    street_number?: string;
+    street_number_2?: string;
+    zip?: number;
+    cfdi_usage?: string;
+    l10n_mx_edi_fiscal_regime?: string;
+}
+
+export interface EmailCodeSendInterface {
+    email: string;
+}
+
+export interface AddressInterface {
+    street: string;
+    number_street: string;
+    neighborhood: string;
+    zip_code: string;
+    city: string;
+    state: string;
+    res_partner_id: number;
+}
+
+export interface ChangePasswordInterface {
+    email: string;
+    code: string;
+    password: string;
+}
+
+const api = axios.create({
+    baseURL: 'http://127.0.0.1:3030',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
+
+export const createAccount = async (data: CreateAccountInterface) => {
+    try {
+        const response = await api.post('/auth/register', data);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const sendEmailCode = async (data: EmailCodeSendInterface) => {
+    try {
+        const response = await api.post('/verification-code/send', data);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const verifyToken = async (token: string) => {
+    try {
+        const response = await api.post('/auth/verify-token', { token });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const createAddress = async (data: AddressInterface) => {
+    try {
+        const response = await api.post('/address', data);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const verifyRecaptcha = async (token: string) => {
+    try {
+        const response = await api.post('/verify-recaptcha', { token });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const verifyEmail = async (email: string) => {
+    try {
+        const response = await api.post('/auth/verify-email', { email });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const changePassword = async (data: ChangePasswordInterface) => {
+    try {
+        const response = await api.post('/auth/change-password', data);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const logout = async (token: string) => {
+    try {
+        const response = await api.post('/auth/logout', { token });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const login = async (email: string, password: string) => {
+    try {
+        const response = await api.post('/auth/login', { email, password });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}

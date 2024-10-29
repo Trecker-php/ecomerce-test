@@ -4,35 +4,10 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { EyeIcon } from '@heroicons/react/24/solid';
 import { setCookie } from 'cookies-next';
+import AlertModal from '../../components/alert/AlertModal';
+import { sendEmailCode, verifyToken, login } from '@/app/api/requests';
 
 export default function LoginPage() {
-
-    interface AlertModalProps {
-        isOpen: boolean;
-        onClose: () => void;
-        message: string;
-    }
-
-    const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
-        if (!isOpen) return null;
-
-        return (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white p-6 rounded-lg shadow-lg">
-                    <h2 className="text-xl font-bold mb-4">Alerta</h2>
-                    <p className="mb-6">{message}</p>
-                    <button
-                        onClick={onClose}
-                        className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
-                    >
-                        OK
-                    </button>
-                </div>
-            </div>
-        );
-    };
-
-
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -43,23 +18,16 @@ export default function LoginPage() {
 
     useEffect(() => {
 
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                window.location.href = '/';
+        const verifyUserToken = async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                const response = await verifyToken(token);
+                if (response.success) {
+                    window.location.href = '/';
+                }
             }
-
         };
-        verifyToken();
+        verifyUserToken();
 
         const storedEmail = localStorage.getItem('userEmail');
         if (!storedEmail) {
@@ -70,13 +38,9 @@ export default function LoginPage() {
     }, []);
 
     const handleSubmitEmail = async () => {
-        const response = await fetch('http://localhost:3030/verification-code/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email }),
-        })
+        setIsLoading(true);
+        await sendEmailCode({ email });
+        setIsLoading(false);
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -86,29 +50,33 @@ export default function LoginPage() {
         const email = localStorage.getItem('userEmail');
         if (!email) return;
 
-        const response = await fetch('http://localhost:3030/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password }),
-        });
+        const responseLogin = await login(email, password);
 
-        const result = await response.json();
-        console.log(result);
+        console.log(responseLogin);
 
-        if (result.success) {
+        if (responseLogin.success) {
             localStorage.removeItem('userEmail');
-            localStorage.setItem('token', result.data.acces_token);
-            setCookie('token', result.data.acces_token);
-            if (result.data.user.role === 'admin') {
-                window.location.href = '/admin';
-            } else if (result.data.user.role === 'user') {
-                window.location.href = '/';
-            } else if (result.data.user.role === 'officer') {
-                window.location.href = '/officer';
-            } else if (result.data.user.role === 'support') {
-                window.location.href = '/support';
+            localStorage.setItem('token', responseLogin.data.access_token);
+            setCookie('token', responseLogin.data.access_token);
+            setCookie('user', responseLogin.data_odoo.result.token);
+            switch (responseLogin.data.user.role) {
+                case 'admin':
+                    window.location.href = '/admin';
+                    break;
+                case 'user':
+                    window.location.href = '/';
+                    break;
+                case 'officer':
+                    window.location.href = '/officer';
+                    break;
+                case 'support':
+                    window.location.href = '/support';
+                    break;
+                default:
+                    setIsAlertOpen(true);
+                    setAlertMessage("Rol de usuario desconocido");
+                    setIsLoading(false);
+                    break;
             }
         } else {
             setIsLoading(false);

@@ -5,30 +5,22 @@ import { useState, useCallback, useEffect } from 'react';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import Recaptcha from '../components/recaptcha/page';
 import { emailRegex } from '@/app/utils/regex';
+import { sendEmailCode } from '../api/requests';
+import { verifyToken, verifyRecaptcha, verifyEmail } from '../api/requests';
 
 export default function MainPage() {
     // Estado para controlar el loading
     const [isLoading, setIsLoading] = useState(false);
 
-    // Al momento de iniciar que se borre lo que haya en el localstorage
     useEffect(() => {
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
+        const token = localStorage.getItem('token');
+        if (token) {
+            verifyToken(token).then((response) => {
+                if (response.success) {
+                    window.location.href = '/';
+                }
             });
-            
-            const result = await response.json();
-
-            if (result.success) {
-                window.location.href = '/';
-            }
-
-        };
-        verifyToken();
+        }
     }, []);
 
     const [recaptchaToken, setRecaptchaToken] = useState<string>('');
@@ -48,47 +40,20 @@ export default function MainPage() {
         setIsLoading(true);
 
         try {
-            const response = await fetch('http://localhost:3030/verify-recaptcha', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token }),
-            });
-
-            const result = await response.json();
-            console.log(result);
-
-            if (result.success) {
-                const verification = await fetch('http://localhost:3030/auth/verify-email', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email }),
-                });
-
-                const verificationData = await verification.json();
-
+            const response = await verifyRecaptcha(token);
+            if (response.success) {
+                const verification = await verifyEmail(email);
                 // Guardar el email en localStorage
                 localStorage.setItem('userEmail', email);
-
-                if (verificationData.success) {
-                    await fetch('http://localhost:3030/verification-code/send', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ email }),
-                    });
-
+                if (verification.success) {
+                    await sendEmailCode({ email });
                     window.location.href = '/registrarse';
                 } else {
                     window.location.href = '/i/login';
                 }
             } else {
                 alert("Favor de intentar de nuevo");
-                console.error('Error de verificación de reCAPTCHA:', result.error);
+                console.error('Error de verificación de reCAPTCHA:', response.error);
             }
         } catch (error) {
             console.error('Error en la verificación:', error);

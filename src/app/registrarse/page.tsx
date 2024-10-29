@@ -4,32 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { ChevronDownIcon, EyeIcon, ArrowPathIcon } from '@heroicons/react/24/solid';
 import Link from 'next/link';
 import { verificationCodeRegex, nameRegex, passwordRegex, phoneRegex, cityRegex, postalCodeRegex, stateRegex, streetNameRegex, streetNumberRegex } from '../utils/regex';
-
-// Custom Alert Modal component
-interface AlertModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    message: string;
-}
-
-const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h2 className="text-xl font-bold mb-4">Alerta</h2>
-                <p className="mb-6">{message}</p>
-                <button
-                    onClick={onClose}
-                    className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
-                >
-                    OK
-                </button>
-            </div>
-        </div>
-    );
-};
+import AlertModal from '../components/alert/AlertModal';
+import { sendEmailCode, createAddress, createAccount, verifyToken } from '../api/requests';
+import { setCookie } from 'cookies-next';
 
 export default function RegisterPage() {
     useEffect(() => {
@@ -41,6 +18,12 @@ export default function RegisterPage() {
     const [email, setEmail] = useState<string | null>(null);
     const [showPassword, setShowPassword] = useState(false);
     const [countdown, setCountdown] = useState(17);
+
+    const [username, setUsername] = useState('');
+    const [isUsernameValid, setIsUsernameValid] = useState(true);
+
+    const [mobile, setMobile] = useState('');
+    const [isMobileValid, setIsMobileValid] = useState(true);
 
     const [code, setCode] = useState('');
     const [isCodeValid, setIsCodeValid] = useState(true);
@@ -54,8 +37,8 @@ export default function RegisterPage() {
     const [password, setPassword] = useState('');
     const [isPasswordValid, setIsPasswordValid] = useState(true);
 
-    const [telephone, setTelephone] = useState('');
-    const [isTelephoneValid, setIsTelephoneValid] = useState(true);
+    const [phone, setPhone] = useState('');
+    const [isPhoneValid, setIsPhoneValid] = useState(true);
 
     const [street, setStreet] = useState('');
     const [isStreetValid, setIsStreetValid] = useState(true);
@@ -88,88 +71,40 @@ export default function RegisterPage() {
         setIsAlertOpen(true);
     };
 
-    const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setCode(value);
-        setIsCodeValid(verificationCodeRegex.test(value));
-    };
+    const handleInputChange = (setter: React.Dispatch<React.SetStateAction<string>>, validator: RegExp, setValid: React.Dispatch<React.SetStateAction<boolean>>) =>
+        (e: React.ChangeEvent<HTMLInputElement>) => {
+            const value = e.target.value;
+            setter(value);
+            setValid(validator.test(value));
+        };
 
-    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setFirstName(value);
-        setIsFirstNameValid(nameRegex.test(value));
-    }
+    const handleCodeChange = handleInputChange(setCode, verificationCodeRegex, setIsCodeValid);
+    const handleNameChange = handleInputChange(setFirstName, nameRegex, setIsFirstNameValid);
+    const handleLastNameChange = handleInputChange(setLastName, nameRegex, setIsLastNameValid);
+    const handlePasswordChange = handleInputChange(setPassword, passwordRegex, setIsPasswordValid);
+    const handlePhoneChange = handleInputChange(setPhone, phoneRegex, setIsPhoneValid);
+    const handleStreetChange = handleInputChange(setStreet, streetNameRegex, setIsStreetValid);
+    const handleNumberStreetChange = handleInputChange(setNumberStreet, streetNumberRegex, setIsNumberStreetValid);
+    const handleNeighborhoodChange = handleInputChange(setNeighborhood, nameRegex, setIsNeighborhoodValid);
+    const handleZipCodeChange = handleInputChange(setZipCode, postalCodeRegex, setIsZipCodeValid);
+    const handleCityChange = handleInputChange(setCity, cityRegex, setIsCityValid);
+    const handleStateChange = handleInputChange(setState, stateRegex, setIsStateValid);
+    const handleUsernameChange = handleInputChange(setUsername, nameRegex, setIsUsernameValid);
+    const handleMobileChange = handleInputChange(setMobile, phoneRegex, setIsMobileValid);
 
-    const handleLastNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setLastName(value);
-        setIsLastNameValid(nameRegex.test(value));
-    }
-
-    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setPassword(value);
-        setIsPasswordValid(passwordRegex.test(value));
-    }
-
-    const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setTelephone(value);
-        setIsTelephoneValid(phoneRegex.test(value));
-    }
-
-    const handleStreetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setStreet(value);
-        setIsStreetValid(streetNameRegex.test(value));
-    }
-
-    const handleNumberStreetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setNumberStreet(value);
-        setIsNumberStreetValid(streetNumberRegex.test(value));
-    }
-
-    const handleNeighborhoodChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setNeighborhood(value);
-        setIsNeighborhoodValid(nameRegex.test(value));
-    }
-
-    const handleZipCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setZipCode(value);
-        setIsZipCodeValid(postalCodeRegex.test(value));
-    }
-
-    const handleCityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setCity(value);
-        setIsCityValid(cityRegex.test(value));
-    }
-
-    const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setState(value);
-        setIsStateValid(stateRegex.test(value));
-    }
     useEffect(() => {
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                window.location.href = '/';
+        const verifyUserToken = async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                const response = await verifyToken(token);
+                if (response.success) {
+                    window.location.href = '/';
+                }
             }
         };
-        verifyToken();
+
+        verifyUserToken();
+
         const interval = setInterval(() => {
             setCountdown((prev) => {
                 if (prev <= 0) {
@@ -184,19 +119,19 @@ export default function RegisterPage() {
     }, []);
 
     const handleSubmitEmail = async () => {
-        if (countdown > 0) return; // Desactivar si el countdown no ha terminado
+        if (countdown > 0) return;
 
-        const response = await fetch('http://localhost:3030/verification-code/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email }),
-        });
+        let response;
 
-        if (response.ok) {
+        if (email) {
+            response = await sendEmailCode({ email });
+        } else {
+            showAlert('El correo electrónico no está disponible.');
+        }
+
+        if (response && response.status === 201) {
             showAlert('Código enviado');
-            setCountdown(17); // Reiniciar el countdown
+            setCountdown(17);
         } else {
             showAlert('Error al enviar el código');
         }
@@ -205,87 +140,48 @@ export default function RegisterPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!isCodeValid) {
-            showAlert('Por favor, introduce un código válido.');
-            return;
+        const validations = [
+            { valid: isCodeValid, message: 'Por favor, introduce un código válido.' },
+            { valid: isFirstNameValid, message: 'Por favor, introduce un nombre válido.' },
+            { valid: isLastNameValid, message: 'Por favor, introduce un apellido válido.' },
+            { valid: isPasswordValid, message: 'Por favor, introduce una contraseña válida.' },
+            { valid: isPhoneValid, message: 'Por favor, introduce un teléfono válido.' },
+            { valid: isStreetValid, message: 'Por favor, introduce una calle válida.' },
+            { valid: isNumberStreetValid, message: 'Por favor, introduce un número de calle válido.' },
+            { valid: isNeighborhoodValid, message: 'Por favor, introduce una colonia válida.' },
+            { valid: isZipCodeValid, message: 'Por favor, introduce un código postal válido.' },
+            { valid: isCityValid, message: 'Por favor, introduce una ciudad válida.' },
+            { valid: isStateValid, message: 'Por favor, introduce un estado válido.' },
+        ];
+
+        for (const { valid, message } of validations) {
+            if (!valid) {
+                showAlert(message);
+                return;
+            }
         }
 
-        if (!isFirstNameValid) {
-            showAlert('Por favor, introduce un nombre válido.');
-            return;
-        }
-
-        if (!isLastNameValid) {
-            showAlert('Por favor, introduce un apellido válido.');
-            return;
-        }
-
-        if (!isPasswordValid) {
-            showAlert('Por favor, introduce una contraseña válida.');
-            return;
-        }
-
-        if (!isTelephoneValid) {
-            showAlert('Por favor, introduce un teléfono válido.');
-            return;
-        }
-
-        if (!isStreetValid) {
-            showAlert('Por favor, introduce una calle válida.');
-            return;
-        }
-
-        if (!isNumberStreetValid) {
-            showAlert('Por favor, introduce un número de calle válido.');
-            return;
-        }
-
-        if (!isNeighborhoodValid) {
-            showAlert('Por favor, introduce una colonia válida.');
-            return;
-        }
-
-        if (!isZipCodeValid) {
-            showAlert('Por favor, introduce un código postal válido.');
-            return;
-        }
-
-        if (!isCityValid) {
-            showAlert('Por favor, introduce una ciudad válida.');
-            return;
-        }
-
-        if (!isStateValid) {
-            showAlert('Por favor, introduce un estado válido.');
-            return;
-        }
+        const name = `${first_name} ${last_name}`;
 
         const userData = {
-            first_name,
-            last_name,
+            name,
+            phone,
+            mobile,
+            email: email || '',
             password,
-            telephone,
+            username,
             code,
-            email
         };
 
         try {
-            const responseUser = await fetch('http://localhost:3030/user', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(userData)
-            });
+            const responseUser = await createAccount(userData);
 
-            const responseUserData = await responseUser.json();
-
-            if (responseUserData.error?.noCode == 430) {
+            if (responseUser.error?.noCode == 430) {
                 showAlert('No puedes usar ese número de teléfono');
                 return;
             }
 
-            if (responseUserData.success) {
+            if (responseUser.success) {
                 const addressData = {
                     street,
                     number_street,
@@ -293,25 +189,21 @@ export default function RegisterPage() {
                     zip_code,
                     city,
                     state,
-                    user_id: responseUserData.data.user_id
+                    res_partner_id: responseUser.data.user.res_partner_id
                 };
 
-                const addressResponse = await fetch('http://localhost:3030/address', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(addressData)
-                });
+                const addressResponse = await createAddress(addressData);
 
-                const addressDataResponse = await addressResponse.json();
-
-                if (addressDataResponse.success) {
-                    console.log('Address created:', addressDataResponse);
+                if (addressResponse.success) {
+                    console.log('Address created:', addressResponse.data);
                     console.log('User created successfully');
 
+                    localStorage.setItem('token', responseUser.data.access_token);
+                    setCookie('token', responseUser.data.access_token);
+                    setCookie('user', responseUser.data_odoo.result.token);
+
                     showAlert('Usuario creado exitosamente');
-                    window.location.href = '/i/login';
+                    window.location.href = '/';
                 } else {
                     console.error('Error creating address');
                     showAlert('Verifica los datos ingresados');
@@ -361,6 +253,24 @@ export default function RegisterPage() {
 
                     <p className="text-sm text-gray-500 mb-4">Volver a enviar el código en {countdown}s</p>
 
+                    <h1> Nombre de usuario </h1>
+                    <div className="relative mb-2">
+                        <input
+                            type="text"
+                            placeholder="Nombre de usuario*"
+                            className="w-full p-3 border border-gray-300 rounded pr-10"
+                            value={username}
+                            onChange={handleUsernameChange}
+                        />
+                    </div>
+
+                    {/* Mostrar mensaje de error si el nombre de usuario no es válido */}
+                    {!isUsernameValid && (
+                        <p className="text-red-500 text-sm mb-4">
+                            El nombre de usuario debe tener al menos 3 letras y no se aceptan caracteres especiales.
+                        </p>
+                    )}
+
                     <h1> Datos personales </h1>
                     {/* Formulario de nombre, contraseña y dirección */}
                     <div className="grid grid-cols-2 gap-4 mb-4">
@@ -397,12 +307,30 @@ export default function RegisterPage() {
                             type="tel"
                             placeholder="Teléfono*"
                             className="w-full p-3 border border-gray-300 rounded pr-10"
-                            value={telephone}
-                            onChange={handleTelephoneChange}
+                            value={phone}
+                            onChange={handlePhoneChange}
                         />
                     </div>
+
+                    <div className='relative mb-2'>
+                        <input
+                            type="tel"
+                            placeholder="Mobile*"
+                            className="w-full p-3 border border-gray-300 rounded pr-10"
+                            value={mobile}
+                            onChange={handleMobileChange}
+                        />
+                    </div>
+
                     {/* Mostrar mensaje de error si el teléfono no es válido */}
-                    {!isTelephoneValid && (
+                    {!isMobileValid && (
+                        <p className="text-red-500 text-sm mb-4">
+                            El teléfono debe tener 10 dígitos.
+                        </p>
+                    )}
+
+                    {/* Mostrar mensaje de error si el teléfono no es válido */}
+                    {!isPhoneValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El teléfono debe tener 10 dígitos.
                         </p>

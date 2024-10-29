@@ -3,31 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { EyeIcon } from '@heroicons/react/24/solid';
 import { passwordRegex, verificationCodeRegex } from '@/app/utils/regex';
-
-interface AlertModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    message: string;
-}
-
-const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h2 className="text-xl font-bold mb-4">Alerta</h2>
-                <p className="mb-6">{message}</p>
-                <button
-                    onClick={onClose}
-                    className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
-                >
-                    OK
-                </button>
-            </div>
-        </div>
-    );
-};
+import AlertModal from '@/app/components/alert/AlertModal';
+import { verifyToken, sendEmailCode, changePassword } from '@/app/api/requests';
 
 const PasswordResetPage = () => {
     const [email, setEmail] = useState('');
@@ -41,31 +18,22 @@ const PasswordResetPage = () => {
     const [alertMessage, setAlertMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-
-
     const showAlert = (message: string) => {
         setAlertMessage(message);
         setIsAlertOpen(true);
     };
 
     useEffect(() => { 
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
-            
-            const result = await response.json();
-
+        const verifyUserToken = async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+            const result = await verifyToken(token);
             if (result.success) {
                 window.location.href = '/';
             }
-
+            }
         };
-        verifyToken();
+        verifyUserToken();
         
         if (!localStorage.getItem('userEmail')) {
             window.location.href = '/i';
@@ -97,33 +65,19 @@ const PasswordResetPage = () => {
             return;
         }
 
+        const response = await changePassword({ email, code, password });
+        setIsLoading(false);
 
-        const response = await fetch('http://localhost:3030/auth/change-password', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, code, password }),
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
+        if (response.success) {
             showAlert('La contraseña se ha cambiado correctamente');
             window.location.href = '/i/login';
         } else {
-            showAlert(result.errors.message);
+            showAlert(response.errors.message);
         }
     };
 
     const handleResendCode = async () => {
-        const response = await fetch('http://localhost:3030/verification-code/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email }),
-        });
+        const response = await sendEmailCode({ email });
         if (response.ok) {
             showAlert('Se ha enviado un nuevo codigo a tu correo electronico');
         }
