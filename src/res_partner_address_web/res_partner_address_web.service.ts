@@ -46,7 +46,7 @@ export class AddressService {
                 }
             }
 
-            const user_id = session.user_id;
+            const user_id = session.res_partner_id;
 
             return {
                 success: true,
@@ -86,7 +86,7 @@ export class AddressService {
                 }
             }
 
-            const res_partner_id = session.user_id;
+            const res_partner_id = session.res_partner_id;
 
             const addressFound = await this.addressRepository.findOne({ where: { res_partner_address_web_id, res_partner_id } });
             if (!addressFound) {
@@ -127,7 +127,7 @@ export class AddressService {
                 }
             }
 
-            const res_partner_id = session.user_id;
+            const res_partner_id = session.res_partner_id;
 
             const addressFound = await this.addressRepository.findOne({ where: { res_partner_address_web_id, res_partner_id } });
             if (!addressFound) {
@@ -169,7 +169,7 @@ export class AddressService {
                 }
             }
 
-            const res_partner_id = session.user_id;
+            const res_partner_id = session.res_partner_id;
 
             const addresses = await this.addressRepository.find({ where: { res_partner_id } });
 

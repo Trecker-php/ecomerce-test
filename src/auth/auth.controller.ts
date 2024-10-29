@@ -1,5 +1,7 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { CreateUserDto } from 'src/dto/user.dto';
+
 
 @Controller('auth')
 export class AuthController {
@@ -28,5 +30,11 @@ export class AuthController {
     @Post('logout')
     async logout(@Body('token') token: string): Promise<any> {
         return await this.authService.logout(token);
+    }
+
+    @Post('register')
+    async register(@Body() createUserDto: CreateUserDto): Promise<any> {
+        const { code } = createUserDto;
+        return await this.authService.register(createUserDto, code);
     }
 }
