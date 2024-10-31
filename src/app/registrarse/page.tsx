@@ -61,6 +61,9 @@ export default function RegisterPage() {
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
 
+    const [isLoading, setIsLoading] = useState(false);
+
+
     useEffect(() => {
         const storedEmail = localStorage.getItem('userEmail');
         if (storedEmail) setEmail(storedEmail);
@@ -174,6 +177,7 @@ export default function RegisterPage() {
         };
 
         try {
+            setIsLoading(true);
             const responseUser = await createAccount(userData);
 
             if (responseUser.error?.noCode == 430) {
@@ -202,18 +206,22 @@ export default function RegisterPage() {
                     setCookie('token', responseUser.data.access_token);
                     setCookie('user', responseUser.data_odoo.result.token);
 
-                    showAlert('Usuario creado exitosamente');
+                    showAlert('Usuario creado exitosamente');   
+                    setIsLoading(false);
                     window.location.href = '/';
                 } else {
                     console.error('Error creating address');
-                    showAlert('Verifica los datos ingresados');
+                    setIsLoading(false);
+                    showAlert('Verifica los datos ingresados');                    
                 }
             } else {
                 console.error('Error creating user');
+                setIsLoading(false);
                 showAlert('Verifica los datos ingresados');
-            }
+            }            
         } catch (error) {
             console.error('Error:', error);
+            setIsLoading(false);
             showAlert('Ha ocurrido un error. Por favor, inténtalo de nuevo.');
         }
     };
@@ -457,6 +465,13 @@ export default function RegisterPage() {
                 onClose={() => setIsAlertOpen(false)}
                 message={alertMessage}
             />
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

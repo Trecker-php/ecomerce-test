@@ -152,3 +152,15 @@ export const login = async (email: string, password: string) => {
         throw error;
     }
 }
+
+export const getProducts = async () => {
+    try {
+        const response = await api.get('/external-api/products');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}

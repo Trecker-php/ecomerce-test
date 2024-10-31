@@ -15,7 +15,7 @@ const PromocionesPage = () => {
             <div className="container mx-auto px-4">
                 {subcategoriaData ? (
                     <>
-                        <h1 className="text-2xl font-bold my-4">Promociones ({subcategoriaData?.products.length})</h1>
+                        <h1 className="text-2xl font-bold my-4">Ofertas ({subcategoriaData?.products.length})</h1>
                         <div className="flex justify-between items-center mb-4">
                             <select className="bg-gray-200 px-4 py-2 rounded">
                                 <option> Alfabeticamente </option>                  

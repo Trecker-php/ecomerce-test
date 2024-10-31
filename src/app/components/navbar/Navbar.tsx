@@ -79,7 +79,7 @@ const Navbar = () => {
                                 </Link>
                                 <NavLinks />
                                 <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
-                                    Promociones
+                                    Ofertas
                                 </Link>
                                 <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
                                     Ubicaciones
@@ -160,7 +160,7 @@ const Navbar = () => {
                             Ubicaciones
                         </Link>
                         <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
-                            Promociones
+                            Ofertas
                         </Link>
                         <div className="flex items-center gap-4">
                             <input
