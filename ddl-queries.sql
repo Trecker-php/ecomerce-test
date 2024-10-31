@@ -36,6 +36,7 @@ CREATE TABLE "res_partner_session_web" (
     session_id SERIAL PRIMARY KEY, 
     res_partner_id INT REFERENCES "res_partner_web"(res_partner_id) ON DELETE CASCADE,  
     session_token TEXT UNIQUE NOT NULL,
+	odoo_token TEXT UNIQUE NOT NULL,
     created_at TIMESTAMP DEFAULT NOW(),  
     expires_at TIMESTAMP NOT NULL
 );
@@ -59,6 +60,18 @@ CREATE TABLE IF NOT EXISTS "res_partner_address_web" (
  	res_partner_id INT NOT NULL,
 	FOREIGN KEY (res_partner_id) REFERENCES "res_partner_web"(res_partner_id),
     created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS product_product_web (
+	product_id SERIAL PRIMARY KEY,
+	name VARCHAR(255),
+	default_code VARCHAR(255),
+	list_price NUMERIC,
+	uom_id INT,
+	categ_id INT,
+	odoo_id INT,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 

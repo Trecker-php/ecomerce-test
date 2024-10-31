@@ -1,7 +1,7 @@
-import { Injectable, Post, Res } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { res_partner_web } from 'src/res_partner_web/res_partner_web.entity';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity';
@@ -39,11 +39,7 @@ export class AuthService {
             }
 
             const session = await this.sessionsRepository.findOne({ where: { res_partner_id: user.res_partner_id } });
-            if (session) {
-                await this.sessionsRepository.remove(session);
-            }
-
-
+            
             const isPasswordValid = await bcrypt.compare(password, user.password);
             if (!isPasswordValid) {
                 return {
@@ -55,11 +51,21 @@ export class AuthService {
                 };
             }
 
+            // sacar odoo_id de user
+            const odoo_id = user.odoo_id;
+
+            // hacer request a odoo para obtener token
+            
+
+
             const payload = { email: user.email, sub: user.res_partner_id };
             const token = this.jwtService.sign(payload);
 
             await this.sessionsRepository.save({ user_id: user.res_partner_id, session_token: token, created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
             await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
+            if (session) {
+                await this.sessionsRepository.remove(session);
+            }
             return {
                 success: true,
                 data: {

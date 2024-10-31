@@ -1,12 +1,18 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import axios, { AxiosInstance } from 'axios';
+import { product_product_web } from './product_product_web.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class ProductosService {
     private readonly axiosInstance: AxiosInstance;
 
-    constructor() {
-        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3MzAzMTYyMzh9.FWok9BGBv7L5ecjeJfuRo7ZTJEy9byxnHdJnOe4dN2I";
+    constructor(
+        @InjectRepository(product_product_web)
+        private productRepository: Repository<product_product_web>,
+    ) {
+        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMjA5OTEsImV4cCI6MTczMDgzNTkwN30.QDdd3d95a-9HJlHl3hwQ-d6D7_dJcsI64PExfyjPqZY";
 
         this.axiosInstance = axios.create({
             baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
@@ -37,8 +43,35 @@ export class ProductosService {
         }
     }
 
+    // metodo para obtener productos y guardarlos en la base de datos
     async getProducts(): Promise<any> {
-        return this.getData('/products');
+        try {
+            const products = await this.getData('products');
+
+            products.forEach(async (product) => {
+                const productExists = await this.productRepository.findOne({ where: { odoo_id: product.id } });
+                if (!productExists) {
+                    await this.productRepository.save({
+                        name: product.name,
+                        default_code: product.default_code,
+                        list_price: product.list_price,
+                        uom_id: product.uom_id,
+                        categ_id: product.categ_id,
+                        odoo_id: product.id,
+                        created_at: new Date(),
+                        updated_at: new Date(),
+                    });
+                }
+            });
+            return {
+                message: 'Products saved successfully',
+            };
+        } catch (error) {
+            return {
+                message: 'Error saving products',     
+                error: error.message,
+            }
+        }
     }
 
     private handleError(error: any) {
