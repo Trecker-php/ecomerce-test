@@ -52,8 +52,8 @@ export default function ProductRecommendations() {
     };
 
     return (
-        <div className="w-full max-w-100% mx-auto p-4 bg-gray-200">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center p-2">Lo que recomendamos</h1>
+        <div className="w-full max-w-100% mx-auto p-4 bg-[#1581f4db]">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center p-2 text-[#fff]">Lo que recomendamos</h1>
             <div className="relative">
                 <div className="flex justify-between items-center">
                     <ChevronLeftIcon className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 cursor-pointer" onClick={prevSlide} />
@@ -66,14 +66,14 @@ export default function ProductRecommendations() {
                                     </span>
                                 )}
                                 <img src={product.image} alt={product.ProductName} className="w-full h-full sm:w-full sm:h-full object-cover" style={{aspectRatio: '1/1'}} />
-                                <h3 className="font-bold text-sm sm:text-lg">{product.ProductName}</h3>
-                                <p className="text-xs sm:text-sm text-gray-600">{product.model}</p>
+                                <h3 className="font-bold text-sm sm:text-lg text-[#fff]">{product.ProductName}</h3>
+                                <p className="text-xs sm:text-sm text-[#ebe7e7]">{product.model}</p>
                                 <div className="mt-2">
                                     {
                                         product.discount ? (
                                             <div className="flex items-center space-x-2">
-                                                <p className="text-xs sm:text-sm line-through text-gray-400">MXN${product.originalPrice}</p>
-                                                <p className="font-bold text-sm sm:text-lg">MXN${product.price}</p>
+                                                <p className="text-xs sm:text-sm line-through text-[#ebe7e7]">MXN${product.originalPrice}</p>
+                                                <p className="font-bold text-sm sm:text-lg text-[#f7f1f1]">MXN${product.price}</p>
                                             </div>
                                         ) : (
                                             <p className="font-bold text-sm sm:text-lg">MXN${product.price}</p>

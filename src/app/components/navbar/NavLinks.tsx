@@ -26,7 +26,7 @@ const NavLinks = () => {
                             setSubHeading("");
                         }}
                     >
-                        <span className="md:inline">{link.name}</span>
+                        <span className="md:inline font-bold text-[#035db8]">{link.name}</span>
                         <span className="text-xl md:hidden inline">
                             {heading === link.name ? (
                                 <ChevronUpIcon className="w-6 h-6" />
@@ -61,7 +61,7 @@ const NavLinks = () => {
                                             <ul className={`${openSubMenus[mysublinks.head] ? "block" : "hidden"} md:block`}>
                                                 {mysublinks.sublink.map((slink) => (
                                                     <li key={slink.name} className="text-sm text-gray-600 my-2.5">
-                                                        <Link href={slink.link} className="hover:text-primary-300">
+                                                        <Link href={slink.link} className="hover:text-[#e0024d]">
                                                             {slink.name}
                                                         </Link>
                                                     </li>

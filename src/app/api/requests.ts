@@ -153,9 +153,25 @@ export const login = async (email: string, password: string) => {
     }
 }
 
-export const getProducts = async () => {
+export const getProductsFromOdoo = async (token_odoo: string) => {
     try {
-        const response = await api.get('/external-api/products');
+        const response = await api.get('/products-odoo/all', {
+            headers: {
+                Authorization: `Bearer ${token_odoo}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getProductsDB = async () => {
+    try {
+        const response = await api.get('/products-odoo/all-db');
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {

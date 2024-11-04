@@ -58,7 +58,7 @@ export default function LoginPage() {
             localStorage.removeItem('userEmail');
             localStorage.setItem('token', responseLogin.data.access_token);
             setCookie('token', responseLogin.data.access_token);
-            setCookie('user', responseLogin.data_odoo.result.token);
+            setCookie('user', responseLogin.data.odoo_token);
             switch (responseLogin.data.user.role) {
                 case 'admin':
                     window.location.href = '/admin';
@@ -73,15 +73,19 @@ export default function LoginPage() {
                     window.location.href = '/support';
                     break;
                 default:
+                    setIsLoading(false);
                     setIsAlertOpen(true);
                     setAlertMessage("Rol de usuario desconocido");
-                    setIsLoading(false);
                     break;
             }
-        } else {
+        } else if (responseLogin.errors.code === "password") {
             setIsLoading(false);
             setIsAlertOpen(true);
             setAlertMessage("La contraseña es incorrecta");
+        }else {
+            setIsLoading(false);
+            setIsAlertOpen(true);
+            setAlertMessage("Por favor, inténtelo más tarde");
         }
     }
 

@@ -26,7 +26,7 @@ const Navbar = () => {
 
             if (result.success) {
                 setIsLoggedIn(true);
-                setUserName(result.data.user.first_name);
+                setUserName(result.data.user.name);
             }
         };
 
@@ -65,7 +65,7 @@ const Navbar = () => {
     );
 
     return (
-        <nav>
+        <nav className="bg-[#ffffff]">
             <div className="flex justify-between items-center top-0 z-30 w-full py-3">
                 <div className="flex justify-between items-center mx-auto w-5/6">
                     <div className="flex justify-between items-center w-full gap-16">
@@ -74,34 +74,34 @@ const Navbar = () => {
                         </Link>
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
                             <div className="flex justify-between items-center gap-8">
-                                <Link className="transition duration-500 hover:text-primary-300" href="/">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/">
                                     Inicio
                                 </Link>
                                 <NavLinks />
-                                <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/p/promociones">
                                     Ofertas
                                 </Link>
-                                <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/ubicaciones">
                                     Ubicaciones
                                 </Link>
                             </div>
 
-                            <div className="flex justify-between items-center gap-3">
+                            <div className="flex justify-between items-center gap-3 p-2 rounded-md">
                                 <input
                                     type="text"
                                     placeholder="Buscar"
-                                    className="bg-gray-20 rounded-md w-20"
+                                    className="rounded-md w-20 bg-[#fff]"
                                     id="search-input"
                                 />
                                 <MagnifyingGlassIcon
-                                    className="w-6 h-6 cursor-pointer"
+                                    className="w-6 h-6 cursor-pointer text-[#035db8]"
                                     onClick={() => document.getElementById("search-input")?.focus()}
                                 />
                                 {isLoggedIn ? (
                                     <div className="relative">
                                         <button 
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 hover:text-primary-300"
+                                            className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d]"
                                         >
                                             <UserIcon className="w-6 h-6" />
                                             <span>Hola, {userName}</span>
@@ -109,12 +109,12 @@ const Navbar = () => {
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
-                                    <Link className="transition duration-500 hover:text-primary-300" href="/i">
+                                    <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/i">
                                         <p>Iniciar sesión</p>
                                     </Link>
                                 )}
                                 <Link href="/carrito">
-                                    <ShoppingCartIcon className="w-6 h-6" />
+                                    <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
                                 </Link>
                             </div>
                         </div>
@@ -127,21 +127,21 @@ const Navbar = () => {
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
                                             className="flex items-center gap-1 transition duration-500 hover:text-primary-300"
                                         >
-                                            <UserIcon className="w-6 h-6" />
+                                            <UserIcon className="w-6 h-6 text-[#035db8]" />
                                             <span>Hola, {userName}</span>
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
-                                    <Link className="transition duration-500 hover:text-primary-300" href="/i">
+                                    <Link className="transition duration-500 hover:text-primary-300 text-[#035db8]" href="/i">
                                         <p>Iniciar sesión</p>
                                     </Link>
                                 )}
                                 <Link href="/carrito">
-                                    <ShoppingCartIcon className="w-6 h-6" />
+                                    <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
                                 </Link>
                                 <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
-                                    {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+                                    {isMenuOpen ? <XMarkIcon className="w-6 h-6 text-[#035db8]" /> : <Bars3Icon className="w-6 h-6 text-[#035db8]" />}
                                 </button>
                             </div>
                         </div>

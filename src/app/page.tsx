@@ -13,11 +13,11 @@ export default function Home() {
   return (
     <div>
       <Navbar />
+      <MSI />
       <Slider />
       <br />
       {/** Catalogo de productos - ver mas que lleve a la pagina y el producto que lleve al producto directamente */}
       <Catalog />
-      <MSI />
       {/** Promociones idea de los lentes  */}
       <Offers />
       <TopSellers /> {/**  Idea de nike */}

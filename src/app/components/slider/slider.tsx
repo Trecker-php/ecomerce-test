@@ -18,6 +18,12 @@ export default function Slider() {
     },
     {
       url: "../../assets/pintura1.jpeg"
+    },
+    {
+      url: "../../assets/aaa.webp"
+    },
+    {
+      url: "../../assets/logo-acuario.png"
     }
   ];
 
@@ -48,10 +54,10 @@ export default function Slider() {
   };
 
   return (
-    <div className='max-w-[100%] h-[350px] w-full m-auto relative group'>
+    <div className='max-w-[100%] h-[525px] w-full m-auto relative group'>
       <div
         style={{ backgroundImage: `url(${slides[currentIndex].url})` }}
-        className='w-full h-full  bg-center bg-cover duration-500 ease-in-out'
+        className='w-full h-full bg-center bg-cover duration-500 ease-in-out'
       />
       {/* Left Arrow */}
       <div className='hidden group-hover:block absolute top-[50%] -translate-x-0 translate-y-[-50%] left-5 text-2xl rounded-full p-2 bg-black/20 text-white cursor-pointer'>
