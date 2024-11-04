@@ -12,7 +12,7 @@ export class ProductosService {
         @InjectRepository(product_product_web)
         private productRepository: Repository<product_product_web>,
     ) {
-        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMjA5OTEsImV4cCI6MTczMDgzNTkwN30.QDdd3d95a-9HJlHl3hwQ-d6D7_dJcsI64PExfyjPqZY";
+        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMjA5OTEsImV4cCI6MTczMTA4OTgwOH0.6BNfE-fj2fDwDpbaH0IS-4KNx63EY3EGbXmoXxsM2JU";
 
         this.axiosInstance = axios.create({
             baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
@@ -43,34 +43,154 @@ export class ProductosService {
         }
     }
 
-    // metodo para obtener productos y guardarlos en la base de datos
     async getProducts(): Promise<any> {
         try {
-            const products = await this.getData('products');
+            const a = await this.getData('products');
 
-            products.forEach(async (product) => {
-                const productExists = await this.productRepository.findOne({ where: { odoo_id: product.id } });
-                if (!productExists) {
-                    await this.productRepository.save({
-                        name: product.name,
-                        default_code: product.default_code,
-                        list_price: product.list_price,
-                        uom_id: product.uom_id,
-                        categ_id: product.categ_id,
-                        odoo_id: product.id,
-                        created_at: new Date(),
-                        updated_at: new Date(),
+            const response = a.data;
+            
+            // Asegurarnos que tenemos un array de productos
+            const productsData = Array.isArray(response) ? response : response.data;
+            
+            if (!Array.isArray(productsData)) {
+                throw new Error('Invalid response format: expected array of products');
+            }
+    
+            console.log(`Processing ${productsData.length} products`);
+    
+            const savePromises = productsData.map(async (product: any) => {
+                try {
+                    // Validación básica del producto
+                    if (!product?.id || !product?.name) {
+                        throw new Error(`Invalid product data: missing required fields for product ${product?.id}`);
+                    }
+    
+                    const productExists = await this.productRepository.findOne({
+                        where: { odoo_product_id: product.id }
                     });
+    
+                    // Preparar el objeto de producto con los datos que tenemos
+                    const productData = {
+                        name: product.name,
+                        default_code: product.default_code || null,
+                        // Convertir list_price a número y manejar casos especiales
+                        list_price: typeof product.list_price === 'number' ? 
+                                   product.list_price : 
+                                   parseFloat(product.list_price) || 0,
+                        uom_id: product.uom_id || null,
+                        categ_id: product.categ_id || null,
+                        odoo_id: product.id,
+                        // Manejar explícitamente el caso donde barcode es false
+                        barcode: product.barcode === false ? null : product.barcode,
+                        updated_at: new Date()
+                    };
+    
+                    if (!productExists) {
+                        // Crear nuevo producto
+                        await this.productRepository.save({
+                            ...productData,
+                            created_at: new Date()
+                        });
+                    } else {
+                        // Actualizar producto existente
+                        await this.productRepository.update(
+                            { odoo_product_id: product.id },
+                            productData
+                        );
+                    }
+    
+                    return {
+                        success: true,
+                        productId: product.id,
+                        action: productExists ? 'updated' : 'created'
+                    };
+    
+                } catch (error) {
+                    console.error(`Error processing product ${product?.id}:`, error);
+                    return {
+                        success: false,
+                        productId: product?.id,
+                        error: error.message,
+                        productData: product // Incluir los datos del producto para debugging
+                    };
                 }
             });
-            return {
-                message: 'Products saved successfully',
+    
+            const results = await Promise.all(savePromises);
+            const errors = results.filter(result => !result.success);
+            const successCount = results.filter(result => result.success).length;
+    
+            // Crear resumen detallado
+            const summary = {
+                total: results.length,
+                successful: successCount,
+                failed: errors.length,
+                created: results.filter(r => r.success && r.action === 'created').length,
+                updated: results.filter(r => r.success && r.action === 'updated').length
             };
-        } catch (error) {
-            return {
-                message: 'Error saving products',     
-                error: error.message,
+    
+            if (errors.length > 0) {
+                return {
+                    success: false,
+                    message: `${successCount} products saved successfully, ${errors.length} failed`,
+                    summary,
+                    errors: errors.map(error => ({
+                        productId: error.productId,
+                        error: error.error,
+                        data: error.productData
+                    }))
+                };
             }
+    
+            return {
+                success: true,
+                message: `${successCount} products saved successfully`,
+                summary
+            };
+    
+        } catch (error) {
+            console.error('Critical error in getProducts:', error);
+            return {
+                success: false,
+                message: 'Error saving products',
+                error: error.message
+            };
+        }
+    }
+
+    async getAllProducts(): Promise<any> {
+        try {
+            console.log('Getting all products');
+            this.getProducts();
+            console.log('All products retrieved');
+
+            console.log('Getting all products from database');
+            const response = await this.productRepository.find();
+            console.log('All products retrieved from database');
+
+            return {
+                success: true,
+                data: response,
+                message: 'All products retrieved'
+            }
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+    async getAllProductsDB(): Promise<any> {
+        try {
+            console.log('Getting all products from database');
+            const response = await this.productRepository.find();
+            console.log('All products retrieved from database');
+
+            return {
+                success: true,
+                data: response,
+                message: 'All products retrieved'
+            }
+        } catch (error) {
+            this.handleError(error);
         }
     }
 

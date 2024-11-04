@@ -9,4 +9,14 @@ export class ProductosController {
     async getProducts(): Promise<any> {
         return this.externalApiService.getProducts();
     }
+
+    @Get('all')
+    async getAllProducts(): Promise<any> {
+        return this.externalApiService.getAllProducts();
+    }
+
+    @Get('all-db')
+    async getAllProductsDB(): Promise<any> {
+        return this.externalApiService.getAllProductsDB();
+    }
 }

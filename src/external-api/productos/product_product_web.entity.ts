@@ -1,6 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
 
-@Entity()
+@Entity('product_product_web')
 export class product_product_web {
 
     @PrimaryGeneratedColumn()
@@ -12,7 +12,7 @@ export class product_product_web {
     @Column()
     default_code: string;
 
-    @Column()
+    @Column({ type: 'numeric', precision: 90, scale: 20 })
     list_price: number;
 
     @Column()
@@ -22,11 +22,14 @@ export class product_product_web {
     categ_id: number;
 
     @Column()
-    odoo_id: number;
+    odoo_product_id: number;
 
-    @Column()
+    @Column({ nullable: true })
+    barcode: string;
+
+    @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
     created_at: Date;
 
-    @Column()
+    @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
     updated_at: Date;
 }
