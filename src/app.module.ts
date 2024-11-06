@@ -21,6 +21,7 @@ import { VentasModule } from './external-api/ventas/ventas.module';
 import { ProductosModule } from './external-api/productos/productos.module';
 import { ClientesModule } from './external-api/clientes/clientes.module';
 import { product_product_web } from './external-api/productos/product_product_web.entity';
+import { AlmacenModule } from './external-api/almacen/almacen.module';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import { product_product_web } from './external-api/productos/product_product_we
       database: 'e-commerce',
       entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web, product_product_web],
       synchronize: false,
-    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule,],
+    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule, AlmacenModule,],
   controllers: [],
   providers: [],
 })

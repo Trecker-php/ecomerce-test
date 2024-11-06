@@ -75,6 +75,25 @@ CREATE TABLE IF NOT EXISTS product_product_web (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS stock_warehouse_web (
+	stock_warehouse_id SERIAL PRIMARY KEY,
+	name VARCHAR(150) NOT NULL,
+	internal_reference VARCHAR(4) NOT NULL,
+	odoo_id INT UNIQUE,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stock_location_web (
+	stock_location_id SERIAL PRIMARY KEY,
+	name VARCHAR(150) NOT NULL,
+	odoo_id INT UNIQUE NOT NULL,
+	stock_warehouse_id INT NOT NULL REFERENCES "stock_warehouse_web"(stock_warehouse_id) ON DELETE CASCADE,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
 /*
 CREATE TABLE IF NOT EXISTS stores (
 	store_id SERIAL PRIMARY KEY,

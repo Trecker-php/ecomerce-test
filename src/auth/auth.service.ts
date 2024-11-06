@@ -90,7 +90,7 @@ export class AuthService {
             const payload = { email: user.email, sub: user.res_partner_id };
             const token = this.jwtService.sign(payload);
 
-            await this.sessionsRepository.save({ user_id: user.res_partner_id, session_token: token, odoo_token: odoo_token,created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+            await this.sessionsRepository.save({ res_partner_id: user.res_partner_id, session_token: token, odoo_token: odoo_token,created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
             await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
             if (session) {
                 await this.sessionsRepository.remove(session);
@@ -247,7 +247,20 @@ export class AuthService {
             }
 
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+
+            if (!session) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'token',
+                        message: 'Token invalid',
+                        token: token,
+                    },
+                }
+            }
+
             const user = await this.userRepository.findOne({ where: { res_partner_id: session.res_partner_id } });
+
             if (!session) {
                 return {
                     success: false,
