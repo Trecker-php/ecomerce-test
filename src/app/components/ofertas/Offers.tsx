@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { DataOffers } from './DataOffers';
 
 export default function ProductRecommendations() {
@@ -29,9 +29,9 @@ export default function ProductRecommendations() {
     useEffect(() => {
         const interval = setInterval(() => {
             nextSlide();
-        }, 2000); 
+        }, 2000);
 
-        return () => clearInterval(interval); 
+        return () => clearInterval(interval);
     }, [currentIndex, itemsPerPage]);
 
     const prevSlide = () => {
@@ -52,20 +52,35 @@ export default function ProductRecommendations() {
     };
 
     return (
-        <div className="w-full max-w-100% mx-auto p-4 bg-[#1581f4db]">
+        <div className="w-full py-8 shadow-md rounded-lg overflow-hidden bg-[#1581f4db]">
             <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center p-2 text-[#fff]">Lo que recomendamos</h1>
             <div className="relative">
                 <div className="flex justify-between items-center">
-                    <ChevronLeftIcon className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 cursor-pointer" onClick={prevSlide} />
-                    <div className="flex space-x-4 overflow-x-auto pb-4">
+                    <button
+                        onClick={prevSlide}
+                        className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md z-10"
+                    >
+                        <ChevronLeftIcon className="h-6 w-6 text-gray-600" />
+                    </button>
+                    <div className="flex space-x-4 overflow-x-auto pb-4 justify-center">
                         {DataOffers.slice(currentIndex, currentIndex + itemsPerPage).map((product, index) => (
-                            <div key={index} onClick={() => goToSlide((currentIndex + index) % DataOffers.length)} className="flex flex-col items-center w-36 sm:w-48">
+                            <div key={index} onClick={() => goToSlide((currentIndex + index) % DataOffers.length)} className="flex flex-col items-center w-1/3 sm:w-1/4 md:w-1/5 lg:w-1/6 flex-shrink-0 px-1">
                                 {product.discount && (
-                                    <span className="bg-orange-400 text-white px-2 py-1 text-xs rounded-full mt-1">
+                                    <span className="bg-[#FF0000] text-[#fff] font-bold px-3 py-2 text-xs rounded-full mt-1">
                                         -{product.discount}%
                                     </span>
                                 )}
-                                <img src={product.image} alt={product.ProductName} className="w-full h-full sm:w-full sm:h-full object-cover" style={{aspectRatio: '1/1'}} />
+                                <div
+                                    className={`aspect-w-1 aspect-h-1 rounded-full overflow-hidden mb-2`}
+                                >
+
+                                    <img
+                                        src={product.image} alt={product.ProductName}
+                                        className="w-full h-full object-cover"
+                                        style={{ aspectRatio: '1/1' }}
+                                    />
+                                </div>
+
                                 <h3 className="font-bold text-sm sm:text-lg text-[#fff]">{product.ProductName}</h3>
                                 <p className="text-xs sm:text-sm text-[#ebe7e7]">{product.model}</p>
                                 <div className="mt-2">
@@ -83,7 +98,12 @@ export default function ProductRecommendations() {
                             </div>
                         ))}
                     </div>
-                    <ChevronRightIcon className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 cursor-pointer" onClick={nextSlide} />
+                    <button
+                        onClick={nextSlide}
+                        className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md z-10"
+                    >
+                        <ChevronRightIcon className="h-6 w-6 text-gray-600" />
+                    </button>
                 </div>
             </div>
         </div>

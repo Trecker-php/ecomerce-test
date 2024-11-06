@@ -25,7 +25,7 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, color, quantity,
 
 
     return (
-        <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-gray-100">
+        <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-[#1581f4]">
             <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
             <div className="flex-grow">
                 <div className="flex justify-between items-start">
@@ -126,24 +126,24 @@ export default function ShoppingCart() {
 
     const [cartItems, setCartItems] = useState(initialCartItems);
 
-    useEffect(() => {
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
+    // useEffect(() => {
+    //     const verifyToken = async () => {
+    //         const response = await fetch('http://localhost:3030/auth/verify-token', {
+    //             method: 'POST',
+    //             headers: {
+    //                 'Content-Type': 'application/json',
+    //             },
+    //             body: JSON.stringify({ token: localStorage.getItem('token') }),
+    //         });
 
-            const result = await response.json();
+    //         const result = await response.json();
 
-            if (!result.success) {
-                window.location.href = '/i';
-            }
-        };
-        verifyToken();
-    }, []);
+    //         if (!result.success) {
+    //             window.location.href = '/i';
+    //         }
+    //     };
+    //     verifyToken();
+    // }, []);
 
     const handleQuantityChange = (name: string, quantity: number) => {
         setCartItems((prevItems) =>
@@ -158,7 +158,7 @@ export default function ShoppingCart() {
     const total = subtotal - discount;
 
     return (
-        <>
+        <div>
             <Navbar />
             <div className="container mx-auto px-4 py-8 min-h-screen">
                 <div className="flex flex-col lg-custom:flex-row gap-8">
@@ -169,7 +169,7 @@ export default function ShoppingCart() {
                         ))}
                     </div>
                     <div className="lg-custom:w-1/3">
-                        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
                             <h2 className="text-2xl font-bold mb-6">Resumen</h2>
                             <div className="space-y-4 mb-6">
                                 <div className="flex justify-between">
@@ -196,6 +196,6 @@ export default function ShoppingCart() {
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 }

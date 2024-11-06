@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ProductosData } from '../ProductosData';
 import Navbar from '@/app/components/navbar/Navbar';
 import Link from 'next/link';
+import Footer from '@/app/components/footer/Footer';
 
 interface Product {
     title: string;
@@ -67,7 +68,7 @@ const ProductPage = () => {
     }
 
     return (
-        <>
+        <div className='bg-[#fff]'>
             <Navbar />
             <div className="container mx-auto px-4 py-8">
                 <h1 className="text-3xl font-bold mb-4">{product.title}</h1>
@@ -155,7 +156,10 @@ const ProductPage = () => {
                     </p>
                 }
             />
-        </>
+            <br /><br /><br />
+
+            <Footer />
+        </div>
     );
 };
 

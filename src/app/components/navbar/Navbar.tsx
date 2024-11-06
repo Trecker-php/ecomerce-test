@@ -3,6 +3,7 @@ import { MagnifyingGlassIcon, ShoppingCartIcon, UserIcon } from "@heroicons/reac
 import NavLinks from "./NavLinks";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { verifyToken } from "@/app/api/requests";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -13,24 +14,18 @@ const Navbar = () => {
 
 
     useEffect(() => {
-        const verifyToken = async () => {
-            const response = await fetch("http://localhost:3030/auth/verify-token", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ token: localStorage.getItem("token") }),
+        const token = localStorage.getItem("token");
+
+        if (token) {
+            verifyToken(token).then((response) => {
+                if (response.success) {
+                    setIsLoggedIn(true);
+                    setUserName(response.data.user.username);
+                }
             });
-
-            const result = await response.json();
-
-            if (result.success) {
-                setIsLoggedIn(true);
-                setUserName(result.data.user.name);
-            }
-        };
-
-        verifyToken();
+        } else {
+            setIsLoggedIn(false);            
+        }
     }, []);
 
     const closeSession = async () => {
@@ -54,13 +49,13 @@ const Navbar = () => {
 
     const AccountMenu = () => (
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-            <Link href="/cuenta/perfil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Perfil</Link>
-            {/* <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pedidos</Link> */}
-            {/* <Link href="/cuenta/favoritos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Favoritos</Link>
-            <Link href="/cuenta/bandeja" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Bandeja de entrada</Link>
-            <Link href="/cuenta/experiencias" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Experiencias</Link>
-            <Link href="/cuenta/configuracion" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Configuración de la cuenta</Link> */}
-            <button onClick={closeSession} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Cerrar sesión</button>
+            <Link href="/cuenta/perfil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Perfil</Link>
+            {/* <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Pedidos</Link>
+            <Link href="/cuenta/favoritos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Favoritos</Link>
+            <Link href="/cuenta/bandeja" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Bandeja de entrada</Link>
+            <Link href="/cuenta/experiencias" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Experiencias</Link>
+            <Link href="/cuenta/configuracion" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Configuración de la cuenta</Link> */}
+            <button onClick={closeSession} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Cerrar sesión</button>
         </div>
     );
 
@@ -99,9 +94,9 @@ const Navbar = () => {
                                 />
                                 {isLoggedIn ? (
                                     <div className="relative">
-                                        <button 
+                                        <button                                             
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d]"
+                                            className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d] text-[#035db8]"
                                         >
                                             <UserIcon className="w-6 h-6" />
                                             <span>Hola, {userName}</span>

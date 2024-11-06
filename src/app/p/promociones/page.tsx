@@ -4,21 +4,22 @@ import { ProductosEnPromocionData } from './ProductosEnPromocionData';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '../../components/navbar/Navbar';
+import Footer from '@/app/components/footer/Footer';
 
 const PromocionesPage = () => {
     const { producto } = useParams();
     const subcategoriaData = ProductosEnPromocionData.find(c => c.href === `/p/promociones/`);
 
     return (
-        <>
+        <div className='bg-[#fff]'>
             <Navbar />
-            <div className="container mx-auto px-4">
+            <div className="container mx-auto px-4]">
                 {subcategoriaData ? (
                     <>
                         <h1 className="text-2xl font-bold my-4">Ofertas ({subcategoriaData?.products.length})</h1>
                         <div className="flex justify-between items-center mb-4">
                             <select className="bg-gray-200 px-4 py-2 rounded">
-                                <option> Alfabeticamente </option>                  
+                                <option> Alfabeticamente </option>
                                 <option> Del mayor al menor </option>
                                 <option> Del menor al mayor </option>
                             </select>
@@ -51,7 +52,10 @@ const PromocionesPage = () => {
                     <h1 className="text-2xl font-semibold mb-4">No se encontró: {producto}</h1>
                 )}
             </div>
-        </>
+
+            <br /><br /><br />
+            <Footer />
+        </div>
     );
 };
 

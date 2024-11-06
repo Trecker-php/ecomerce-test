@@ -10,7 +10,7 @@ const CategoriaPage = () => {
     const categoriaData = CategoriasDisponiblesData.find(c => c.href === `/c/${categoria}`);
 
     return (
-        <>
+        <div className='bg-[#fff]'>
             <Navbar />
             <div className='container mx-auto px-4 py-8'>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -58,7 +58,7 @@ const CategoriaPage = () => {
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 

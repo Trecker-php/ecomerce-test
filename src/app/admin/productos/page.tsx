@@ -6,11 +6,15 @@ import Navbar from '../components/navbar';
 import { ArrowDownIcon } from '@heroicons/react/24/outline';
 import { getProductsDB, getProductsFromOdoo } from '@/app/api/requests';
 import { getCookie } from 'cookies-next';
+import AlertModal from '@/app/components/alert/AlertModal';
 
 const EditProductPage = () => {
     const [products, setProducts] = useState<any[]>([]); // Idealmente deberías crear una interfaz para el tipo de producto
+    const [isLoading, setIsLoading] = useState(false);
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [alertMessage, setAlertMessage] = useState('');
 
-    const [product, setProduct] = useState({ 
+    const [product, setProduct] = useState({
         name: '',
         default_code: '',
         list_price: '',
@@ -22,16 +26,28 @@ const EditProductPage = () => {
 
     useEffect(() => {
         const fetchProducts = async () => {
-            const productsFromDB = await getProductsDB();
-            if (Array.isArray(productsFromDB.data)) {
-                setProducts(productsFromDB.data.sort((a: any, b: any) => a.name.localeCompare(b.name)));
-            } else {
-                console.error('Fetched products are not an array:', productsFromDB);
+            setIsLoading(true);
+            const token = getCookie('user') as string;
+            const productsFromOdoo = await getProductsFromOdoo(token);
+
+            if (productsFromOdoo.success) {
+                const productsFromDB = await getProductsDB();
+                if (Array.isArray(productsFromDB.data)) {
+                    setProducts(productsFromDB.data);
+                }
+                setIsLoading(false);
+                setIsAlertOpen(true);
+                setAlertMessage("Productos sincronizados correctamente");
+            }
+            else {
+                setIsLoading(false);
+                setIsAlertOpen(true);
+                setAlertMessage('Favor de intentar nuevamente. Si el problema persiste, contacte a soporte.');
             }
         };
 
         fetchProducts();
-    }, []);
+    }, []); // Empty dependency array ensures this runs only once
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -64,13 +80,23 @@ const EditProductPage = () => {
     };
 
     const handleGetProducts = async () => {
+        setIsLoading(true);
         const token = getCookie('user') as string;
         const productsFromOdoo = await getProductsFromOdoo(token);
 
-        if (Array.isArray(productsFromOdoo.data)) {
-            setProducts(productsFromOdoo.data);
-        } else {
-            console.error('Fetched products from Odoo are not an array:', productsFromOdoo);
+        if (productsFromOdoo.success) {
+            const productsFromDB = await getProductsDB();
+            if (Array.isArray(productsFromDB.data)) {
+                setProducts(productsFromDB.data);
+            }
+            setIsLoading(false);
+            setIsAlertOpen(true);
+            setAlertMessage("Productos sincronizados correctamente");
+        }
+        else {
+            setIsLoading(false);
+            setIsAlertOpen(true);
+            setAlertMessage('Favor de intentar nuevamente. Si el problema persiste, contacte a soporte.');
         }
     };
 
@@ -97,11 +123,13 @@ const EditProductPage = () => {
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                     >
                         <option value="">Seleccione un producto</option>
-                        {products.map((product) => (
-                            <option key={product.product_id} value={product.product_id}>
-                                {`${product.name} - ${product.default_code || 'Sin código'}`}
-                            </option>
-                        ))}
+                        {products
+                            .sort((a, b) => a.name.localeCompare(b.name))
+                            .map((product) => (
+                                <option key={product.product_id} value={product.product_id}>
+                                    {`${product.name} - ${product.default_code || 'Sin código'}`}
+                                </option>
+                            ))}
                     </select>
                 </div>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -181,7 +209,19 @@ const EditProductPage = () => {
                         </button>
                     </div>
                 </form>
-            </div >
+            </div>
+            {isLoading && (
+                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                    <div className="text-white">
+                        <h2>Cargando...</h2>
+                    </div>
+                </div>
+            )}
+            <AlertModal
+                isOpen={isAlertOpen}
+                onClose={() => setIsAlertOpen(false)}
+                message={alertMessage}
+            />
         </>
     );
 };

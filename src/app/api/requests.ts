@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { headers } from 'next/headers';
 
 export interface CreateAccountInterface {
     name: string;
@@ -71,7 +72,13 @@ export const sendEmailCode = async (data: EmailCodeSendInterface) => {
 
 export const verifyToken = async (token: string) => {
     try {
-        const response = await api.post('/auth/verify-token', { token });
+        const response = await api.get('/auth/verify-token', 
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
@@ -169,7 +176,7 @@ export const getProductsFromOdoo = async (token_odoo: string) => {
     }
 }
 
-export const getProductsDB = async () => {
+export const getProductsDB  = async () => {
     try {
         const response = await api.get('/products-odoo/all-db');
         return response.data;

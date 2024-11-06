@@ -4,6 +4,7 @@ import { ProductosData } from './ProductosData';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '../../../components/navbar/Navbar';
+import Footer from '../../../components/footer/Footer';
 
 const SubcategoriaPage = () => {
     const { subcategoria, categoria } = useParams();
@@ -12,7 +13,7 @@ const SubcategoriaPage = () => {
     console.log(subcategoriaData?.href);
 
     return (
-        <>
+        <div className='bg-[#fff]'>
             <Navbar />
             <div className="container mx-auto px-4">
                 {subcategoriaData ? (
@@ -52,7 +53,9 @@ const SubcategoriaPage = () => {
                     <h1 className="text-2xl font-semibold mb-4">No se encontró la subcategoría: {subcategoria}</h1>
                 )}
             </div>
-        </>
+            <br /><br /><br />
+            <Footer />
+        </div>
     );
 };
 
