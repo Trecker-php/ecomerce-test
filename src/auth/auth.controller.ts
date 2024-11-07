@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Headers, HttpException, HttpStatus, Get } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateUserDto } from 'src/dto/user.dto';
 
@@ -22,9 +22,14 @@ export class AuthController {
         return await this.authService.changePassword(email, code, password);
     }
 
-    @Post('verify-token')
-    async verifyToken(@Body('token') token: string): Promise<any> {
-        return await this.authService.verifyToken(token);
+    @Get('verify-token')
+    async verifyToken(@Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
+        }
+
+        return await this.authService.verifyToken(tokenC);
     }
 
     @Post('logout')

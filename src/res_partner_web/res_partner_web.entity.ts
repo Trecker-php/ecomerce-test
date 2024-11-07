@@ -49,7 +49,7 @@ export class res_partner_web {
     password: string;
 
     @Column()
-    odoo_id: number;
+    odoo_partner_id: number;
 
     @Column()
     cfdi_usage: string;

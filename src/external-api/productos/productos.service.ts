@@ -1,44 +1,202 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import axios, { AxiosInstance } from 'axios';
+import { product_product_web } from './product_product_web.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class ProductosService {
-    private readonly axiosInstance: AxiosInstance;
+    constructor(
+        @InjectRepository(product_product_web)
+        private productRepository: Repository<product_product_web>,
+    ) { }
 
-    constructor() {
-        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3MzAzMTYyMzh9.FWok9BGBv7L5ecjeJfuRo7ZTJEy9byxnHdJnOe4dN2I";
-
-        this.axiosInstance = axios.create({
+    private createAxiosInstance(token: string): AxiosInstance {
+        return axios.create({
             baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
             timeout: 5000,
             headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${token}`, // Usa el token recibido
             },
         });
     }
 
     // Método genérico para GET
-    async getData(path: string): Promise<any> {
+    private async getData(path: string, token: string): Promise<any> {
+        const axiosInstance = this.createAxiosInstance(token); // Crear una instancia con el token
+
         try {
-            const response = await this.axiosInstance.get(path);
+            const response = await axiosInstance.get(path);
             return response.data;
         } catch (error) {
             this.handleError(error);
         }
     }
 
-    // Metodo genetico para POST
-    async postData(path: string, data: any): Promise<any> {
+    // Método genérico para POST
+    private async postData(path: string, data: any, token: string): Promise<any> {
+        const axiosInstance = this.createAxiosInstance(token); // Crear una instancia con el token
+
         try {
-            const response = await this.axiosInstance.post(path, data);
+            const response = await axiosInstance.post(path, data);
             return response.data;
         } catch (error) {
             this.handleError(error);
         }
     }
 
-    async getProducts(): Promise<any> {
-        return this.getData('/products');
+    async getProducts(token: string): Promise<any> {
+        try {
+            const response = await this.getData('products', token); // Llama a la API externa usando el token
+            const productsData = Array.isArray(response) ? response : response.data;
+
+            if (!Array.isArray(productsData)) {
+                throw new Error('Invalid response format: expected array of products');
+            }
+
+            console.log(`Processing ${productsData.length} products`);
+
+            const savePromises = productsData.map(async (product: any) => {
+                try {
+                    if (!product?.id || !product?.name) {
+                        throw new Error(`Invalid product data: missing required fields for product ${product?.id}`);
+                    }
+
+                    const productExists = await this.productRepository.findOne({
+                        where: { odoo_product_id: product.id },
+                    });
+
+                    const productData = {
+                        name: product.name,
+                        default_code: product.default_code || null,
+                        list_price: typeof product.list_price === 'number' ?
+                            product.list_price :
+                            parseFloat(product.list_price) || 0,
+                        uom_id: product.uom_id || null,
+                        categ_id: product.categ_id || null,
+                        odoo_product_id: product.id,
+                        barcode: product.barcode === false ? null : product.barcode,
+                        updated_at: new Date(),
+                    };
+
+                    if (!productExists) {
+                        await this.productRepository.save({
+                            ...productData,
+                            created_at: new Date(),
+                        });
+                    } else {
+                        await this.productRepository.update(
+                            { odoo_product_id: product.id },
+                            productData,
+                        );
+                    }
+
+                    return {
+                        success: true,
+                        productId: product.id,
+                        action: productExists ? 'updated' : 'created',
+                    };
+
+                } catch (error) {
+                    console.error(`Error processing product ${product?.id}:`, error);
+                    return {
+                        success: false,
+                        productId: product?.id,
+                        error: error.message,
+                        productData: product,
+                    };
+                }
+            });
+
+            const results = await Promise.all(savePromises);
+            const errors = results.filter(result => !result.success);
+            const successCount = results.filter(result => result.success).length;
+
+            const summary = {
+                total: results.length,
+                successful: successCount,
+                failed: errors.length,
+                created: results.filter(r => r.success && r.action === 'created').length,
+                updated: results.filter(r => r.success && r.action === 'updated').length,
+            };
+
+            if (errors.length > 0) {
+                return {
+                    success: false,
+                    message: `${successCount} products saved successfully, ${errors.length} failed`,
+                    summary,
+                    errors: errors.map(error => ({
+                        productId: error.productId,
+                        error: error.error,
+                        data: error.productData,
+                    })),
+                };
+            }
+
+            return {
+                success: true,
+                message: `${successCount} products saved successfully`,
+                summary,
+            };
+
+        } catch (error) {
+            console.error('Critical error in getProducts:', error);
+            return {
+                success: false,
+                message: 'Error saving products',
+                error: error.message,
+            };
+        }
+    }
+
+    async getAllProductsOdoo(token: string): Promise<any> {
+        try {
+            console.log('Getting all products from Odoo');
+            const products = await this.getProducts(token); // Llama a getProducts con el token
+            console.log('All products retrieved from Odoo');
+
+            return {
+                success: true,
+                data: products,
+                message: 'All products retrieved',
+            }
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+    async getAllProductsDB(): Promise<any> {
+        try {
+            console.log('Getting all products from database');
+            const response = await this.productRepository.find();
+            console.log('All products retrieved from database');
+
+            return {
+                success: true,
+                data: response,
+                message: 'All products retrieved',
+            };
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+    // get product by id
+    async getProductById(product_id: number): Promise<any> {
+        try {
+            const product = await this.productRepository.findOne({ where: { product_id: product_id } });
+            if (!product) {
+                throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
+            }
+
+            return {
+                success: true,
+                data: product,
+                message: 'Product retrieved successfully',
+            };
+        } catch (error) {
+            this.handleError(error);
+        }
     }
 
     private handleError(error: any) {

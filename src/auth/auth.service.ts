@@ -1,7 +1,7 @@
-import { Injectable, Post, Res } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { res_partner_web } from 'src/res_partner_web/res_partner_web.entity';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { res_partner_verification_code_web } from 'src/res_partner_verification_code_web/res_partner_verification_code_web.entity';
@@ -31,40 +31,76 @@ export class AuthService {
             if (!user) {
                 return {
                     success: false,
-                    errors: [{
+                    errors: {
                         code: 'email',
                         message: 'User not found',
-                    }],
+                    },
                 };
             }
 
             const session = await this.sessionsRepository.findOne({ where: { res_partner_id: user.res_partner_id } });
-            if (session) {
-                await this.sessionsRepository.remove(session);
-            }
-
-
+            
             const isPasswordValid = await bcrypt.compare(password, user.password);
             if (!isPasswordValid) {
                 return {
                     success: false,
-                    errors: [{
+                    errors: {
                         code: 'password',
                         message: 'Password is incorrect',
-                    }],
+                    },
                 };
             }
+
+            // sacar odoo_id de user
+            const odoo_id = user.odoo_partner_id;
+
+            // hacer request a odoo para obtener token
+            let response: any;
+
+            response = await this.ClientesService.getToken(odoo_id);
+
+            if (!response) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'external_api',
+                        message: 'Error getting token from external api',
+                    },
+                };
+            }
+
+            // aceder al 500
+            const statusCode = response?.result?.[1];
+
+            if (statusCode === 500) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'external_api',
+                        message: 'Error getting token from external api',
+                        message_external: response,
+                    },
+                };
+            }
+
+            // guardar token en sesion
+            const odoo_token = response.result.token;            
+
 
             const payload = { email: user.email, sub: user.res_partner_id };
             const token = this.jwtService.sign(payload);
 
-            await this.sessionsRepository.save({ user_id: user.res_partner_id, session_token: token, created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+            await this.sessionsRepository.save({ res_partner_id: user.res_partner_id, session_token: token, odoo_token: odoo_token,created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
             await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
+            if (session) {
+                await this.sessionsRepository.remove(session);
+            }
             return {
                 success: true,
                 data: {
                     user,
-                    acces_token: token,
+                    access_token: token,
+                    odoo_token: odoo_token,
                 },
                 message: 'User logged in',
             };
@@ -211,7 +247,20 @@ export class AuthService {
             }
 
             const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+
+            if (!session) {
+                return {
+                    success: false,
+                    errors: {
+                        code: 'token',
+                        message: 'Token invalid',
+                        token: token,
+                    },
+                }
+            }
+
             const user = await this.userRepository.findOne({ where: { res_partner_id: session.res_partner_id } });
+
             if (!session) {
                 return {
                     success: false,
@@ -372,7 +421,7 @@ export class AuthService {
             }
 
             // updated user with odoo id
-            user.odoo_id = response.result.id;
+            user.odoo_partner_id = response.result.id;
             const odoo_token = response.result.token;
             await this.userRepository.save(user);
             response_user = await this.userRepository.save(user)

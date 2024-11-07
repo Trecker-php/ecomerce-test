@@ -1,0 +1,73 @@
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import axios, { AxiosInstance } from 'axios';
+
+@Injectable()
+export class AlmacenService {
+    constructor() {}
+
+
+    private createAxiosInstance(token: string, product_odoo_id?: number): AxiosInstance {
+        const headers: any = {
+            Authorization: `Bearer ${token}`, 
+        };
+
+        if (product_odoo_id) {
+            headers.product_odoo_id = `${product_odoo_id}`;
+        }
+
+        return axios.create({
+            baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
+            timeout: 5000,
+            headers: headers,
+        });
+    }
+
+    private async getData(path: string, token: string, product_odoo_id?: number): Promise<any> {
+        let axiosInstance: AxiosInstance    
+    
+        if (product_odoo_id) {
+            axiosInstance = this.createAxiosInstance(token, product_odoo_id); 
+        } else {
+            axiosInstance = this.createAxiosInstance(token); 
+        }
+
+        try {
+            const response = await axiosInstance.get(path);
+            return response.data;
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+
+    async getAlmacen(token: string, product_odoo_id: number): Promise<any> {
+        try {
+            const response = await this.getData('almacen', token, product_odoo_id);
+            
+            return {
+                a: "HOLA",
+                status: response.status,
+                data: response.data,
+                message: response.message
+            }
+        } catch (error) {
+            return{
+                status: error.status,
+                message: error.message,                
+            }
+        }
+    }
+
+
+
+
+    private handleError(error: any) {
+        if (error.response) {
+            throw new HttpException(error.response.data, error.response.status);
+        } else if (error.request) {
+            throw new HttpException('No response from external API', HttpStatus.GATEWAY_TIMEOUT);
+        } else {
+            throw new HttpException('Error setting up request', HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+}

@@ -32,6 +32,9 @@ export class ClientesService {
         }
     }
 
+    async getToken(odoo_id: number): Promise<any> {
+        return this.postData(`/token/`, { odoo_id });
+    }
 
     async postClient(data: any): Promise<any> {
         console.log('Data:', data);
