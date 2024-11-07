@@ -181,6 +181,24 @@ export class ProductosService {
         }
     }
 
+    // get product by id
+    async getProductById(product_id: number): Promise<any> {
+        try {
+            const product = await this.productRepository.findOne({ where: { product_id: product_id } });
+            if (!product) {
+                throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
+            }
+
+            return {
+                success: true,
+                data: product,
+                message: 'Product retrieved successfully',
+            };
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
     private handleError(error: any) {
         if (error.response) {
             throw new HttpException(error.response.data, error.response.status);

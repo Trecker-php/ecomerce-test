@@ -1,7 +1,7 @@
-import { Controller, Get, Headers, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Headers, HttpException, HttpStatus, Param } from '@nestjs/common';
 import { ProductosService } from './productos.service';
 
-@Controller('products-odoo')
+@Controller('products')
 export class ProductosController {
     constructor(private readonly externalApiService: ProductosService) {}
 
@@ -29,5 +29,10 @@ export class ProductosController {
     @Get('all-db')
     async getAllProductsDB(): Promise<any> {
         return this.externalApiService.getAllProductsDB();
+    }
+
+    @Get(':product_id')
+    async getProductById(@Param('product_id') product_id: number): Promise<any> {
+        return this.externalApiService.getProductById(product_id);
     }
 }

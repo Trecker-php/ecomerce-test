@@ -32,4 +32,16 @@ export class product_product_web {
 
     @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
     updated_at: Date;
+
+    @Column("text", { array: true })
+    img: string[];
+
+    @Column()
+    description: string;
+
+    @Column()
+    discount: number;
+
+    @Column()
+    title: string;
 }

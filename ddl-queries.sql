@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	email VARCHAR(255) UNIQUE NOT NULL,
 	username VARCHAR(50) UNIQUE NOT NULL,
 	password VARCHAR(255) NOT NULL,
-	odoo_id INT UNIQUE,
+	odoo_partner_id INT UNIQUE,
 	cfdi_usage VARCHAR(255),
 	l10n_mx_edi_fiscal_regime VARCHAR(255),
 	is_active BOOLEAN DEFAULT(TRUE),
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS product_product_web (
 	list_price NUMERIC,
 	uom_id INT,
 	categ_id INT,
-	odoo_id INT,
+	odoo_product_id INT,
 	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -92,6 +92,12 @@ CREATE TABLE IF NOT EXISTS stock_location_web (
 	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE product_product_web
+ADD COLUMN img TEXT[],
+ADD COLUMN description TEXT,
+ADD COLUMN discount integer,
+ADD COLUMN title varchar(100);
 
 
 /*
