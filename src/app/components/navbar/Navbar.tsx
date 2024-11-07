@@ -120,7 +120,7 @@ const Navbar = () => {
                                     <div className="relative">
                                         <button 
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 hover:text-primary-300"
+                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-primary-300"
                                         >
                                             <UserIcon className="w-6 h-6 text-[#035db8]" />
                                             <span>Hola, {userName}</span>

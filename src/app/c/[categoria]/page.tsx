@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Navbar from "../../components/navbar/Navbar";
 import Link from 'next/link';
 import { CategoriasDisponiblesData } from './CategoriasDisponiblesData';
+import Footer from '@/app/components/footer/Footer';
 
 const CategoriaPage = () => {
     const { categoria } = useParams();
@@ -58,6 +59,7 @@ const CategoriaPage = () => {
                     </div>
                 </div>
             </div>
+            <Footer />
         </div>
     );
 };
