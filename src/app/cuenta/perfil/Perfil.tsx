@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react';
 
 interface UserData {
     user_id: number;
-    first_name: string;
-    last_name: string;
+    name: string;
     email: string;
-    telephone: string;
+    phone: string;
     role: string;
     is_active: boolean;
     created_at: string;
@@ -14,9 +13,8 @@ interface UserData {
 
 interface EditForm {
     token: string;
-    first_name: string;
-    last_name: string;
-    telephone: string;
+    name: string;
+    phone: string;
 }
 
 interface AlertModalProps {
@@ -49,9 +47,8 @@ export default function Perfil() {
     const [editing, setEditing] = useState(false);
     const [editForm, setEditForm] = useState<EditForm>({
         token: '',
-        first_name: '',
-        last_name: '',
-        telephone: ''
+        name: '',
+        phone: ''
     });
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
@@ -76,9 +73,8 @@ export default function Perfil() {
                     setUserData(user);
                     setEditForm({
                         token: localStorage.getItem('token') || '',
-                        first_name: user.first_name,
-                        last_name: user.last_name,
-                        telephone: user.telephone
+                        name: user.name,
+                        phone: user.phone
                     });
                 }
             } catch (error) {
@@ -97,9 +93,8 @@ export default function Perfil() {
             setEditing(false);
             setEditForm({
                 token: localStorage.getItem('token') || '',
-                first_name: userData.first_name,
-                last_name: userData.last_name,
-                telephone: userData.telephone
+                name: userData.name,
+                phone: userData.phone
             });
         }
     };
@@ -118,9 +113,8 @@ export default function Perfil() {
             if (result.success && userData) {
                 setUserData({
                     ...userData,
-                    first_name: editForm.first_name,
-                    last_name: editForm.last_name,
-                    telephone: editForm.telephone
+                    name: editForm.name,
+                    phone: editForm.phone
                 });
                 setEditing(false);
                 setIsAlertOpen(true);
@@ -179,21 +173,14 @@ export default function Perfil() {
                             <div className="flex gap-2">
                                 <input
                                     type="text"
-                                    value={editForm.first_name}
-                                    onChange={(e) => setEditForm({...editForm, first_name: e.target.value})}
+                                    value={editForm.name}
+                                    onChange={(e) => setEditForm({...editForm, name: e.target.value})}
                                     placeholder="Nombre"
-                                    className="px-3 py-2 border rounded-md w-full"
-                                />
-                                <input
-                                    type="text"
-                                    value={editForm.last_name}
-                                    onChange={(e) => setEditForm({...editForm, last_name: e.target.value})}
-                                    placeholder="Apellido"
                                     className="px-3 py-2 border rounded-md w-full"
                                 />
                             </div>
                         ) : (
-                            <p>{userData.first_name} {userData.last_name}</p>
+                            <p>{userData.name} </p>
                         )}
                     </div>
 
@@ -207,13 +194,13 @@ export default function Perfil() {
                         {editing ? (
                             <input
                                 type="text"
-                                value={editForm.telephone}
-                                onChange={(e) => setEditForm({...editForm, telephone: e.target.value})}
+                                value={editForm.phone}
+                                onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
                                 placeholder="Teléfono"
                                 className="px-3 py-2 border rounded-md w-full"
                             />
                         ) : (
-                            <p>{userData.telephone}</p>
+                            <p>{userData.phone}</p>
                         )}
                     </div>
                 </div>

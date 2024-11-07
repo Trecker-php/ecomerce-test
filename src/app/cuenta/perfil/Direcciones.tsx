@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import AlertModal from '@/app/components/alert/AlertModal';
 
 interface Address {
     address_id: number;
@@ -8,7 +9,7 @@ interface Address {
     zip_code: string;
     city: string;
     state: string;
-    user_id: number;
+    res_partner_id?: number;
     created_at: string;
     updated_at: string;
 }
@@ -20,32 +21,9 @@ interface AddressForm {
     zip_code: string;
     city: string;
     state: string;
+    res_partner_id?: number;
 }
 
-interface AlertModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    message: string;
-}
-
-const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h2 className="text-xl font-bold mb-4">Alerta</h2>
-                <p className="mb-6">{message}</p>
-                <button
-                    onClick={onClose}
-                    className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
-                >
-                    OK
-                </button>
-            </div>
-        </div>
-    );
-};
 
 export default function Direcciones() {
     const [addresses, setAddresses] = useState<Address[]>([]);
@@ -125,17 +103,41 @@ export default function Direcciones() {
             const token = localStorage.getItem('token');
             const url = editing ? 'http://localhost:3030/address' : 'http://localhost:3030/address/new';
             const method = editing ? 'PUT' : 'POST';
+    
+            // Si es un POST (nueva dirección), necesitamos obtener primero el res_partner_id
+            let body = {
+                ...addressForm,
+                ...(editing && { address_id: editing }),
+                token
+            };
+    
+            if (method === 'POST') {
+                // Verificar el token para obtener el res_partner_id
+                const verifyResponse = await fetch('http://localhost:3030/auth/verify-token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ token }),
+                });
+                const userData = await verifyResponse.json();
+                
+                if (userData.user?.res_partner_id) {
+                    body = {
+                        ...body,
+                        res_partner_id: userData.user.res_partner_id
+                    };
+                }
+            }
+    
             const response = await fetch(url, {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({
-                    ...addressForm,
-                    ...(editing && { address_id: editing }),
-                    token
-                }),
+                body: JSON.stringify(body),
             });
+    
             const result = await response.json();
             if (result.success) {
                 if (editing) {

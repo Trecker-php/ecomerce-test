@@ -4,13 +4,14 @@ import { useParams } from 'next/navigation';
 import Navbar from "../../components/navbar/Navbar";
 import Link from 'next/link';
 import { CategoriasDisponiblesData } from './CategoriasDisponiblesData';
+import Footer from '@/app/components/footer/Footer';
 
 const CategoriaPage = () => {
     const { categoria } = useParams();
     const categoriaData = CategoriasDisponiblesData.find(c => c.href === `/c/${categoria}`);
 
     return (
-        <>
+        <div className='bg-[#fff]'>
             <Navbar />
             <div className='container mx-auto px-4 py-8'>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -58,7 +59,8 @@ const CategoriaPage = () => {
                     </div>
                 </div>
             </div>
-        </>
+            <Footer />
+        </div>
     );
 };
 

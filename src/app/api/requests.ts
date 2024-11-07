@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { headers } from 'next/headers';
 
 export interface CreateAccountInterface {
     name: string;
@@ -71,7 +72,13 @@ export const sendEmailCode = async (data: EmailCodeSendInterface) => {
 
 export const verifyToken = async (token: string) => {
     try {
-        const response = await api.post('/auth/verify-token', { token });
+        const response = await api.get('/auth/verify-token', 
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
@@ -144,6 +151,46 @@ export const logout = async (token: string) => {
 export const login = async (email: string, password: string) => {
     try {
         const response = await api.post('/auth/login', { email, password });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getProductsFromOdoo = async (token_odoo: string) => {
+    try {
+        const response = await api.get('/products/all', {
+            headers: {
+                Authorization: `Bearer ${token_odoo}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getProductsDB  = async () => {
+    try {
+        const response = await api.get('/products/all-db');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getProductById = async (product_id: number) => {
+    try {
+        const response = await api.get(`/products/${product_id}`);
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
