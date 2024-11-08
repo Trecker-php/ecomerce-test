@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { PencilIcon } from '@heroicons/react/24/solid';
 import Navbar from '../components/navbar';
 import { ArrowDownIcon } from '@heroicons/react/24/outline';
-import { getProductsDB, getProductsFromOdoo } from '@/app/api/requests';
+import { getProductsDB, getProductsFromOdoo, putProduct } from '@/app/api/requests';
 import { getCookie } from 'cookies-next';
 import AlertModal from '@/app/components/alert/AlertModal';
 
@@ -22,19 +22,18 @@ const EditProductPage = () => {
         categ_id: '',
         odoo_id: '',
         barcode: '',
+        product_id: '',
     });
 
+    // Sirve para cargar los datos al principio
     useEffect(() => {
         const fetchProducts = async () => {
             setIsLoading(true);
-            const token = getCookie('user') as string;
-            const productsFromOdoo = await getProductsFromOdoo(token);
 
-            if (productsFromOdoo.success) {
-                const productsFromDB = await getProductsDB();
-                if (Array.isArray(productsFromDB.data)) {
-                    setProducts(productsFromDB.data);
-                }
+            const productsFromDB = await getProductsDB();
+            if (Array.isArray(productsFromDB.data)) {
+                setProducts(productsFromDB.data);
+
                 setIsLoading(false);
                 setIsAlertOpen(true);
                 setAlertMessage("Productos sincronizados correctamente");
@@ -70,13 +69,63 @@ const EditProductPage = () => {
                 categ_id: selectedProduct.categ_id || '',
                 odoo_id: selectedProduct.odoo_product_id || '',
                 barcode: selectedProduct.barcode || '',
+                product_id: selectedProduct.product_id || '',
             });
         }
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // Handle form submission logic here
+        const name = product.name;
+        const default_code = product.default_code;
+        const list_price = product.list_price;
+        const barcode = product.barcode;
+
+        if (!name || !default_code || !list_price || !barcode) {
+            setIsAlertOpen(true);
+            setAlertMessage('Favor de llenar todos los campos');
+            console.log(name, default_code, list_price, barcode);
+            return;
+        }
+
+        const data = {
+            name,
+            default_code,
+            list_price,
+            barcode,
+        };
+
+        putProduct(Number(product.product_id), data)
+            .then((response) => {
+                if (response.success) {
+                    setIsAlertOpen(true);
+                    setAlertMessage('Producto actualizado correctamente');
+                    const fetchProducts = async () => {
+                        setIsLoading(true);
+
+                        const productsFromDB = await getProductsDB();
+                        if (Array.isArray(productsFromDB.data)) {
+                            setProducts(productsFromDB.data);
+
+                            setIsLoading(false);
+                            setIsAlertOpen(true);
+                            setAlertMessage("Productos sincronizados correctamente");
+                        }
+
+                        else {
+                            setIsLoading(false);
+                            setIsAlertOpen(true);
+                            setAlertMessage('Favor de intentar nuevamente. Si el problema persiste, contacte a soporte.');
+                        }
+                    };
+
+                    fetchProducts();
+                } else {
+                    setIsAlertOpen(true);
+                    setAlertMessage('Favor de intentar nuevamente. Si el problema persiste, contacte a soporte.');
+                }
+            });
+
     };
 
     const handleGetProducts = async () => {
@@ -156,6 +205,17 @@ const EditProductPage = () => {
                     </div>
 
                     <div>
+                        <label className="block text-sm font-medium text-gray-700">Barcode</label>
+                        <input
+                            type="number"
+                            name="barcode"
+                            value={product.barcode}
+                            onChange={handleChange}
+                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                        />
+                    </div>
+
+                    <div>
                         <label className="block text-sm font-medium text-gray-700">Precio</label>
                         <input
                             type="number"
@@ -167,13 +227,14 @@ const EditProductPage = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Unidad de Medida</label>
+                        <label className="block text-sm font-medium text-gray-700">ID de Unidad de Medida</label>
                         <input
                             type="text"
                             name="uom_id"
                             value={product.uom_id}
                             onChange={handleChange}
                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                            readOnly
                         />
                     </div>
 
@@ -185,17 +246,19 @@ const EditProductPage = () => {
                             value={product.odoo_id}
                             onChange={handleChange}
                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                            readOnly
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Categoría</label>
+                        <label className="block text-sm font-medium text-gray-700">ID de Categoría</label>
                         <input
                             type="text"
                             name="categ_id"
                             value={product.categ_id}
                             onChange={handleChange}
                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                            readOnly
                         />
                     </div>
 

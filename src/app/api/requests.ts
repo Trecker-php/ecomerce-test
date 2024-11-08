@@ -41,6 +41,7 @@ export interface ChangePasswordInterface {
 
 const api = axios.create({
     baseURL: 'http://127.0.0.1:3030',
+    timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -191,6 +192,35 @@ export const getProductsDB  = async () => {
 export const getProductById = async (product_id: number) => {
     try {
         const response = await api.get(`/products/${product_id}`);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const putProduct = async (product_id: number, data: any) => {
+    try {
+        const response = await api.put(`/products/${product_id}`, data);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getWarehouse = async (token: string, product_oddo_id: number) => {
+    try {
+        const response = await api.get(`/almacen/`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'product_odoo_id': product_oddo_id
+            }
+        });
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {

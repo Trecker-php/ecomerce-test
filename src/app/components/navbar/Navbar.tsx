@@ -4,6 +4,7 @@ import NavLinks from "./NavLinks";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { verifyToken } from "@/app/api/requests";
+import { deleteCookie } from "cookies-next";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -43,6 +44,8 @@ const Navbar = () => {
 
         if (result.success) {
             localStorage.removeItem("token");
+            deleteCookie("token");
+            deleteCookie("user");
             window.location.href = "/";
         }
     };
