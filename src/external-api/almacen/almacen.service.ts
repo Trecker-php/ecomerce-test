@@ -9,6 +9,7 @@ export class AlmacenService {
     private createAxiosInstance(token: string, product_odoo_id?: number): AxiosInstance {
         const headers: any = {
             Authorization: `Bearer ${token}`, 
+            ContentType: 'application/json',
         };
 
         if (product_odoo_id) {
@@ -42,10 +43,9 @@ export class AlmacenService {
 
     async getAlmacen(token: string, product_odoo_id: number): Promise<any> {
         try {
-            const response = await this.getData('almacen', token, product_odoo_id);
+            const response = await this.getData('existence', token, product_odoo_id);
             
             return {
-                a: "HOLA",
                 status: response.status,
                 data: response.data,
                 message: response.message
@@ -53,7 +53,7 @@ export class AlmacenService {
         } catch (error) {
             return{
                 status: error.status,
-                message: error.message,                
+                message: error.message,  
             }
         }
     }
