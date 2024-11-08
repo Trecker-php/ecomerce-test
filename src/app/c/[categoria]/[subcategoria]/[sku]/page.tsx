@@ -6,7 +6,9 @@ import { ProductosData } from '../ProductosData';
 import Navbar from '@/app/components/navbar/Navbar';
 import Link from 'next/link';
 import Footer from '@/app/components/footer/Footer';
-import { getProductById } from '@/app/api/requests';
+import { getProductById, getWarehouse } from '@/app/api/requests';
+import { getCookie } from 'cookies-next';
+import { useRouter } from 'next/router';
 
 interface Product {
     name: string;
@@ -26,6 +28,7 @@ interface ModalProps {
     onClose: () => void;
     title: string;
     content: React.ReactNode;
+    sku?: number;
 }
 
 const Modal = ({ isOpen, onClose, title, content }: ModalProps) => {
@@ -37,6 +40,120 @@ const Modal = ({ isOpen, onClose, title, content }: ModalProps) => {
                 <h2 className="text-xl font-bold mb-4">{title}</h2>
                 <div className="mb-4">{content}</div>
                 <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
+    const [warehouseData, setWarehouseData] = useState<any[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const dictionary = {
+        "1/Existencias": "Bodega 1 Laguna",
+        "2/Existencias": "Almacén Devoluciones",
+        "3/Existencias": "Bodega 3 Durango",
+        "4/Existencias": "Bodega 4 Saltillo",
+        "A/Existencias": "Sucursal A Cuauthmeoc",
+        "B/Existencias": "Sucursal B Lázaro Cárdenas",
+        "C/Existencias": "Sucursal C Allende",
+        "D/Existencias": "Sucursal D Calle 12",
+        "E/Existencias": "Sucursal E Madero",
+        "F/Existencias": "Sucursal F Ávila Camacho",
+        "G/Existencias": "Sucursal G División",
+        "H/Existencias": "Sucursal H Juárez",
+        "I/Existencias": "Sucursal I Aviación",
+        "J/Existencias": "Sucursal J Bravo",
+        "K/Existencias": "Sucursal K Lázaro Cárdenas",
+        "L/Existencias": "Sucursal L 5 de Febrero",
+        "M/Existencias": "Sucursal M La Fragua",
+        "N/Existencias": "Sucursal N Juventud",
+        "O/Existencias": "Sucursal O Cardenas",
+        "P/Existencias": "Sucursal P Urrea",
+        "Q/Existencias": "Sucursal Q Abastos",
+        "R/Existencias": "Sucursal R 5 Arista",
+        "WH/Existencias": "San Francisco",
+    };
+
+    useEffect(() => {
+        const fetchWarehouseData = async () => {
+            const token = getCookie('user');
+            if (typeof token === 'string' && sku) {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await getWarehouse(token, sku);
+                    if (response?.data) {
+                        setWarehouseData(response.data);
+                    } else {
+                        setWarehouseData([]);
+                    }
+                } catch (error) {
+                    console.error('Error fetching warehouse data:', error);
+                    setError('Error al obtener datos');
+                } finally {
+                    setLoading(false);
+                }
+            } else {
+                // Si no hay token, mostramos un mensaje indicando que debe iniciar sesión
+                setError('Favor de loguearse para ver las existencias.');
+            }
+        };
+
+        if (isOpen) fetchWarehouseData();
+    }, [isOpen, sku]);
+
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+            <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-lg">
+                <h2 className="text-2xl font-bold mb-4">{title}</h2>
+                <div className="mb-4">
+                    {loading && <p>Cargando...</p>}
+                    {error && (
+                        <div className="text-red-500">
+                            {error.includes('loguearse') ? (
+                                <p>
+                                    {error}{' '}
+                                    <Link href="/i" className="text-blue-500 underline hover:text-blue-700">
+                                        Inicia sesión aquí
+                                    </Link>
+                                </p>
+                            ) : (
+                                <p>{error}</p>
+                            )}
+                        </div>
+                    )}
+                    {!loading && !error && warehouseData.length > 0 ? (
+                        <div className="max-h-64 overflow-y-auto">
+                            <div className="grid grid-cols-1 gap-4">
+                                {warehouseData.map((item: { complete_name: keyof typeof dictionary; quantity: number }, index: number) => {
+                                    const locationName = dictionary[item.complete_name] || item.complete_name;
+                                    return (
+                                        <div
+                                            key={index}
+                                            className="bg-[#1581f4] p-4 rounded-md shadow flex justify-between items-center"
+                                        >
+                                            <span className="font-medium text-white">{locationName}</span>
+                                            <span className="text-white font-semibold">{item.quantity} unidades</span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ) : (
+                        !loading && <p>No se encontraron datos</p>
+                    )}
+                </div>
+
+                <button
+                    onClick={onClose}
+                    className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors"
+                >
                     Cerrar
                 </button>
             </div>
@@ -57,6 +174,7 @@ const ProductPage = () => {
 
     const [product, setProduct] = useState<Product | undefined>(undefined);
     const [selectedImage, setSelectedImage] = useState('');
+    const [product_odoo_id, setProductOdooId] = useState('');
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -64,6 +182,7 @@ const ProductPage = () => {
             console.log(fetchedProduct.data);
             setProduct(fetchedProduct.data);
             setSelectedImage(fetchedProduct.data.img[0]);
+            setProductOdooId(fetchedProduct.data.odoo_product_id);
         };
         fetchProduct();
     }, [decodedSku]);
@@ -157,11 +276,12 @@ const ProductPage = () => {
             </div>
 
             {/* Stock Modal */}
-            <Modal
+            <ModalWarehouse
                 isOpen={isStockModalOpen}
                 onClose={() => setIsStockModalOpen(false)}
                 title="Existencias"
                 content={<p>Stock disponible: </p>}
+                sku={Number(product_odoo_id)}
             />
 
             {/* Colors Modal */}
