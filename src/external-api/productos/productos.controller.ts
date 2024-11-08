@@ -1,4 +1,4 @@
-import { Controller, Get, Headers, HttpException, HttpStatus, Param } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpException, HttpStatus, Param, Put } from '@nestjs/common';
 import { ProductosService } from './productos.service';
 
 @Controller('products')
@@ -34,5 +34,10 @@ export class ProductosController {
     @Get(':product_id')
     async getProductById(@Param('product_id') product_id: number): Promise<any> {
         return this.externalApiService.getProductById(product_id);
+    }
+
+    @Put(':product_id')
+    async updateProduct(@Param('product_id') product_id: number, @Body() updateData: string): Promise<any> {
+        return this.externalApiService.updateProduct(product_id, updateData);
     }
 }

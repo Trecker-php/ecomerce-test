@@ -17,6 +17,7 @@ export class ProductosService {
             timeout: 5000,
             headers: {
                 Authorization: `Bearer ${token}`, // Usa el token recibido
+                ContentType: 'application/json',
             },
         });
     }
@@ -39,6 +40,18 @@ export class ProductosService {
 
         try {
             const response = await axiosInstance.post(path, data);
+            return response.data;
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+    // metodo genetico para PUT
+    private async putData(path: string, data: any, token: string): Promise<any> {
+        const axiosInstance = this.createAxiosInstance(token); // Crear una instancia con el token
+
+        try {
+            const response = await axiosInstance.put(path, data);
             return response.data;
         } catch (error) {
             this.handleError(error);
@@ -84,12 +97,13 @@ export class ProductosService {
                             ...productData,
                             created_at: new Date(),
                         });
-                    } else {
-                        await this.productRepository.update(
-                            { odoo_product_id: product.id },
-                            productData,
-                        );
                     }
+                    // } else {
+                    //     await this.productRepository.update(
+                    //         { odoo_product_id: product.id },
+                    //         productData,
+                    //     );
+                    // }
 
                     return {
                         success: true,
@@ -196,6 +210,48 @@ export class ProductosService {
             };
         } catch (error) {
             this.handleError(error);
+        }
+    }
+
+    // update product by id
+    async updateProduct(product_id: number, updateData: any): Promise<any> {
+        try {
+            const product = await this.productRepository.findOne({ where: { product_id: product_id } });
+            if (!product) {
+                throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
+            }
+
+            if (!updateData.name) {
+                throw new HttpException('Product name is required', HttpStatus.BAD_REQUEST);
+            }
+
+            if (!updateData.list_price) {
+                throw new HttpException('Product list_price is required', HttpStatus.BAD_REQUEST
+                );
+            }
+
+            if (!updateData.default_code) {
+                throw new HttpException('Product default_code is required', HttpStatus.BAD_REQUEST);
+            }
+
+            if (!updateData.barcode) {
+                throw new HttpException('Product barcode is required', HttpStatus.BAD_REQUEST);
+            }
+
+            await this.productRepository.update({ product_id: product_id }, updateData);
+
+            const updatedProduct = await this.productRepository.findOne({ where: { product_id: product_id } });
+
+            return {
+                success: true,
+                data: updatedProduct,
+                message: 'Product updated successfully',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,                
+            }
         }
     }
 
