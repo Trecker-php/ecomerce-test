@@ -110,6 +110,7 @@ export class AuthService {
                 errors: {
                     code: 'error',
                     message: error.message,
+                    error: error,
                 },
             }
         }
