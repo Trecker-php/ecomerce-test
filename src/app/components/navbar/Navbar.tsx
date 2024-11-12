@@ -101,7 +101,7 @@ const Navbar = () => {
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
                                             className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d] text-[#035db8]"
                                         >
-                                            <UserIcon className="w-6 h-6" />
+                                            <UserIcon className="w-6 h-6 text-[#035db8]" />
                                             <span>Hola, {userName}</span>
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
@@ -123,7 +123,7 @@ const Navbar = () => {
                                     <div className="relative">
                                         <button 
                                             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-primary-300"
+                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-[#e0024d]"
                                         >
                                             <UserIcon className="w-6 h-6 text-[#035db8]" />
                                             <span>Hola, {userName}</span>
@@ -131,7 +131,7 @@ const Navbar = () => {
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
-                                    <Link className="transition duration-500 hover:text-primary-300 text-[#035db8]" href="/i">
+                                    <Link className="transition duration-500 hover:text-[#e0024d] text-[#035db8]" href="/i">
                                         <p>Iniciar sesión</p>
                                     </Link>
                                 )}
@@ -150,25 +150,27 @@ const Navbar = () => {
             {isMenuOpen && (
                 <div className="lg-custom:hidden">
                     <div className="flex flex-col items-center gap-4 py-4">
-                        <Link className="transition duration-500 hover:text-primary-300" href="/">
+                        <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/">
                             Inicio
                         </Link>
                         <NavLinks />
-                        <Link className="transition duration-500 hover:text-primary-300" href="/ubicaciones">
+                        <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/ubicaciones">
                             Ubicaciones
                         </Link>
-                        <Link className="transition duration-500 hover:text-primary-300" href="/p/promociones">
+                        <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/p/promociones">
                             Ofertas
                         </Link>
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-4 text-[#035db8] hover:text-[#e0024d]">
                             <input
                                 type="text"
                                 placeholder="Buscar"
-                                className="bg-gray-20 rounded-md w-20"
+                                className="rounded-md w-20"
                                 id="search-input-mobile"
                             />
                             <MagnifyingGlassIcon
-                                className="w-6 h-6 cursor-pointer"
+                                className="w-6 h-6 cursor-pointer 
+                                font-bold
+                                text-[#035db8]"
                                 onClick={() => document.getElementById("search-input-mobile")?.focus()}
                             />
                         </div>
