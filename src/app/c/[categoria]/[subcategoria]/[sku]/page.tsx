@@ -2,13 +2,11 @@
 
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ProductosData } from '../ProductosData';
 import Navbar from '@/app/components/navbar/Navbar';
 import Link from 'next/link';
 import Footer from '@/app/components/footer/Footer';
 import { getProductById, getWarehouse } from '@/app/api/requests';
 import { getCookie } from 'cookies-next';
-import { useRouter } from 'next/router';
 
 interface Product {
     name: string;
@@ -51,32 +49,6 @@ const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
     const [warehouseData, setWarehouseData] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
-
-    const dictionary = {
-        "1/Existencias": "Bodega 1 Laguna",
-        "2/Existencias": "Almacén Devoluciones",
-        "3/Existencias": "Bodega 3 Durango",
-        "4/Existencias": "Bodega 4 Saltillo",
-        "A/Existencias": "Sucursal A Cuauthmeoc",
-        "B/Existencias": "Sucursal B Lázaro Cárdenas",
-        "C/Existencias": "Sucursal C Allende",
-        "D/Existencias": "Sucursal D Calle 12",
-        "E/Existencias": "Sucursal E Madero",
-        "F/Existencias": "Sucursal F Ávila Camacho",
-        "G/Existencias": "Sucursal G División",
-        "H/Existencias": "Sucursal H Juárez",
-        "I/Existencias": "Sucursal I Aviación",
-        "J/Existencias": "Sucursal J Bravo",
-        "K/Existencias": "Sucursal K Lázaro Cárdenas",
-        "L/Existencias": "Sucursal L 5 de Febrero",
-        "M/Existencias": "Sucursal M La Fragua",
-        "N/Existencias": "Sucursal N Juventud",
-        "O/Existencias": "Sucursal O Cardenas",
-        "P/Existencias": "Sucursal P Urrea",
-        "Q/Existencias": "Sucursal Q Abastos",
-        "R/Existencias": "Sucursal R 5 Arista",
-        "WH/Existencias": "San Francisco",
-    };
 
     useEffect(() => {
         const fetchWarehouseData = async () => {
@@ -131,14 +103,14 @@ const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
                     {!loading && !error && warehouseData.length > 0 ? (
                         <div className="max-h-64 overflow-y-auto">
                             <div className="grid grid-cols-1 gap-4">
-                                {warehouseData.map((item: { complete_name: keyof typeof dictionary; quantity: number }, index: number) => {
-                                    const locationName = dictionary[item.complete_name] || item.complete_name;
+                                {warehouseData.map( (item, index) => {
                                     return (
                                         <div
                                             key={index}
-                                            className="bg-[#1581f4] p-4 rounded-md shadow flex justify-between items-center"
+                                            className="bg-[#1581f4] p-4 cursor-pointer rounded-md shadow flex justify-between items-center"
+                                            onClick={() => alert('Clicked on item ' + item.name)}
                                         >
-                                            <span className="font-medium text-white">{locationName}</span>
+                                            <span className="font-medium text-white">{item.name}</span>
                                             <span className="text-white font-semibold">{item.quantity} unidades</span>
                                         </div>
                                     );
@@ -181,8 +153,10 @@ const ProductPage = () => {
             const fetchedProduct = await getProductById(Number(skuNumber));
             console.log(fetchedProduct.data);
             setProduct(fetchedProduct.data);
-            setSelectedImage(fetchedProduct.data.img[0]);
-            setProductOdooId(fetchedProduct.data.odoo_product_id);
+            if (fetchedProduct.data) {
+                setSelectedImage(fetchedProduct.data.img[0]);
+                setProductOdooId(fetchedProduct.data.odoo_product_id);
+            }
         };
         fetchProduct();
     }, [decodedSku]);
@@ -231,7 +205,7 @@ const ProductPage = () => {
                                     />
                                 ))}
                             </div>
-                            <div className="w-5/6">
+                            <div className="w-4/6">
                                 <img
                                     src={selectedImage}
                                     alt={product.name}
@@ -255,7 +229,7 @@ const ProductPage = () => {
                             <p className="font-semibold mb-2">Barcode: {product.barcode}</p>
                         </div>
                         <div className="space-y-4">
-                            <button onClick={() => showProduct(product.barcode)} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
+                            <button onClick={() => showProduct(product.name)} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
                                 Agregar a la bolsa de compra
                             </button>
                             <br />
