@@ -175,7 +175,11 @@ export class ProductosService {
                 message: 'All products retrieved',
             }
         } catch (error) {
-            this.handleError(error);
+            return {
+                success: false,
+                message: error.message,
+                error: error
+            }
         }
     }
 
