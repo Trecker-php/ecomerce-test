@@ -4,19 +4,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/aerosol-acuario.png",
-                description: "Acuarios",
+                description: "Acuario",
             },
             {
                 img: "../../assets/aerosol-acuario.webp",
-                description: "Alimentos",
+                description: "Acuario",
             },
             {
                 img: "../../assets/bote3.webp",
-                description: "Filtros",
+                description: "Acuario",
             },
             {
-                img: "../../assets/img2.jpg",
-                description: "Iluminación",
+                img: "../../assets/bote-casas.jpg",
+                description: "Acuario",
             }
         ],
         href: "/novedades"
@@ -26,19 +26,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/bote-casas.jpg",
-                description: "Acuarios",
+                description: "Acuario",
             },
             {
                 img: "../../assets/bote2.png",
-                description: "Alimentos",
+                description: "Acuario",
             },
             {
                 img: "../../assets/bote3.webp",
-                description: "Filtros",
+                description: "Acuario",
             },
             {
                 img: "../../assets/bote.webp",
-                description: "Iluminación",
+                description: "Acuario",
             }
         ],
         href: "/tendencia"
@@ -48,19 +48,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/aerosol-acuario.png",
-                description: "Acuarios",
+                description: "Acuario",
             },
             {
                 img: "../../assets/aerosol-acuario.webp",
-                description: "Alimentos",
+                description: "Acuario",
             },
             {
                 img: "../../assets/acuario-300.webp",
-                description: "Filtros",
+                description: "Acuario",
             },
             {
                 img: "../../assets/aaa.webp",
-                description: "Iluminación",
+                description: "Acuario",
             }
         ],
         href: "/hogar"
