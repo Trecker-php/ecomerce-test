@@ -99,7 +99,41 @@ ADD COLUMN description TEXT,
 ADD COLUMN discount integer,
 ADD COLUMN title varchar(100);
 
+CREATE TABLE IF NOT EXISTS sale_order_web (
+	sale_order_web_id SERIAL PRIMARY KEY,
+	partner_web_id INT,
+	partner_invoice_web_id INT,
+	partner_shipping_web_id INT,
+	number_oc VARCHAR(255),
+	customer_due_amt NUMERIC(10, 2),
+	warehouse_web_id INT,
+	location_web_id INT,
+	total_receivable INT,
+	status VARCHAR(255), # draft, sale, cancel
+	folio_ecommerce TEXT,
+	folio_odoo TEXT,
+	sale_odoo_id INT,
+	date TIMESTAMPTZ DEFAULT NOW(),
+	date_order TIMESTAMPTZ
+);
 
+
+CREATE TABLE IF NOT EXISTS sale_order_line_web (
+	sale_order_line_id SERIAL PRIMARY KEY,
+	product_odoo_id INT,
+	name VARCHAR(255),
+	product_uom_qty NUMERIC(10, 2),
+	product_uom_id INT,
+	price_unit NUMERIC(10, 2),
+	purchase_price NUMERIC(10, 2),
+	tax_id INT,
+	quantity_currently NUMERIC(10, 2),
+	discount NUMERIC(10, 2),
+	product_promotion_id INT,
+	combo_promotion_lne_id INT,
+	sale_order_web_id INT,
+	FOREIGN KEY (sale_order_web_id) REFERENCES "sale_order_web"(sale_order_web_id)
+);
 /*
 CREATE TABLE IF NOT EXISTS stores (
 	store_id SERIAL PRIMARY KEY,

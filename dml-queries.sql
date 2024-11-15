@@ -29,3 +29,6 @@ INSERT INTO stock_location_web (name, odoo_id, stock_warehouse_id) VALUES
 ('L/Existencias', 50, 16), ('M/Existencias', 51, 17), ('N/Existencias', 52, 18),
 ('O/Existencias', 53, 19), ('P/Existencias', 54, 20), ('Q/Existencias', 55, 21),
 ('R/Existencias', 56, 22), ('WH/Existencias', 1, 23);
+
+UPDATE product_product_web
+SET img = ARRAY['https://via.placeholder.com/150'];
