@@ -22,6 +22,12 @@ import { ProductosModule } from './external-api/productos/productos.module';
 import { ClientesModule } from './external-api/clientes/clientes.module';
 import { product_product_web } from './external-api/productos/product_product_web.entity';
 import { AlmacenModule } from './external-api/almacen/almacen.module';
+import { SaleOrderWebModule } from './cart/sale_order_web/sale_order_web.module';
+import { SaleOrderLineWebModule } from './cart/sale_order_line_web/sale_order_line_web.module';
+import { CartController } from './cart/cart.controller';
+import { CartModule } from './cart/cart.module';
+import { sale_order_line_web } from './cart/sale_order_line_web/sale_order_line_web.entity';
+import { sale_order_web } from './cart/sale_order_web/sale_order_web.entity';
 
 @Module({
   imports: [
@@ -33,11 +39,10 @@ import { AlmacenModule } from './external-api/almacen/almacen.module';
       username: 'murillo',
       password: '1234',
       database: 'e-commerce',
-      entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web, product_product_web],
+      entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web, product_product_web, sale_order_line_web, sale_order_web],
       synchronize: false,
-    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule, AlmacenModule,],
-  controllers: [],
-  providers: [],
+    }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule, AlmacenModule, SaleOrderWebModule, SaleOrderLineWebModule, CartModule,],
+  controllers: [CartController],
 })
 export class AppModule {
   constructor(private dataSource: DataSource) { }
