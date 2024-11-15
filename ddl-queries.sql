@@ -134,6 +134,18 @@ CREATE TABLE IF NOT EXISTS sale_order_line_web (
 	sale_order_web_id INT,
 	FOREIGN KEY (sale_order_web_id) REFERENCES "sale_order_web"(sale_order_web_id)
 );
+
+ALTER TABLE product_product_web RENAME COLUMN odoo_id TO odoo_product_id;
+ALTER TABLE res_partner_web RENAME COLUMN odoo_id TO odoo_partner_id;
+
+
+ALTER TABLE product_product_web
+ADD COLUMN img TEXT[],
+ADD COLUMN description TEXT,
+ADD COLUMN discount integer,
+ADD COLUMN title varchar(100);
+
+
 /*
 CREATE TABLE IF NOT EXISTS stores (
 	store_id SERIAL PRIMARY KEY,
