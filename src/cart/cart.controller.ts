@@ -1,4 +1,47 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post, Headers, Get } from '@nestjs/common';
+import { CartService } from './cart.service';
 
 @Controller('cart')
-export class CartController {}
+export class CartController {
+    constructor(private readonly cartServices: CartService) {}
+
+    @Post('sale-order-web')
+    async saleOrderWeb(@Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.saleOrderWeb(tokenC);
+    }
+
+    @Post('sale-order-line-web')
+    async addProduct(@Body('product_odoo_id') product_odoo_id: number, @Body('name') name: string, @Body('price_unit') price_unit: number, @Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.saleOrderLineWeb(product_odoo_id, name, price_unit, tokenC);
+    }
+
+    @Get('products')
+    async getProducts(@Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.getCart(tokenC);
+    }
+
+}

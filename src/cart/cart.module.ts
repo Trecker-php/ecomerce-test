@@ -19,6 +19,7 @@ import { res_partner_session_web } from 'src/res_partner_session_web/res_partner
         res_partner_session_web
     ]) ,SaleOrderLineWebModule, SaleOrderWebModule],
     providers: [CartService],
-    controllers: [CartController]
+    controllers: [CartController],
+    exports: [CartService]
 })
 export class CartModule {}
