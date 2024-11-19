@@ -229,3 +229,53 @@ export const getWarehouse = async (token: string, product_oddo_id: number) => {
         throw error;
     }
 }
+
+export const createSaleOrderWeb = async (token: string) => {
+    try {
+        const response = await api.post('/cart/sale-order-web', {}, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string) => {
+    try {
+        const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC }, {
+            headers: {
+                Authorization: `Bearer ${tokenC}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getCart = async (token: string) => {
+    try {
+        const response = await api.get('/cart/products', {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+

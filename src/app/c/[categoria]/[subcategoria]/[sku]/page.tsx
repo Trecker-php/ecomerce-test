@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Navbar from '@/app/components/navbar/Navbar';
 import Link from 'next/link';
 import Footer from '@/app/components/footer/Footer';
-import { getProductById, getWarehouse } from '@/app/api/requests';
+import { getProductById, getWarehouse, createSaleOrderWeb, createSaleOrderLineWeb } from '@/app/api/requests';
 import { getCookie } from 'cookies-next';
 
 interface Product {
@@ -147,6 +147,7 @@ const ProductPage = () => {
     const [product, setProduct] = useState<Product | undefined>(undefined);
     const [selectedImage, setSelectedImage] = useState('');
     const [product_odoo_id, setProductOdooId] = useState('');
+    const [price_product, setPriceProduct] = useState(0);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -156,6 +157,7 @@ const ProductPage = () => {
             if (fetchedProduct.data) {
                 setSelectedImage(fetchedProduct.data.img[0]);
                 setProductOdooId(fetchedProduct.data.odoo_product_id);
+                setPriceProduct(fetchedProduct.data.list_price);
             }
         };
         fetchProduct();
@@ -183,6 +185,24 @@ const ProductPage = () => {
                 <Footer />
             </div>
         );
+    }
+
+    const addCart = () => {
+        const token = getCookie('token');
+
+        if (typeof token === 'string') {
+            createSaleOrderWeb(token).then((response) => {
+                console.log('createSaleOrderWeb', response);
+                createSaleOrderLineWeb(Number(product_odoo_id), product.name, price_product, token).then((response) => {
+                    console.log('createSaleOrderLineWeb', response);
+                    showProduct(product_odoo_id);
+                });
+            });
+        } else {
+            alert('Favor de loguearse para agregar productos a la bolsa de compra');
+        }
+
+
     }
 
     return (
@@ -229,7 +249,7 @@ const ProductPage = () => {
                             <p className="font-semibold mb-2">Barcode: {product.barcode}</p>
                         </div>
                         <div className="space-y-4">
-                            <button onClick={() => showProduct(product.name)} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
+                            <button onClick={addCart} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
                                 Agregar a la bolsa de compra
                             </button>
                             <br />
