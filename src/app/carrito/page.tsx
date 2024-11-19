@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { useEffect } from 'react';
+import { getCart } from '../api/requests';
+import { getCookie } from 'cookies-next';
 
 interface CartItemProps {
     name: string;
@@ -126,24 +128,22 @@ export default function ShoppingCart() {
 
     const [cartItems, setCartItems] = useState(initialCartItems);
 
-    // useEffect(() => {
-    //     const verifyToken = async () => {
-    //         const response = await fetch('http://localhost:3030/auth/verify-token', {
-    //             method: 'POST',
-    //             headers: {
-    //                 'Content-Type': 'application/json',
-    //             },
-    //             body: JSON.stringify({ token: localStorage.getItem('token') }),
-    //         });
-
-    //         const result = await response.json();
-
-    //         if (!result.success) {
-    //             window.location.href = '/i';
-    //         }
-    //     };
-    //     verifyToken();
-    // }, []);
+    useEffect(() => {
+        const fetchCart = async () => {
+            try {
+                const token = getCookie('token');
+                if (typeof token === 'string') {
+                    const cart = await getCart(token);
+                    console.log(cart);
+                } else {
+                    console.error('Token is not a string');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        };
+        fetchCart();
+    }, []);
 
     const handleQuantityChange = (name: string, quantity: number) => {
         setCartItems((prevItems) =>
