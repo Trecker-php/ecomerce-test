@@ -3,7 +3,7 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
 @Entity()
 export class sale_order_line_web {
     @PrimaryGeneratedColumn()
-    sale_order_line_web_id: number;
+    sale_order_line_id: number;
 
     @Column()
     product_odoo_id: number;

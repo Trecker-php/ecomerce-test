@@ -9,7 +9,7 @@ export class sale_order_web {
     partner_web_id: number;
 
     @Column()
-    partner_invoice_id: number;
+    partner_invoice_web_id: number;
 
     @Column()
     partner_shipping_web_id: number;
@@ -27,7 +27,7 @@ export class sale_order_web {
     location_web_id: number;
 
     @Column()
-    total_receiable: number;
+    total_receivable: number;
 
     @Column()
     status: string;

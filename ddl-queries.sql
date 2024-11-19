@@ -1,12 +1,5 @@
 CREATE TYPE type_user_enum AS ENUM('user', 'admin', 'officer', 'support');
 
-ALTER TABLE "res_partner_web" 
-ALTER COLUMN "role" TYPE "type_user_enum"
-USING "role"::"type_user_enum";
-
-ALTER TABLE "res_partner_web"
-ALTER COLUMN "role" SET DEFAULT 'user';
-
 
 CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	res_partner_id SERIAL PRIMARY KEY,
@@ -31,6 +24,12 @@ CREATE TABLE IF NOT EXISTS "res_partner_web"(
 	updated_at TIMESTAMP DEFAULT NOW()
 );
 
+ALTER TABLE "res_partner_web" 
+ALTER COLUMN "role" TYPE "type_user_enum"
+USING "role"::"type_user_enum";
+
+ALTER TABLE "res_partner_web"
+ALTER COLUMN "role" SET DEFAULT 'user';
 
 CREATE TABLE "res_partner_session_web" (
     session_id SERIAL PRIMARY KEY, 
