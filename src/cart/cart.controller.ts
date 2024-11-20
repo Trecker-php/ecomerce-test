@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Headers, Get } from '@nestjs/common';
+import { Body, Controller, Post, Headers, Get, Delete } from '@nestjs/common';
 import { CartService } from './cart.service';
 
 @Controller('cart')
@@ -44,4 +44,16 @@ export class CartController {
         return await this.cartServices.getCart(tokenC);
     }
 
+    @Delete('deleteItemCart')
+    async deleteProduct(@Body('sale_order_line_id') sale_order_line_id: number, @Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.deleteItemCart(sale_order_line_id, tokenC);
+    }
 }
