@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { verifyToken } from '@/app/api/requests';
 
 interface UserData {
     user_id: number;
@@ -54,34 +55,26 @@ export default function Perfil() {
     const [alertMessage, setAlertMessage] = useState('');
 
     useEffect(() => {
-        const verifyToken = async () => {
+        const fetchData = async () => {
             try {
-                const response = await fetch('http://localhost:3030/auth/verify-token', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ token: localStorage.getItem('token') }),
-                });
-
-                const result = await response.json();
-
-                if (!result.success) {
-                    window.location.href = '/i';
-                } else {
-                    const user = result.data.user;
-                    setUserData(user);
-                    setEditForm({
-                        token: localStorage.getItem('token') || '',
-                        name: user.name,
-                        phone: user.phone
-                    });
-                }
+                const token = localStorage.getItem('token');
+                if (token) {
+                    const response = await verifyToken(token);
+                    if (response.success) {
+                        setUserData(response.data.user);
+                        setEditForm({
+                            token: token,
+                            name: response.data.user.name,
+                            phone: response.data.user.phone
+                        });
+                    }
+                } 
             } catch (error) {
                 console.error('Error:', error);
             }
         };
-        verifyToken();
+
+        fetchData();
     }, []);
 
     const handleEdit = () => {
