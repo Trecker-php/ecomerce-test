@@ -181,4 +181,59 @@ export class CartService {
             }
         }
     }
+
+    async deleteItemCart(sale_order_line_id: number, token: string): Promise<any> {
+        try {
+            const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
+
+            if (!sessionExists) {
+                return {
+                    message: 'Session does not exist',
+                    error: 'Session does not exist'
+                }
+            }
+
+            const partner_web_id = sessionExists.res_partner_id;
+
+            const saleOrderWebExists = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
+
+            if (!saleOrderWebExists) {
+                return {
+                    message: 'Sale order does not exist',
+                    error: 'Sale order does not exist'
+                }
+            }
+
+            const saleOrderLineExists = await this.saleOrderLineWebRepository.findOne({ where: { sale_order_line_id: sale_order_line_id } });
+
+            if (!saleOrderLineExists) {
+                return {
+                    message: 'Item does not exist',
+                    error: 'Item does not exist'
+                }
+            }
+
+            const saleOrder = await this.saleOrderWebRepository.findOne({ where: { sale_order_web_id: saleOrderLineExists.sale_order_web_id } });
+
+            if (saleOrder.partner_web_id !== partner_web_id) {
+                return {
+                    message: 'Unauthorized',
+                    error: 'Unauthorized'
+                }
+            }
+
+            await this.saleOrderLineWebRepository.delete({ sale_order_line_id: sale_order_line_id });
+
+            return {
+                title: 'Item deleted',
+                message: 'Item deleted',
+            }
+        } catch (error) {
+            return {
+                message: 'Error deleting item',
+                error: error.message,
+                a: error
+            }
+        }
+    }
 }
