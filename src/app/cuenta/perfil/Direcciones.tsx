@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import AlertModal from '@/app/components/alert/AlertModal';
+import { verifyToken } from '@/app/api/requests';
 
 interface Address {
-    address_id: number;
+    res_partner_address_web_id: number;
     street: string;
     number_street: string;
     neighborhood: string;
@@ -64,7 +65,7 @@ export default function Direcciones() {
     };
 
     const handleEdit = (address: Address) => {
-        setEditing(address.address_id);
+        setEditing(address.res_partner_address_web_id);
         setAddressForm({
             street: address.street,
             number_street: address.number_street,
@@ -113,21 +114,13 @@ export default function Direcciones() {
     
             if (method === 'POST') {
                 // Verificar el token para obtener el res_partner_id
-                const verifyResponse = await fetch('http://localhost:3030/auth/verify-token', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ token }),
-                });
-                const userData = await verifyResponse.json();
-                
-                if (userData.user?.res_partner_id) {
+                const tokenVerification = await verifyToken(token || '');
+                if (tokenVerification.success) {
                     body = {
                         ...body,
-                        res_partner_id: userData.user.res_partner_id
+                        res_partner_id: tokenVerification.data.user.res_partner_id
                     };
-                }
+                }                
             }
     
             const response = await fetch(url, {
@@ -277,7 +270,7 @@ export default function Direcciones() {
 
                 <div className="space-y-4">
                     {addresses.map((address) => (
-                        <div key={address.address_id} className="bg-white p-4 rounded-lg shadow-md flex justify-between items-center">
+                        <div key={address.res_partner_address_web_id} className="bg-white p-4 rounded-lg shadow-md flex justify-between items-center">
                             <div>
                                 <p className="font-semibold">{address.street} {address.number_street}</p>
                                 <p className="text-gray-600">
@@ -295,7 +288,7 @@ export default function Direcciones() {
                                     </svg>
                                 </button>
                                 <button
-                                    onClick={() => handleDelete(address.address_id)}
+                                    onClick={() => handleDelete(address.res_partner_address_web_id)}
                                     className="flex items-center text-red-500 hover:text-red-700"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">

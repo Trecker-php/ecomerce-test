@@ -4,19 +4,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/aerosol-acuario.png",
-                description: "Acuario",
+                description: "Acuario1",
             },
             {
                 img: "../../assets/aerosol-acuario.webp",
-                description: "Acuario",
+                description: "Acuario2",
             },
             {
                 img: "../../assets/bote3.webp",
-                description: "Acuario",
+                description: "Acuario3",
             },
             {
                 img: "../../assets/bote-casas.jpg",
-                description: "Acuario",
+                description: "Acuario4",
             }
         ],
         href: "/novedades"
@@ -26,19 +26,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/bote-casas.jpg",
-                description: "Acuario",
+                description: "Acuario5",
             },
             {
                 img: "../../assets/bote2.png",
-                description: "Acuario",
+                description: "Acuario6",
             },
             {
                 img: "../../assets/bote3.webp",
-                description: "Acuario",
+                description: "Acuario7",
             },
             {
                 img: "../../assets/bote.webp",
-                description: "Acuario",
+                description: "Acuario8",
             }
         ],
         href: "/tendencia"
@@ -48,19 +48,19 @@ export const CATALOGO = [
         items: [
             {
                 img: "../../assets/aerosol-acuario.png",
-                description: "Acuario",
+                description: "Acuario9",
             },
             {
                 img: "../../assets/aerosol-acuario.webp",
-                description: "Acuario",
+                description: "Acuario10",
             },
             {
                 img: "../../assets/acuario-300.webp",
-                description: "Acuario",
+                description: "Acuario11",
             },
             {
                 img: "../../assets/aaa.webp",
-                description: "Acuario",
+                description: "Acuario12",
             }
         ],
         href: "/hogar"

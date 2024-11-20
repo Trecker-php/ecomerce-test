@@ -128,16 +128,16 @@ export default function RegisterPage() {
 
         if (email) {
             response = await sendEmailCode({ email });
+            if (response.success) {
+                showAlert('Código enviado');
+                setCountdown(17);
+            } else {
+                showAlert('Error al enviar el código');
+            }
         } else {
             showAlert('El correo electrónico no está disponible.');
         }
 
-        if (response && response.status === 201) {
-            showAlert('Código enviado');
-            setCountdown(17);
-        } else {
-            showAlert('Error al enviar el código');
-        }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -179,13 +179,24 @@ export default function RegisterPage() {
         try {
             setIsLoading(true);
             const responseUser = await createAccount(userData);
-
+        
             if (responseUser.error?.noCode == 430) {
                 showAlert('No puedes usar ese número de teléfono');
+                setIsLoading(false);
                 return;
             }
-
-            if (responseUser.success) {
+        
+            if (responseUser.success && responseUser.data?.data?.user) {
+                const user = responseUser.data.data.user;
+                const resPartnerId = user.res_partner_id;
+        
+                if (!resPartnerId) {
+                    console.error('El usuario no tiene un res_partner_id');
+                    showAlert('Error al crear el usuario. Falta información.');
+                    setIsLoading(false);
+                    return;
+                }
+        
                 const addressData = {
                     street,
                     number_street,
@@ -193,37 +204,37 @@ export default function RegisterPage() {
                     zip_code,
                     city,
                     state,
-                    res_partner_id: responseUser.data.user.res_partner_id
+                    res_partner_id: resPartnerId
                 };
-
+        
                 const addressResponse = await createAddress(addressData);
-
+        
                 if (addressResponse.success) {
                     console.log('Address created:', addressResponse.data);
                     console.log('User created successfully');
-
-                    localStorage.setItem('token', responseUser.data.access_token);
-                    setCookie('token', responseUser.data.access_token);
-                    setCookie('user', responseUser.data_odoo.result.token);
-
-                    showAlert('Usuario creado exitosamente');   
+        
+                    localStorage.setItem('token', responseUser.data.data.access_token);
+                    setCookie('token', responseUser.data.data.access_token);
+                    setCookie('user', responseUser.data_odoo?.result?.token || '');
+        
+                    showAlert('Usuario creado exitosamente');
                     setIsLoading(false);
                     window.location.href = '/';
                 } else {
                     console.error('Error creating address');
-                    setIsLoading(false);
-                    showAlert('Verifica los datos ingresados');                    
+                    showAlert('Verifica los datos ingresados');
                 }
             } else {
                 console.error('Error creating user');
-                setIsLoading(false);
                 showAlert('Verifica los datos ingresados');
-            }            
+            }
         } catch (error) {
             console.error('Error:', error);
-            setIsLoading(false);
             showAlert('Ha ocurrido un error. Por favor, inténtalo de nuevo.');
+        } finally {
+            setIsLoading(false);
         }
+        
     };
 
     return (

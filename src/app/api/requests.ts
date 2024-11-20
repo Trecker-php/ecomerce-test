@@ -73,7 +73,7 @@ export const sendEmailCode = async (data: EmailCodeSendInterface) => {
 
 export const verifyToken = async (token: string) => {
     try {
-        const response = await api.get('/auth/verify-token', 
+        const response = await api.get('/auth/verify-token',
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -177,7 +177,7 @@ export const getProductsFromOdoo = async (token_odoo: string) => {
     }
 }
 
-export const getProductsDB  = async () => {
+export const getProductsDB = async () => {
     try {
         const response = await api.get('/products/all-db');
         return response.data;
@@ -278,4 +278,21 @@ export const getCart = async (token: string) => {
     }
 }
 
-
+export const deleteItemCart = async (sale_order_line_id: number, token: string) => {
+    try {
+        const response = await api.delete(`/cart/deleteItemCart/`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            data: {
+                sale_order_line_id
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}

@@ -45,6 +45,42 @@ const Modal = ({ isOpen, onClose, title, content }: ModalProps) => {
     );
 };
 
+const ModalCart = ({ isOpen, onClose, title }: ModalProps) => {
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                <h2 className="text-xl font-bold mb-4">{title}</h2>
+                <div className="mb-4">
+                    <p>Producto agregado a la bolsa de compra</p>
+                </div>
+                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    );
+}
+
+const ModalCartNoLogin = ({ isOpen, onClose, title }: ModalProps) => {
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                <h2 className="text-xl font-bold mb-4">{title}</h2>
+                <div className="mb-4">
+                    <p> Se requiere inicar sesión. <a href='/i' className='text-blue-700'> Haga click aqui </a></p>
+                </div>
+                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    );
+}
+
 const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
     const [warehouseData, setWarehouseData] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
@@ -148,6 +184,8 @@ const ProductPage = () => {
     const [selectedImage, setSelectedImage] = useState('');
     const [product_odoo_id, setProductOdooId] = useState('');
     const [price_product, setPriceProduct] = useState(0);
+    const [isCartModalOpen, setIsCartModalOpen] = useState(false);
+    const [isCartModalNoLoginOpen, setIsCartModalNoLoginOpen] = useState(false);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -169,7 +207,7 @@ const ProductPage = () => {
     const [isColorsModalOpen, setIsColorsModalOpen] = useState(false);
 
     const showProduct = (sku: string) => {
-        alert('Producto agregado a la bolsa de compra ' + sku);
+        setIsCartModalOpen(true);
     }
 
     if (!product) {
@@ -199,7 +237,7 @@ const ProductPage = () => {
                 });
             });
         } else {
-            alert('Favor de loguearse para agregar productos a la bolsa de compra');
+            setIsCartModalNoLoginOpen(true);
         }
 
 
@@ -278,6 +316,21 @@ const ProductPage = () => {
                 sku={Number(product_odoo_id)}
             />
 
+            <ModalCart 
+                isOpen={isCartModalOpen}
+                onClose={() => setIsCartModalOpen(false)}
+                title="Bolsa de compra"
+                content={<p>Producto agregado a la bolsa de compra</p>}
+                sku={Number(product_odoo_id)}
+            />
+            
+            <ModalCartNoLogin
+                isOpen={isCartModalNoLoginOpen}
+                onClose={() => setIsCartModalNoLoginOpen(false)}
+                title="Bolsa de compra"
+                content={<p>Se requiere estar logueado para agregar al carrito</p>}
+            />
+
             {/* Colors Modal */}
             <Modal
                 isOpen={isColorsModalOpen}
@@ -290,7 +343,6 @@ const ProductPage = () => {
                 }
             />
             <br /><br /><br />
-
             <Footer />
         </div>
     );

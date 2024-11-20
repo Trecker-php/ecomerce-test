@@ -23,25 +23,6 @@ export default function PerfilPage() {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    useEffect(() => {
-        const verifyToken = async () => {
-            const response = await fetch('http://localhost:3030/auth/verify-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ token: localStorage.getItem('token') }),
-            });
-
-            const result = await response.json();
-
-            if (!result.success) {
-                window.location.href = '/i';
-            }
-        };
-        verifyToken();
-    }, []);
-
     const menuItems = [
         { title: 'Mi información', id: 'info' },
         { title: 'Direcciones', id: 'direcciones' },
