@@ -15,7 +15,6 @@ export default function Home() {
       <Navbar />
       <MSI />
       <Slider />
-      <br />
       {/** Catalogo de productos - ver mas que lleve a la pagina y el producto que lleve al producto directamente */}
       <Catalog />
       {/** Promociones idea de los lentes  */}

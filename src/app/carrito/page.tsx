@@ -4,9 +4,8 @@ import React, { useState } from 'react';
 import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { useEffect } from 'react';
-import { getCart } from '../api/requests';
+import { getCart, deleteItemCart, getAllWarehouses } from '../api/requests';
 import { getCookie } from 'cookies-next';
-import { deleteItemCart } from '../api/requests';
 
 interface CartItemProps {
     name: string;
@@ -14,7 +13,7 @@ interface CartItemProps {
     // color: string;
     // quantity: number;
     price_unit: number;
-    image: string;    
+    image: string;
     sale_order_line_id: number;
 }
 
@@ -39,7 +38,7 @@ interface CartItemProps {
 
 const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => {
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
             <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
                 <h2 className="text-xl font-bold mb-4">Mensaje</h2>
                 <p className="mb-4">{message}</p>
@@ -54,26 +53,41 @@ const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, on
     );
 };
 
-
-const CartItem: React.FC<CartItemProps> = ({ name, description, price_unit, image, sale_order_line_id }) => {
-    const [selectedQuantity, setSelectedQuantity] = useState(1); 
+const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = ({
+    name,
+    description,
+    price_unit,
+    image,
+    sale_order_line_id,
+    onDelete
+}) => {
+    const [selectedQuantity, setSelectedQuantity] = useState(1);
+    const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({
+        message: '',
+        isVisible: false,
+    });
 
     const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newQuantity = parseInt(e.target.value);
+        const newQuantity = parseInt(e.target.value, 10);
         setSelectedQuantity(newQuantity);
     };
 
-    const deleteItem = () => {
+    const deleteItem = async () => {
         const token = getCookie('token');
+
         if (typeof token === 'string') {
-            deleteItemCart(sale_order_line_id, token).then((data) => {
-                Modal({ message: 'Producto eliminado', onClose: () => window.location.reload() });
-            });
+            console.log('sale_order_line_id', sale_order_line_id);
+
+            const deleteItem = await deleteItemCart(sale_order_line_id, token);
+
+            if (deleteItem.success) {
+                setModal({ message: 'Producto eliminado', isVisible: true });
+                onDelete(sale_order_line_id);
+            }
         } else {
-            Modal({ message: 'Token is not a string', onClose: () => {} });
+            setModal({ message: 'Favor de iniciar sesión', isVisible: true });
         }
     };
-
 
     return (
         <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-[#1581f4]">
@@ -83,7 +97,6 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, price_unit, imag
                     <div>
                         <h3 className="font-bold text-lg mb-1">{name}</h3>
                         <p className="text-sm text-gray-600 mb-1">{description}</p>
-                        {/* <p className="text-sm text-gray-600 mb-2">{color}</p> */}
                         <div className="flex items-center space-x-4 mb-3">
                             <div className="flex items-center space-x-2">
                                 <span className="text-sm">Cantidad</span>
@@ -93,7 +106,7 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, price_unit, imag
                                         value={selectedQuantity}
                                         onChange={handleQuantityChange}
                                     >
-                                        {Array.from({ length: Math.min(1, 10) }, (_, i) => (
+                                        {Array.from({ length: 10 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}
                                             </option>
@@ -116,8 +129,7 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, price_unit, imag
                 <div>
                     <p className="text-sm text-green-600 font-medium">Envío gratuito</p>
                     <p className="text-sm">
-                        Llega el miercoles 16 de oct{' '}
-                        <span className="underline cursor-pointer text-blue-600 hover:text-blue-800">Editar ubicación</span>
+                        Llega el miércoles 16 de oct.{' '}
                     </p>
                 </div>
                 {1 < 5 && (
@@ -127,79 +139,51 @@ const CartItem: React.FC<CartItemProps> = ({ name, description, price_unit, imag
                     </div>
                 )}
             </div>
+
+            {/* Renderizado condicional del modal */}
+            {modal.isVisible && (
+                <Modal
+                    message={modal.message}
+                    onClose={() => setModal({ message: '', isVisible: false })}
+                />
+            )}
         </div>
     );
 };
 
-export default function ShoppingCart() {
-    // const initialCartItems = [
-    //     {
-    //         name: 'Pintura Verde Industrial',
-    //         description: 'Pintura resistente para uso industrial',
-    //         color: 'Verde',
-    //         quantity: 1,
-    //         price: 150.00,
-    //         image: 'https://via.placeholder.com/150'
-    //     },
-    //     {
-    //         name: 'Pintura Roja para Exterior',
-    //         description: 'Pintura duradera para exteriores',
-    //         color: 'Rojo',
-    //         quantity: 1,
-    //         price: 200.00,
-    //         image: 'https://via.placeholder.com/150'
-    //     },
-    //     {
-    //         name: 'Pintura Azul Marino',
-    //         description: 'Pintura de alta calidad para interiores',
-    //         color: 'Azul Marino',
-    //         quantity: 1,
-    //         price: 180.00,
-    //         image: 'https://via.placeholder.com/150'
-    //     },
-    //     {
-    //         name: 'Pintura Blanca Mate',
-    //         description: 'Pintura blanca con acabado mate',
-    //         color: 'Blanco',
-    //         quantity: 1,
-    //         price: 120.00,
-    //         image: 'https://via.placeholder.com/150'
-    //     },
-    //     {
-    //         name: 'Pintura Amarilla Brillante',
-    //         description: 'Pintura brillante para detalles',
-    //         color: 'Amarillo',
-    //         quantity: 1,
-    //         price: 90.00,
-    //         image: 'https://via.placeholder.com/150'
-    //     }
-    // ];
 
+export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
+    const [warehouses, setWarehouses] = useState<any[]>([]);
 
     useEffect(() => {
-    const fetchCart = async () => {
-        try {
-            const token = getCookie('token');
-            if (typeof token === 'string') {
-                const response = await getCart(token); // Supongo que este método hace la petición a tu backend.
-                const formattedCart = response.data.map((item: any) => ({
-                    name: item.name,
-                    description: '', // Aquí podrías usar un campo si existe o dejarlo vacío.
-                    price_unit: item.price_unit,
-                    image: 'https://via.placeholder.com/150', // Cambia esto según la lógica para obtener la imagen real.
-                }));
-                setCartItems(formattedCart);
-            } else {
-                console.error('Token is not a string');
+        const fetchCart = async () => {
+            try {
+                const token = getCookie('token');
+                if (typeof token === 'string') {
+                    const response = await getCart(token); // Supongo que este método hace la petición a tu backend.
+                    const formattedCart = response.data.map((item: any) => ({
+                        name: item.name,
+                        description: '', // Aquí podrías usar un campo si existe o dejarlo vacío.
+                        price_unit: item.price_unit,
+                        image: 'https://via.placeholder.com/150', // Cambia esto según la lógica para obtener la imagen real.
+                        sale_order_line_id: item.sale_order_line_id,
+                    }));
+                    setCartItems(formattedCart);
+                } else {
+                    console.error('Token is not a string');
+                }
+            } catch (error) {
+                console.error(error);
             }
-        } catch (error) {
-            console.error(error);
-        }
-    };
-    fetchCart();
-}, []);
+        };
+        fetchCart();
+    }, []);
 
+    const handleDeleteItem = (id: number) => {
+        // Filtra los elementos eliminando el producto con el ID dado
+        setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));
+    };
 
     const handleQuantityChange = (name: string, quantity: number) => {
         setCartItems((prevItems) =>
@@ -208,6 +192,21 @@ export default function ShoppingCart() {
             )
         );
     };
+
+
+    // obtener warehouses
+    useEffect(() => {
+        const fetchWarehouses = async () => {
+            try {
+                const response = await getAllWarehouses();
+                setWarehouses(response.data);
+            } catch (error) {
+                console.error(error);
+            }
+        };
+        fetchWarehouses();
+    }, []);
+    
 
     // uno viene siendo la cantidad de productos
     const subtotal = Array.isArray(cartItems) ? cartItems.reduce((acc, item) => acc + item.price_unit * 1, 0) : 0;
@@ -222,10 +221,21 @@ export default function ShoppingCart() {
                     <div className="lg-custom:w-2/3">
                         <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
                         {Array.isArray(cartItems) && cartItems.map((item, index) => (
-                            <CartItem key={index} {...item} />
+                            <CartItem key={index} {...item} onDelete={handleDeleteItem} />
                         ))}
                     </div>
                     <div className="lg-custom:w-1/3">
+                        <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
+                            <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
+                            <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm'>
+                                {warehouses.map((warehouse, index) => (
+                                    <option key={index} value={warehouse.stock_warehouse_id}>
+                                        {warehouse.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <br />
                         <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
                             <h2 className="text-2xl font-bold mb-6">Resumen</h2>
                             <div className="space-y-4 mb-6">

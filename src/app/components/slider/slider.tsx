@@ -1,82 +1,72 @@
-import { useState, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
-import { XCircleIcon } from '@heroicons/react/24/solid';
+import { useState } from "react";
 
-// Define the type for the slides
 interface Slide {
-  url: string;
+  small: string;
+  medium: string;
+  large: string;
 }
 
-export default function Slider() {
-  // Define the array of slides with correct typing
+export default function ResponsiveSlider() {
   const slides: Slide[] = [
     {
-      url: "../../assets/img1.jpg",
+      small: "../../assets/banner1-.jpeg",
+      medium: "../../assets/banner1-.jpeg",
+      large: "../../assets/banner1-.jpeg",
     },
     {
-      url: "../../assets/img2.jpg"
+      small: "../../assets/banner2-.jpeg",
+      medium: "../../assets/banner2-.jpeg",
+      large: "../../assets/banner2-.jpeg",
     },
     {
-      url: "../../assets/pintura1.jpeg"
+      small: "../../assets/banner3-.jpeg",
+      medium: "../../assets/banner3-.jpeg",
+      large: "../../assets/banner3-.jpeg",
     },
-    {
-      url: "../../assets/aaa.webp"
-    },
-    {
-      url: "../../assets/logo-acuario.png"
-    }
   ];
 
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 3000); // Cambia de diapositiva cada 3 segundos
-
-    return () => clearInterval(interval); // Limpia el intervalo al desmontar
-  }, [currentIndex]);
+  const nextSlide = () => {
+    const isLastSlide = currentIndex === slides.length - 1;
+    setCurrentIndex(isLastSlide ? 0 : currentIndex + 1);
+  };
 
   const prevSlide = () => {
     const isFirstSlide = currentIndex === 0;
-    const newIndex = isFirstSlide ? slides.length - 1 : currentIndex - 1;
-    setCurrentIndex(newIndex);
-  };
-
-  const nextSlide = () => {
-    const isLastSlide = currentIndex === slides.length - 1;
-    const newIndex = isLastSlide ? 0 : currentIndex + 1;
-    setCurrentIndex(newIndex);
-  };
-
-  const goToSlide = (slideIndex: number) => {
-    setCurrentIndex(slideIndex);
+    setCurrentIndex(isFirstSlide ? slides.length - 1 : currentIndex - 1);
   };
 
   return (
-    <div className='max-w-[100%] h-[525px] w-full m-auto relative group'>
+    <div className="max-w-full h-auto w-full m-auto relative group">
+      {/* Picture element for responsive images */}
+      <picture>
+        {/* Imagen grande para pantallas grandes */}
+        <source srcSet={slides[currentIndex].large} media="(min-width: 1024px)" />
+        {/* Imagen mediana para pantallas medianas */}
+        <source srcSet={slides[currentIndex].medium} media="(min-width: 768px)" />
+        {/* Imagen pequeña para pantallas pequeñas */}
+        <img
+          src={slides[currentIndex].small}
+          alt={`Slide ${currentIndex + 1}`}
+          className="w-full h-auto object-cover"
+        />
+      </picture>
+
+      {/* Botón para anterior */}
       <div
-        style={{ backgroundImage: `url(${slides[currentIndex].url})` }}
-        className='w-full h-full bg-center bg-cover duration-500 ease-in-out'
-      />
-      {/* Left Arrow */}
-      <div className='hidden group-hover:block absolute top-[50%] -translate-x-0 translate-y-[-50%] left-5 text-2xl rounded-full p-2 bg-black/20 text-white cursor-pointer'>
-        <ChevronLeftIcon onClick={prevSlide} className="h-8 w-8" />
+        className="hidden group-hover:block absolute top-[50%] left-5 -translate-y-1/2 bg-black/20 p-2 rounded-full cursor-pointer text-white"
+        onClick={prevSlide}
+      >
+        &lt;
       </div>
-      {/* Right Arrow */}
-      <div className='hidden group-hover:block absolute top-[50%] -translate-x-0 translate-y-[-50%] right-5 text-2xl rounded-full p-2 bg-black/20 text-white cursor-pointer'>
-        <ChevronRightIcon onClick={nextSlide} className="h-8 w-8" />
-      </div>
-      <div className='flex top-4 justify-center py-2'>
-        {slides.map((slide, slideIndex) => (
-          <div
-            key={slideIndex}
-            onClick={() => goToSlide(slideIndex)}
-            className='text-2xl cursor-pointer'
-          >
-            <XCircleIcon className="h-4 w-4" />
-          </div>
-        ))}
+
+      {/* Botón para siguiente */}
+      <div
+        className="hidden group-hover:block absolute top-[50%] right-5 -translate-y-1/2 bg-black/20 p-2 rounded-full cursor-pointer text-white"
+        onClick={nextSlide}
+      >
+        &gt;
       </div>
     </div>
   );

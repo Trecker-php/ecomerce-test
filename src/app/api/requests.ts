@@ -296,3 +296,15 @@ export const deleteItemCart = async (sale_order_line_id: number, token: string) 
         throw error;
     }
 }
+
+export const getAllWarehouses = async () => {
+    try {
+        const response = await api.get('/stores/');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
