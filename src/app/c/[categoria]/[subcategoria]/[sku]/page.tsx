@@ -193,7 +193,7 @@ const ProductPage = () => {
             console.log(fetchedProduct.data);
             setProduct(fetchedProduct.data);
             if (fetchedProduct.data) {
-                setSelectedImage(fetchedProduct.data.img[0]);
+                // setSelectedImage(fetchedProduct.data.img[0]);
                 setProductOdooId(fetchedProduct.data.odoo_product_id);
                 setPriceProduct(fetchedProduct.data.list_price);
             }
@@ -255,20 +255,21 @@ const ProductPage = () => {
                                 {product.img && product.img.map((image, index) => (
                                     <img
                                         key={index}
-                                        src={image}
+                                        src="/assets/prueba-prod.jpeg"
                                         alt={`${product.title} - Vista ${index + 1}`}
                                         className={`w-16 h-16 object-cover cursor-pointer border-2 ${selectedImage === image ? 'border-gray-500' : 'border-transparent'
                                             }`}
                                         onClick={() => setSelectedImage(image)}
-                                    />
+                                    />                                    
                                 ))}
                             </div>
                             <div className="w-4/6">
                                 <img
-                                    src={selectedImage}
+                                    src="/assets/prueba-prod.jpeg"
                                     alt={product.name}
                                     className="w-full h-auto object-cover"
                                 />
+                                
                             </div>
                         </div>
                     </div>
