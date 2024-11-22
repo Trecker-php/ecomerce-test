@@ -1,18 +1,18 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn } from "typeorm";
 
-@Entity()
+@Entity('stock_warehouse_web')
 export class res_warehouse_web {
     @PrimaryGeneratedColumn()
-    store_id: number;
+    stock_warehouse_id: number;
 
     @Column()
-    name_store: string;
+    name: string;
 
     @Column()
-    internal_reference: string; 
+    internal_reference: number; 
 
     @Column()
-    slug_store: string;
+    odoo_id: number;
 
     @CreateDateColumn()
     created_at: Date;
