@@ -39,7 +39,7 @@ const SubcategoriaPage = () => {
                             {subcategoriaData?.products.map((product: any) => (
                                 <div key={product.product_id} className="border rounded-lg overflow-hidden">
                                     <Link href={`/c/${categoria}/${subcategoria}/${product.product_id}`}>
-                                        <img src={product.img[0]} alt={product.title} className="w-full h-48 object-cover" />
+                                        <img src="/assets/prueba-prod.jpeg" alt={product.title} className="w-auto h-auto object-center" />
                                     </Link>
                                     <div className="p-4">
                                         <h2 className="font-bold">{product.name} </h2>

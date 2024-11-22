@@ -18,10 +18,9 @@ const Navbar: React.FC = () => {
         const token = localStorage.getItem("token");
 
         if (token) {
-            const response = await logout(token);
-            const result = await response.json();
+            const response = await logout(token);            
 
-            if (result.success) {
+            if (response.success) {
                 localStorage.removeItem("token");
                 deleteCookie("token");
                 window.location.href = "/";
