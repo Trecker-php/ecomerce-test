@@ -8,7 +8,7 @@ interface Line {
 }
 
 interface LocationData {
-    location_1: number;
+    warehouse_id: number;
     lines: Line[];
 }
 
