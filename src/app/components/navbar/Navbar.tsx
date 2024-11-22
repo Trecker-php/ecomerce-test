@@ -68,7 +68,7 @@ const Navbar = () => {
                 <div className="flex justify-between items-center mx-auto w-5/6">
                     <div className="flex justify-between items-center w-full gap-16">
                         <Link href="/">
-                            <img src="/assets/logo-oficial-pinturas-acuario.png" alt="logo" width="120" height="24" />                            
+                            <img src="/assets/logo-oficial-pinturas-acuario.png" alt="logo" width="113" height="24" />                            
                         </Link>
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
                             <div className="flex justify-between items-center gap-8">

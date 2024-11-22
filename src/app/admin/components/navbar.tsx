@@ -1,12 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MinusIcon, HomeIcon, TagIcon, UserIcon, ChartBarIcon, CogIcon } from '@heroicons/react/24/outline';
 import { LockClosedIcon } from '@heroicons/react/24/solid';
 import { deleteCookie } from 'cookies-next';
-import { logout } from '@/app/api/requests';
+import { logout, verifyToken } from '@/app/api/requests';
+
 
 const Navbar: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (token) {
+            verifyToken(token).then((response) => {
+                if (!response.success) {
+                    localStorage.removeItem("token");
+                    deleteCookie("token");
+                    window.location.href = "/";
+                }
+            });
+        } else {
+            window.location.href = "/";
+        }
+    }, []);
 
     const handleMenu = () => {
         setIsOpen(!isOpen);

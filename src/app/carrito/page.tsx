@@ -106,7 +106,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
                                         value={selectedQuantity}
                                         onChange={handleQuantityChange}
                                     >
-                                        {Array.from({ length: 10 }, (_, i) => (
+                                        {Array.from({ length: 5 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}
                                             </option>
