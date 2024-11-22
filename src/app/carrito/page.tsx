@@ -213,6 +213,10 @@ export default function ShoppingCart() {
     const discount = 0;
     const total = subtotal - discount;
 
+    const showId = (id: number) => {
+       alert('Selected warehouse ID:' + id);
+    }
+
     return (
         <div>
             <Navbar />
@@ -227,7 +231,7 @@ export default function ShoppingCart() {
                     <div className="lg-custom:w-1/3">
                         <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
                             <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
-                            <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm'>
+                            <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' onChange={(e) => showId(Number(e.target.value))}>
                                 {warehouses.map((warehouse, index) => (
                                     <option key={index} value={warehouse.stock_warehouse_id}>
                                         {warehouse.name}
