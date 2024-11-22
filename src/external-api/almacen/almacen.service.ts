@@ -1,14 +1,25 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
+interface Line {
+    id: number;
+    product_odoo_id: number;
+    quantity: number;
+}
+
+interface LocationData {
+    location_1: number;
+    lines: Line[];
+}
+
 @Injectable()
 export class AlmacenService {
-    constructor() {}
+    constructor() { }
 
 
     private createAxiosInstance(token: string, product_odoo_id?: number): AxiosInstance {
         const headers: any = {
-            Authorization: `Bearer ${token}`, 
+            Authorization: `Bearer ${token}`,
             ContentType: 'application/json',
         };
 
@@ -18,18 +29,17 @@ export class AlmacenService {
 
         return axios.create({
             baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
-            timeout: 5000,
             headers: headers,
         });
     }
 
     private async getData(path: string, token: string, product_odoo_id?: number): Promise<any> {
-        let axiosInstance: AxiosInstance    
-    
+        let axiosInstance: AxiosInstance
+
         if (product_odoo_id) {
-            axiosInstance = this.createAxiosInstance(token, product_odoo_id); 
+            axiosInstance = this.createAxiosInstance(token, product_odoo_id);
         } else {
-            axiosInstance = this.createAxiosInstance(token); 
+            axiosInstance = this.createAxiosInstance(token);
         }
 
         try {
@@ -40,26 +50,38 @@ export class AlmacenService {
         }
     }
 
-
     async getAlmacen(token: string, product_odoo_id: number): Promise<any> {
         try {
             const response = await this.getData('existence', token, product_odoo_id);
-            
+
             return {
                 status: response.status,
                 data: response.data,
                 message: response.message
             }
         } catch (error) {
-            return{
+            return {
                 status: error.status,
-                message: error.message,  
+                message: error.message,
             }
         }
     }
 
+    async getExisteByLocation(token: string, data: LocationData): Promise<any> {
+        try {                        
+            const response = await this.createAxiosInstance(token).post('existe_by_location', data);
 
-
+            return {
+                status: response.status,
+                data: response.data,
+            }
+        } catch (error) {
+            return {
+                status: error.status,
+                message: error.message,
+            }
+        }
+    }
 
     private handleError(error: any) {
         if (error.response) {

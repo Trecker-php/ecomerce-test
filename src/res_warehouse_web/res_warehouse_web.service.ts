@@ -38,7 +38,7 @@ export class StoresService {
 
     async findOne(store_id: number) {
         try {           
-            const store = await this.storesRepository.findOne({ where: { store_id: store_id } });
+            const store = await this.storesRepository.findOne({ where: { stock_warehouse_id: store_id } });
 
             if (!store) {
                 return {

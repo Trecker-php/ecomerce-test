@@ -224,9 +224,10 @@ export class CartService {
 
             await this.saleOrderLineWebRepository.delete({ sale_order_line_id: sale_order_line_id });
 
-            return {
+            return {                
                 title: 'Item deleted',
-                message: 'Item deleted',
+                success: true,
+                message: 'Item deleted'
             }
         } catch (error) {
             return {
