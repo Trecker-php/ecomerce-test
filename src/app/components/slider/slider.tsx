@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface Slide {
   small: string;
@@ -27,19 +27,27 @@ export default function ResponsiveSlider() {
 
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
+  // Avanza al siguiente slide
   const nextSlide = () => {
-    const isLastSlide = currentIndex === slides.length - 1;
-    setCurrentIndex(isLastSlide ? 0 : currentIndex + 1);
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
   };
 
+  // Retrocede al slide anterior
   const prevSlide = () => {
-    const isFirstSlide = currentIndex === 0;
-    setCurrentIndex(isFirstSlide ? slides.length - 1 : currentIndex - 1);
+    setCurrentIndex((prevIndex) => 
+      prevIndex === 0 ? slides.length - 1 : prevIndex - 1
+    );
   };
+
+  // Cambiar automáticamente cada 5 segundos
+  useEffect(() => {
+    const interval = setInterval(nextSlide, 3500); // Cambia cada 5 segundos
+    return () => clearInterval(interval); // Limpia el intervalo al desmontar
+  }, []);
 
   return (
     <div className="max-w-full h-auto w-full m-auto relative group">
-      {/* Picture element for responsive images */}
+      {/* Elemento Picture para imágenes responsivas */}
       <picture>
         {/* Imagen grande para pantallas grandes */}
         <source srcSet={slides[currentIndex].large} media="(min-width: 1024px)" />
