@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
     return (
         <div className="bg-[#035db8] py-10">
@@ -22,9 +24,13 @@ export default function Footer() {
                     <div>
                         <p className="font-semibold text-lg text-white">Redes Sociales</p>
                         <div className="flex flex-wrap gap-4 mt-2">
-                            <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow transition duration-200">
-                                Facebook
-                            </button>
+                            <Link href="https://www.facebook.com/PinturasAcuarioDelNorte/?locale=es_LA" target="_blank"
+                                rel="noopener noreferrer">
+                                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow transition duration-200">
+                                    Facebook
+                                </button>
+                            </Link>
+
                             <button className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded shadow transition duration-200">
                                 Instagram
                             </button>
