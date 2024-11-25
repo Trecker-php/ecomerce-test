@@ -20,7 +20,7 @@ export class AlmacenService {
     private createAxiosInstance(token: string, product_odoo_id?: number): AxiosInstance {
         const headers: any = {
             Authorization: `Bearer ${token}`,
-            ContentType: 'application/json',
+            ContentType: 'application/json',            
         };
 
         if (product_odoo_id) {
@@ -79,6 +79,7 @@ export class AlmacenService {
             return {
                 status: error.status,
                 message: error.message,
+                m: error
             }
         }
     }
