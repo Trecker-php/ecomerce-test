@@ -28,7 +28,7 @@ export class AlmacenController {
         return this.externalApi.getAlmacen(token, productOdooId);
     }
 
-    @Post('existencesByLocation')
+    @Post('existencesByWarehouse')
     async getExistencesByLocation(@Headers('Authorization') authHeader: string, @Body() locationData: LocationData): Promise<any> {
         const token = authHeader ? authHeader.split(' ')[1] : null;
 
