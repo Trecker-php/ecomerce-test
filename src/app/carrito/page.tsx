@@ -4,17 +4,30 @@ import React, { useState } from 'react';
 import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { useEffect } from 'react';
-import { getCart, deleteItemCart, getAllWarehouses } from '../api/requests';
+import { getCart, deleteItemCart, getAllWarehouses, checkExistencesByWarehouse } from '../api/requests';
 import { getCookie } from 'cookies-next';
 
 interface CartItemProps {
+    id: number;
     name: string;
     description: string;
     // color: string;
     // quantity: number;
     price_unit: number;
+    product_odoo_id: number;
     image: string;
     sale_order_line_id: number;
+}
+
+interface Line {
+    id: number;
+    product_odoo_id: number;
+    quantity: number;
+}
+
+interface LocationData {
+    warehouse_id: number;
+    lines: Line[];
 }
 
 /**
@@ -106,7 +119,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
                                         value={selectedQuantity}
                                         onChange={handleQuantityChange}
                                     >
-                                        {Array.from({ length: 5 }, (_, i) => (
+                                        {Array.from({ length: 10 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}
                                             </option>
@@ -129,7 +142,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
                 <div>
                     <p className="text-sm text-green-600 font-medium">Envío gratuito</p>
                     <p className="text-sm">
-                        Llega el miércoles 16 de oct.{' '}
+                        Fecha de llegada.{' '}
                     </p>
                 </div>
                 {1 < 5 && (
@@ -155,6 +168,9 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
 export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
     const [warehouses, setWarehouses] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [warehouse_id, setWarehouseId] = useState(0);
+
 
     useEffect(() => {
         const fetchCart = async () => {
@@ -168,6 +184,7 @@ export default function ShoppingCart() {
                         price_unit: item.price_unit,
                         image: 'https://via.placeholder.com/150', // Cambia esto según la lógica para obtener la imagen real.
                         sale_order_line_id: item.sale_order_line_id,
+                        product_odoo_id: item.product_odoo_id,
                     }));
                     setCartItems(formattedCart);
                 } else {
@@ -194,79 +211,122 @@ export default function ShoppingCart() {
     };
 
 
-    // obtener warehouses
-    useEffect(() => {
-        const fetchWarehouses = async () => {
-            try {
-                const response = await getAllWarehouses();
-                setWarehouses(response.data);
-            } catch (error) {
-                console.error(error);
+    const verificar = async () => {
+        try {
+
+            if (warehouse_id === 0) {
+                alert('Selecciona una sucursal');
+                return;
             }
-        };
-        fetchWarehouses();
-    }, []);
-    
 
-    // uno viene siendo la cantidad de productos
-    const subtotal = Array.isArray(cartItems) ? cartItems.reduce((acc, item) => acc + item.price_unit * 1, 0) : 0;
-    const discount = 0;
-    const total = subtotal - discount;
+            setIsLoading(true);
+            const token = getCookie('user');
+            if (typeof token === 'string') {
+                const locationData: LocationData = {
+                    warehouse_id: warehouse_id,
+                    lines: cartItems.map((item) => ({
+                        id: item.sale_order_line_id,
+                        product_odoo_id: item.product_odoo_id,
+                        quantity: 1
+                    }))
+                };
 
-    const showId = (id: number) => {
-       alert('Selected warehouse ID:' + id);
+                const response = await checkExistencesByWarehouse(token, locationData);
+                console.log(response);
+                if (response.data.result.status === 'success') {
+                    window.location.href = '/carrito/checkout';
+                } else {
+                    alert('No hay suficiente stock');
+                }
+            }
+            setIsLoading(false);
+        } catch (error) {
+            console.error(error);
+            setIsLoading(false);
+
+        }
     }
 
-    return (
-        <div>
-            <Navbar />
-            <div className="container mx-auto px-4 py-8 min-h-screen">
-                <div className="flex flex-col lg-custom:flex-row gap-8">
-                    <div className="lg-custom:w-2/3">
-                        <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
-                        {Array.isArray(cartItems) && cartItems.map((item, index) => (
-                            <CartItem key={index} {...item} onDelete={handleDeleteItem} />
-                        ))}
-                    </div>
-                    <div className="lg-custom:w-1/3">
-                        <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
-                            <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
-                            <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' onChange={(e) => showId(Number(e.target.value))}>
-                                {warehouses.map((warehouse, index) => (
-                                    <option key={index} value={warehouse.stock_warehouse_id}>
-                                        {warehouse.name}
-                                    </option>
-                                ))}
-                            </select>
+        // obtener warehouses
+        useEffect(() => {
+            const fetchWarehouses = async () => {
+                try {
+                    const response = await getAllWarehouses();
+                    setWarehouses(response.data);
+                } catch (error) {
+                    console.error(error);
+                }
+            };
+            fetchWarehouses();
+        }, []);
+
+
+        // uno viene siendo la cantidad de productos
+        const subtotal = Array.isArray(cartItems) ? cartItems.reduce((acc, item) => acc + item.price_unit * 1, 0) : 0;
+        const discount = 0;
+        const total = subtotal - discount;
+
+        const showId = async (odoo_id: number) => {
+            setWarehouseId(odoo_id);
+        }
+
+        return (
+            <div>
+                <Navbar />
+                <div className="container mx-auto px-4 py-8 min-h-screen">
+                    <div className="flex flex-col lg-custom:flex-row gap-8">
+                        <div className="lg-custom:w-2/3">
+                            <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
+                            {Array.isArray(cartItems) && cartItems.map((item, index) => (
+                                <CartItem key={index} {...item} onDelete={handleDeleteItem} />
+                            ))}
                         </div>
-                        <br />
-                        <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
-                            <h2 className="text-2xl font-bold mb-6">Resumen</h2>
-                            <div className="space-y-4 mb-6">
-                                <div className="flex justify-between">
-                                    <span>Subtotal</span>
-                                    <span>${subtotal.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span>Gastos de envío y gestión estimados</span>
-                                    <span className="font-bold text-green-600">Gratis</span>
-                                </div>
-                                <div className="flex justify-between text-green-600">
-                                    <span>Descuento total</span>
-                                    <span>-${discount.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between font-bold text-lg pt-4 border-t">
-                                    <span>Total</span>
-                                    <span>${total.toLocaleString()}</span>
-                                </div>
+                        <div className="lg-custom:w-1/3">
+                            <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
+                                <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
+                                <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' onChange={(e) => showId(Number(e.target.value))}>
+                                    {warehouses.map((warehouse, index) => (
+                                        <option key={index} value={warehouse.odoo_id}>
+                                            {warehouse.name}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
-                            <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300">
-                                Comprar
-                            </button>
+                            <br />
+                            <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
+                                <h2 className="text-2xl font-bold mb-6">Resumen</h2>
+                                <div className="space-y-4 mb-6">
+                                    <div className="flex justify-between">
+                                        <span>Subtotal</span>
+                                        <span>${subtotal.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>Gastos de envío y gestión estimados</span>
+                                        <span className="font-bold text-green-600">Gratis</span>
+                                    </div>
+                                    <div className="flex justify-between text-green-600">
+                                        <span>Descuento total</span>
+                                        <span>-${discount.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between font-bold text-lg pt-4 border-t">
+                                        <span>Total</span>
+                                        <span>${total.toLocaleString()}</span>
+                                    </div>
+                                </div>
+                                <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
+                                    Comprar
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
+                {isLoading && (
+                    <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+                        <div className="text-white">
+                            <h2>Cargando...</h2>
+                        </div>
+                    </div>
+                )}
             </div>
-        </div>
-    );
-}
+        );
+    }

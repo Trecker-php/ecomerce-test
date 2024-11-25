@@ -1,6 +1,17 @@
 import axios from 'axios';
 import { headers } from 'next/headers';
 
+interface Line {
+    id: number;
+    product_odoo_id: number;
+    quantity: number;
+}
+
+interface LocationData {
+    warehouse_id: number;
+    lines: Line[];
+}
+
 export interface CreateAccountInterface {
     name: string;
     phone: string;
@@ -44,6 +55,7 @@ const api = axios.create({
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
     },
 });
 
@@ -300,6 +312,22 @@ export const deleteItemCart = async (sale_order_line_id: number, token: string) 
 export const getAllWarehouses = async () => {
     try {
         const response = await api.get('/stores/');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const checkExistencesByWarehouse = async (token_odoo: string, data: LocationData) => {
+    try {
+        const response = await api.post('/almacen/existencesByWarehouse', data, {
+            headers: {
+                Authorization: `Bearer ${token_odoo}`
+            }
+        });
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
