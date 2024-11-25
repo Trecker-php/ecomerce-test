@@ -143,6 +143,8 @@ ADD COLUMN img TEXT[],
 ADD COLUMN description TEXT,
 ADD COLUMN discount integer,
 ADD COLUMN title varchar(100);
+/* al parecer ESTO FALTA si queremos recuperar productos para el FRONT --jose */
+ALTER TABLE product_product_web ADD COLUMN barcode VARCHAR(64);
 
 
 /*
