@@ -7,6 +7,12 @@ export class res_partner_web {
 
     @Column()
     name: string;
+    //agregando columnas faltantes: jose
+    @Column()
+    first_name: string;
+
+    @Column()
+    last_name: string;
 
     @Column()
     vat: string;
@@ -53,6 +59,7 @@ export class res_partner_web {
 
     @Column()
     cfdi_usage: string;
+  
 
     @Column()
     l10n_mx_edi_fiscal_regime: string;

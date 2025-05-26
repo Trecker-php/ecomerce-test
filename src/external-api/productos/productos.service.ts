@@ -182,7 +182,7 @@ export class ProductosService {
             }
         }
     }
-
+    /*
     async getAllProductsDB(): Promise<any> {
         try {
             console.log('Getting all products from database');
@@ -196,6 +196,24 @@ export class ProductosService {
             };
         } catch (error) {
             this.handleError(error);
+        }
+    }
+*/
+    async getAllProductsDB(): Promise<any>  {
+        try {
+            const departaments = await this.productRepository.find();
+
+            return {
+                status: 200,
+                message: 'Departamentos encontrados',
+                data: departaments
+            }
+        } catch (error) {
+            return {
+                status: 500,
+                message: 'Error',
+                data: error
+            }
         }
     }
 

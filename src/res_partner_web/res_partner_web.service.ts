@@ -11,183 +11,191 @@ import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class UserService {
-    // constructor(
-    //     @InjectRepository(res_partner_web)
-    //     private readonly userRepository: Repository<res_partner_web>,
-    //     @InjectRepository(res_partner_verification_code_web)
-    //     private readonly verificationCodeRepository: Repository<res_partner_verification_code_web>,
-    //     @InjectRepository(res_partner_session_web)
-    //     private readonly sessionsRepository: Repository<res_partner_session_web>,
-    //     private readonly ClientesService: ClientesService,
-    //     private readonly auth: AuthService,
-    // ) { }
+    constructor(
+        @InjectRepository(res_partner_web)
+        private readonly userRepository: Repository<res_partner_web>,
+        @InjectRepository(res_partner_verification_code_web)
+        private readonly verificationCodeRepository: Repository<res_partner_verification_code_web>,
+        @InjectRepository(res_partner_session_web)
+        private readonly sessionsRepository: Repository<res_partner_session_web>,
+        private readonly ClientesService: ClientesService,
+        private readonly auth: AuthService,
+    ) { }
 
-    // async create(createUserDto: CreateUserDto, code: string): Promise<any> {
-    //     try {
-    //         console.log('Verifying code:', code, 'for email:', createUserDto.email);
+    async create(createUserDto: CreateUserDto, code: string): Promise<any> {
+        try {
+            console.log('Verifying code:', code, 'for email:', createUserDto.email);
 
-    //         const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
+            const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
 
-    //         if (isPhoneExist) {
-    //             return {
-    //                 success: false,
-    //                 error: {
-    //                     noCode: 430,
-    //                     code: 'telephone',
-    //                     message: 'Telephone already exists',
-    //                 },
-    //             };
-    //         }
-
-
-    //         const isMobileExist = await this.userRepository.findOne({ where: { mobile: createUserDto.mobile } });
-
-    //         if (isMobileExist) {
-    //             return {
-    //                 success: false,
-    //                 error: {
-    //                     noCode: 431,
-    //                     code: 'mobile',
-    //                     message: 'Mobile already exists',
-    //                 },
-    //             };
-    //         }
+            if (isPhoneExist) {
+                return {
+                    success: false,
+                    error: {
+                        noCode: 430,
+                        code: 'telephone',
+                        message: 'Telephone already exists',
+                    },
+                };
+            }
 
 
-    //         const codeVerification = await this.verificationCodeRepository.findOne({
-    //             where: { code, email: createUserDto.email },
-    //         });
+            const isMobileExist = await this.userRepository.findOne({ where: { mobile: createUserDto.mobile } });
 
-    //         if (!codeVerification) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'code',
-    //                     message: 'Code is invalid',
-    //                 }],
-    //             };
-    //         }
+            if (isMobileExist) {
+                return {
+                    success: false,
+                    error: {
+                        noCode: 431,
+                        code: 'mobile',
+                        message: 'Mobile already exists',
+                    },
+                };
+            }
 
-    //         const userExist = await this.userRepository.findOne({ where: { username: createUserDto.username } });
 
-    //         if (userExist) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'username',
-    //                     message: 'Username already exists',
-    //                 }],
-    //             };
-    //         }
+            const codeVerification = await this.verificationCodeRepository.findOne({
+                where: { code, email: createUserDto.email },
+            });
 
-    //         console.log('Verification passed');
-    //         const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
-    //         const user = this.userRepository.create({ ...createUserDto, password: hashedPassword });
+            if (!codeVerification) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'code',
+                        message: 'Code is invalid',
+                    }],
+                };
+            }
 
-    //         const userForExternalApi = {
-    //             name: user.name,
-    //             username: user.username,
-    //             phone: user.phone,
-    //             mobile: user.mobile,
-    //         };
+            const userExist = await this.userRepository.findOne({ where: { username: createUserDto.username } });
 
-    //         let response: any;
-    //         let response_user: any;
+            if (userExist) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'username',
+                        message: 'Username already exists',
+                    }],
+                };
+            }
 
-    //         console.log('Data:', userForExternalApi);
-    //         response = await this.ClientesService.postClient(userForExternalApi);
+            console.log('Verification passed');
+            const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+            const user = this.userRepository.create({ ...createUserDto, password: hashedPassword });
 
-    //         if (!response) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'external_api',
-    //                     message: 'Error creating user in external api',
-    //                 }],
-    //             };
-    //         }
+            const userForExternalApi = {
+                name: user.name,
+                username: user.username,
+                phone: user.phone,
+                mobile: user.mobile,
+            };
 
-    //         // aceder al 500
-    //         const statusCode = response?.result?.[1];
+            let response: any;
+            let response_user: any;
 
-    //         if (statusCode === 500) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'external_api',
-    //                     message: 'Error creating user in external api',
-    //                     message_external: response,
-    //                 }],
-    //             };
-    //         }
+            console.log('Data:', userForExternalApi);
+            response = await this.ClientesService.postClient(userForExternalApi);
 
-    //         // updated user with odoo id
-    //         user.odoo_id = response.result.id;
-    //         const odoo_token = response.result.token;
-    //         await this.userRepository.save(user);
-    //         response_user = await this.userRepository.save(user)
-    //         await this.verificationCodeRepository.remove(codeVerification);
-    //         await this.auth.loginFirstTime(user.email, odoo_token);
+            if (!response) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'external_api',
+                        message: 'Error creating user in external api',
+                    }],
+                };
+            }
 
-    //         return {
-    //             success: true,
-    //             data: response_user,
-    //             data_odoo: response,
-    //             message: 'User created',
-    //         };
-    //     }
-    //     catch (error) {
-    //         return {
-    //             success: false,
-    //             message: 'Error creating user',
-    //             m: error.message
-    //         }
-    //     }
-    // }
+            // aceder al 500
+            const statusCode = response?.result?.[1];
 
-    // async update(token: string, first_name: string, last_name: string, telephone: string): Promise<any> {
-    //     try {
-    //         const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
+            if (statusCode === 500) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'external_api',
+                        message: 'Error creating user in external api',
+                        message_external: response,
+                    }],
+                };
+            }
 
-    //         if (!session) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'session',
-    //                     message: 'Session not found',
-    //                 }],
-    //             };
-    //         }
+            // updated user with odoo id
+            // lo voy a cambiar por  odoo_partner_id, la base de datos esta actualizada o esto es lo que no esta actualizado?
+            // user.odoo_id = response.result.id;
+            user.odoo_partner_id = response.result.id;
+            const odoo_token = response.result.token;
+            await this.userRepository.save(user);
+            response_user = await this.userRepository.save(user)
+            await this.verificationCodeRepository.remove(codeVerification);
+            await this.auth.loginFirstTime(user.email, odoo_token);
 
-    //         const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            return {
+                success: true,
+                data: response_user,
+                data_odoo: response,
+                message: 'User created',
+            };
+        }
+        catch (error) {
+            return {
+                success: false,
+                message: 'Error creating user',
+                m: error.message
+            }
+        }
+    }
 
-    //         if (!user) {
-    //             return {
-    //                 success: false,
-    //                 errors: [{
-    //                     code: 'user',
-    //                     message: 'User not found',
-    //                 }],
-    //             };
-    //         }
+    //agregado phone y mobile, cambiando sus referencias y agregando a la enttity res_partner_web
+    async update(token: string, first_name: string, last_name: string, phone: string, mobile:string): Promise<any> {
+        try {
+            const session = await this.sessionsRepository.findOne({ where: { session_token: token } });
 
-    //         user.first_name = first_name;
-    //         user.last_name = last_name;
-    //         user.telephone = telephone;
+            if (!session) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'session',
+                        message: 'Session not found',
+                    }],
+                };
+            }
 
-    //         return {
-    //             success: true,
-    //             data: await this.userRepository.save(user),
-    //             message: 'User updated',
-    //         };
-    //     } catch (error) {
-    //         return {
-    //             success: false,
-    //             errors: {
-    //                 code: 'error',
-    //                 message: error.message,
-    //             },
-    //         }
-    //     }
-    // }
+            //   const user = await this.userRepository.findOne({ where: { user_id: session.user_id } });
+            //   malas referencias, no se usa user_id, se usa res_partner_id
+            const user = await this.userRepository.findOne({ where: { res_partner_id: session.res_partner_id } });
+
+            if (!user) {
+                return {
+                    success: false,
+                    errors: [{
+                        code: 'user',
+                        message: 'User not found',
+                    }],
+                };
+            }
+
+            user.first_name = first_name;
+            user.last_name = last_name;
+            //user.telephone = telephone;
+            user.phone = phone;
+            user.mobile = mobile;
+
+
+            return {
+                success: true,
+                data: await this.userRepository.save(user),
+                message: 'User updated',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                errors: {
+                    code: 'error',
+                    message: error.message,
+                },
+            }
+        }
+    }
 }
