@@ -258,9 +258,9 @@ export const createSaleOrderWeb = async (token: string) => {
     }
 }
 
-export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string) => {
+export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string, product_uom_qty: number) => {
     try {
-        const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC }, {
+        const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC, product_uom_qty }, {
             headers: {
                 Authorization: `Bearer ${tokenC}`
             }
