@@ -1,18 +1,19 @@
 'use client'
 
 import React, { useState } from 'react';
-import { ExclamationCircleIcon, HeartIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { ExclamationCircleIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { useEffect } from 'react';
-import { getCart, deleteItemCart, getAllWarehouses, checkExistencesByWarehouse } from '../api/requests';
+import { getCart, deleteItemCart, getAllWarehouses, checkExistencesByWarehouse, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
 import { getCookie } from 'cookies-next';
+import useWarehouseId  from '../cache/page';
 
 interface CartItemProps {
     id: number;
     name: string;
     description: string;
-    // color: string;
-    // quantity: number;
+    token: string;
+    quantity: number;
     price_unit: number;
     product_odoo_id: number;
     image: string;
@@ -66,25 +67,9 @@ const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, on
     );
 };
 
-const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = ({
-    name,
-    description,
-    price_unit,
-    image,
-    sale_order_line_id,
-    onDelete
-}) => {
-    const [selectedQuantity, setSelectedQuantity] = useState(1);
-    const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({
-        message: '',
-        isVisible: false,
-    });
-
-    const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newQuantity = parseInt(e.target.value, 10);
-        setSelectedQuantity(newQuantity);
-    };
-
+const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete }) => {
+    const [selectedQuantity, setSelectedQuantity] = useState<number>(0);
+    const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({ message: '', isVisible: false });
     const deleteItem = async () => {
         const token = getCookie('token');
 
@@ -101,6 +86,28 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
             setModal({ message: 'Favor de iniciar sesión', isVisible: true });
         }
     };
+    const handleQuantityChange = (value: number) => {
+        if (value < 1) return;
+        setSelectedQuantity(value);
+    };
+    useEffect(() => {
+        setSelectedQuantity(quantity)
+    }, []);
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            if (selectedQuantity !== quantity) {
+                createSaleOrderWeb(token).then(() => {
+                    createSaleOrderLineWeb(Number(id), name, price_unit, token, selectedQuantity).then(() => {
+                        console.log('Cantidad actualizada:', selectedQuantity);
+                    });
+                });
+            }
+        }, 800); // 800ms después del último cambio
+
+        return () => {
+            clearTimeout(handler); // Cancela si vuelve a cambiar rápido
+        };
+    }, [selectedQuantity]); // Solo se ejecuta cuando cambia la cantidad
 
     return (
         <div className="flex items-start space-x-6 bg-white p-6 rounded-lg mb-6 shadow-sm border border-[#1581f4]">
@@ -113,18 +120,28 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
                         <div className="flex items-center space-x-4 mb-3">
                             <div className="flex items-center space-x-2">
                                 <span className="text-sm">Cantidad</span>
-                                <div className="relative">
-                                    <select
-                                        className="appearance-none bg-gray-100 border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm"
-                                        value={selectedQuantity}
-                                        onChange={handleQuantityChange}
+                                    <div className="flex items-center space-x-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleQuantityChange(selectedQuantity - 1)}
+                                        className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg"
                                     >
-                                        {Array.from({ length: 10 }, (_, i) => (
-                                            <option key={i + 1} value={i + 1}>
-                                                {i + 1}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        –
+                                    </button>
+                                    <input
+                                        type="integer"
+                                        value={selectedQuantity.toString()}
+                                        onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
+                                        min={1}
+                                        className="w-16 bg-white border border-gray-300 rounded-lg px-2 py-1 text-center"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleQuantityChange(selectedQuantity + 1)}
+                                        className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg"
+                                    >
+                                        +
+                                    </button>
                                     <ChevronDownIcon className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" />
                                 </div>
                             </div>
@@ -134,7 +151,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void }> = (
                 </div>
 
                 <div className="flex items-center space-x-4 mb-3">
-                    <button onClick={deleteItem} className="flex items-center text-sm text-gray-600 hover:text-black">
+                    <button onClick={(e) => {e.currentTarget.blur(); deleteItem();}} className="flex items-center text-sm text-gray-600 hover:text-black">
                         <TrashIcon className="w-5 h-5 mr-1" />
                         Eliminar
                     </button>
@@ -169,7 +186,7 @@ export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
     const [warehouses, setWarehouses] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [warehouse_id, setWarehouseId] = useState(0);
+    const [warehouse_id, setWarehouseId] = useWarehouseId();
 
 
     useEffect(() => {
@@ -178,14 +195,19 @@ export default function ShoppingCart() {
                 const token = getCookie('token');
                 if (typeof token === 'string') {
                     const response = await getCart(token); // Supongo que este método hace la petición a tu backend.
+
                     const formattedCart = response.data.map((item: any) => ({
+                        id: item.product_odoo_id,
                         name: item.name,
-                        description: '', // Aquí podrías usar un campo si existe o dejarlo vacío.
+                        description: item.description, // Aquí podrías usar un campo si existe o dejarlo vacío.
+                        token: token,
+                        quantity: item.product_uom_qty,
                         price_unit: item.price_unit,
                         image: 'https://via.placeholder.com/150', // Cambia esto según la lógica para obtener la imagen real.
                         sale_order_line_id: item.sale_order_line_id,
                         product_odoo_id: item.product_odoo_id,
                     }));
+                    console.log('response: ', response);
                     setCartItems(formattedCart);
                 } else {
                     console.error('Token is not a string');
@@ -200,14 +222,6 @@ export default function ShoppingCart() {
     const handleDeleteItem = (id: number) => {
         // Filtra los elementos eliminando el producto con el ID dado
         setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));
-    };
-
-    const handleQuantityChange = (name: string, quantity: number) => {
-        setCartItems((prevItems) =>
-            prevItems.map((item) =>
-                item.name === name ? { ...item, quantity } : item
-            )
-        );
     };
 
 
@@ -230,7 +244,7 @@ export default function ShoppingCart() {
                         quantity: 1
                     }))
                 };
-
+                
                 const response = await checkExistencesByWarehouse(token, locationData);
                 console.log(response);
                 if (response.data.result.status === 'success') {
@@ -284,7 +298,7 @@ export default function ShoppingCart() {
                         <div className="lg-custom:w-1/3">
                             <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
                                 <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
-                                <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' onChange={(e) => showId(Number(e.target.value))}>
+                                <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' value={warehouse_id} onChange={(e) => showId(Number(e.target.value))}>
                                     {warehouses.map((warehouse, index) => (
                                         <option key={index} value={warehouse.odoo_id}>
                                             {warehouse.name}
