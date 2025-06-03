@@ -146,6 +146,10 @@ ADD COLUMN title varchar(100);
 /* al parecer ESTO FALTA si queremos recuperar productos para el FRONT --jose */
 ALTER TABLE product_product_web ADD COLUMN barcode VARCHAR(64);
 
+/* Al loggear pide estos campos pero no existen en res_partner_web --Julian */
+ALTER TABLE res_partner_web ADD COLUMN first_name VARCHAR(64);
+ALTER TABLE res_partner_web ADD COLUMN last_name VARCHAR(64);
+
 
 /*
 CREATE TABLE IF NOT EXISTS stores (

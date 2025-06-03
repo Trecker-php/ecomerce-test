@@ -26,32 +26,29 @@ export class CartService {
     async saleOrderWeb(token: string): Promise<any> {
         try {
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
-            
-            if (!sessionExists) {
-                return {
-                    message: 'Session does not exist',
-                    error: 'Session does not exist'
-                }
-            }
-
             const partner_web_id = sessionExists.res_partner_id;
-            
             const partnerExists = await this.resPartnerWebRepository.findOne({ where: { res_partner_id: partner_web_id } });
-
-            if (!partnerExists) {
-                return {
-                    message: 'Partner does not exist',
-                    error: 'Partner does not exist'
-                }
-            }
-
             const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
 
-            if (saleOrder) {
-                return {
-                    message: 'Sale order already exists',
-                    error: 'Sale order already exists'
-                }
+            switch (true) {
+                case !sessionExists:
+                    return {
+                        message: 'Session does not exist',
+                        error: 'Session does not exist'
+                    };
+
+                case !partnerExists:
+                    return {
+                        message: 'Partner does not exist',
+                        error: 'Partner does not exist'
+                    };
+
+                case !!saleOrder:
+                    return {
+                        message: 'Sale order already exists',
+                        error: 'Sale order already exists'
+                    };
+
             }
 
             await this.saleOrderWebRepository.save({
@@ -62,77 +59,98 @@ export class CartService {
 
             return {
                 title: 'Sale order created',
-                message: 'Sale order created',                
-            }
+                message: 'Sale order created',
+            };
+
         } catch (error) {
             return {
                 message: 'Error creating sale order',
                 error: error.message,
-                errore: error              
+                errore: error
             }
         }
     }
 
 
-    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string): Promise<any> {
+    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number): Promise<any> {
         try {
-            if (!name) {
-                return {
-                    message: 'Name is required',
-                    error: 'Name is required'
-                }
-            }
-
-            if (!price_unit) {
-                return {
-                    message: 'Price unit is required',
-                    error: 'Price unit is required'
-                }
-            }
-
+            console.log('saleOrderLineWeb qty', qty)
             const productExists = await this.productProductWebRepository.findOne({ where: { odoo_product_id: product_odoo_id } });
-
-            if (!productExists) {
-                return {
-                    message: 'Product does not exist',
-                    error: 'Product does not exist'
-                }
-            }
-
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: tokenC } });
-
-            if (!sessionExists) {
-                return {
-                    message: 'Session does not exist',
-                    error: 'Session does not exist'
-                }
-            }
-
             const partner_web_id = sessionExists.res_partner_id;
-
             const saleOrderWebExists = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
+            const saleOrderLine = await this.saleOrderLineWebRepository.findOne({ where: { product_odoo_id: productExists.odoo_product_id, sale_order_web_id: saleOrderWebExists.sale_order_web_id }});
+            switch (true) {
+                case qty>1:
+                    await this.saleOrderLineWebRepository.update(
+                        {
+                            product_odoo_id: productExists.odoo_product_id,
+                            sale_order_web_id: saleOrderWebExists.sale_order_web_id
+                        },
+                        {
+                            product_uom_qty: qty
+                        }
+                    );
+                    return {
+                        message: 'Product product_uom_qty updated',
+                        error: 'Product product_uom_qty updated'
+                    };
+                case !name:
+                    return {
+                        message: 'Name is required',
+                        error: 'Name is required'
+                    };
 
-            if (!saleOrderWebExists) {
-                return {
-                    message: 'Sale order does not exist',
-                    error: 'Sale order does not exist'
-                }
+                case !price_unit:
+                    return {
+                        message: 'Price unit is required',
+                        error: 'Price unit is required'
+                    };
+
+                case !saleOrderLine:
+                    // Si el producto no existe SE CREA
+                    console.log('insertando producto')
+                    await this.saleOrderLineWebRepository.save({
+                        sale_order_web_id: saleOrderWebExists.sale_order_web_id,
+                        product_odoo_id: product_odoo_id,
+                        product_uom_qty: 1,
+                        name: name,
+                        price_unit: price_unit,
+                    });
+                    return {
+                        title: 'Sale order line created',
+                        message: 'Sale order line created'
+                    };
+
+                case !sessionExists:
+                    return {
+                        message: 'Session does not exist',
+                        error: 'Session does not exist'
+                    };
+
+                case !saleOrderWebExists:
+                    return {
+                        message: 'Sale order does not exist',
+                        error: 'Sale order does not exist'
+                    };
+
             }
+            // Si ESXISTE el producto, se suma
+            await this.saleOrderLineWebRepository.increment(
+                {
+                    product_odoo_id: productExists.odoo_product_id,
+                    sale_order_web_id: saleOrderWebExists.sale_order_web_id
+                },
+                'product_uom_qty',
+                1
+            );
 
-            const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
-
-            
-            await this.saleOrderLineWebRepository.save({
-                sale_order_web_id: saleOrder.sale_order_web_id,
-                product_odoo_id: product_odoo_id,
-                name: name,
-                price_unit: price_unit,
-            });
 
             return {
                 title: 'Sale order line created',
                 message: 'Sale order line created',
             }
+
         } catch (error) {
             return {
                 message: 'Error getting sale order line',
@@ -167,12 +185,12 @@ export class CartService {
             const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
 
             const saleOrderLines = await this.saleOrderLineWebRepository.find({ where: { sale_order_web_id: saleOrder.sale_order_web_id } });
-
+            console.log('saleOrderLines: ', saleOrderLines)
             return {
                 title: 'Cart',
                 message: 'Cart',
                 data: saleOrderLines
-            }            
+            }
         } catch (error) {
             return {
                 message: 'Error getting cart',
@@ -224,7 +242,7 @@ export class CartService {
 
             await this.saleOrderLineWebRepository.delete({ sale_order_line_id: sale_order_line_id });
 
-            return {                
+            return {
                 title: 'Item deleted',
                 success: true,
                 message: 'Item deleted'
