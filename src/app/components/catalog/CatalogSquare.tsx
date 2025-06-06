@@ -1,6 +1,9 @@
 import React from 'react';
-import { CATALOGO } from "./DataProducts";
 import Link from "next/link";
+import { CATALOGO } from './DataProducts'
+
+
+
 
 export default function Categories() {
 
@@ -13,7 +16,7 @@ export default function Categories() {
                     <div className="grid grid-cols-2 gap-4 p-4">
                         {catalog.items.map((item) => (
                             <div key={item.description} className="flex flex-col items-center">
-                                <img src={item.img} alt={item.description} className="w-24 h-24 sm:w-28 sm:h-28 object-contain mb-2" />
+                                <img src={item.img[0]} alt={item.description} className="w-24 h-24 sm:w-28 sm:h-28 object-contain mb-2" />
                                 <p className="text-center text-sm sm:text-base text-gray-700">{item.description || ''}</p>
                             </div>
                         ))}
