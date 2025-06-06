@@ -1,6 +1,7 @@
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/solid";
+import { Bars3Icon, ChevronDoubleLeftIcon, ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from "@heroicons/react/24/solid";
 import { MagnifyingGlassIcon, ShoppingCartIcon, UserIcon } from "@heroicons/react/24/outline";
 import NavLinks from "./NavLinks";
+import NavLinksMobile from "./NavLinksMobile";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { verifyToken } from "@/app/api/requests";
@@ -12,7 +13,10 @@ const Navbar = () => {
     const [userName, setUserName] = useState("");
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-
+    
+    const [heading, setHeading] = useState("");
+    const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
+    const [returnNav,setReturnNav] = useState(false);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -46,9 +50,33 @@ const Navbar = () => {
             localStorage.removeItem("token");
             deleteCookie("token");
             deleteCookie("user");
-            window.location.href = "/";
+            window.location.href = "/"; 
         }
     };
+ 
+        const handleRegresar = ()=>{
+            setTimeout(() => {
+                setHeading('')
+                setReturnNav(false)
+                setOpenSubMenus({})
+            }, 1)}
+   
+   const Reset = () =>{
+        setReturnNav(false)
+        setIsMenuOpen(!isMenuOpen)
+    }
+    useEffect(() => {
+        if (isMenuOpen) {
+            document.body.style.overflow = 'hidden'; 
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+
+        return () => {
+            document.body.style.overflow = 'auto';
+        };
+        }, [isMenuOpen]);
+console.log("heading",heading)
 
     const AccountMenu = () => (
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
@@ -61,6 +89,7 @@ const Navbar = () => {
             <button onClick={closeSession} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Cerrar sesión</button>
         </div>
     );
+    
 
     return (
         <nav className="bg-[#ffffff]">
@@ -74,7 +103,7 @@ const Navbar = () => {
                             <div className="flex justify-between items-center gap-8">
                                 <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/">
                                     Inicio
-                                </Link>
+                                </Link>                
                                 <NavLinks />
                                 <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/p/promociones">
                                     Ofertas
@@ -116,7 +145,6 @@ const Navbar = () => {
                                 </Link>
                             </div>
                         </div>
-
                         <div className="lg-custom:hidden flex items-center">
                             <div className="flex justify-between items-center gap-3">
                                 {isLoggedIn ? (
@@ -138,7 +166,8 @@ const Navbar = () => {
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
                                 </Link>
-                                <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                                {/* LA NAVBAR DE LA RESOLUCION DE TELEFONOS */}
+                                <button onClick={() => Reset()}>
                                     {isMenuOpen ? <XMarkIcon className="w-6 h-6 text-[#035db8]" /> : <Bars3Icon className="w-6 h-6 text-[#035db8]" />}
                                 </button>
                             </div>
@@ -148,18 +177,43 @@ const Navbar = () => {
             </div>
 
             {isMenuOpen && (
-                <div className="lg-custom:hidden">
-                    <div className="flex flex-col items-center gap-4 py-4">
+                <>
+                 <div
+                className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                ></div>
+                <div
+                className={`fixed top-0 right-0 h-full w-64 bg-white z-40 transition-transform duration-300 ease-in-out
+                ${isMenuOpen ? "translate-x-0" : "translate-x-100"} flex flex-col items-center justify-center shadow-lg  overflow-y-auto ` }>
+
+                <div className='fixed top-0 right-0 flex justify-between items-center px-6  mt-6 w-full'>
+                <button className= {`${heading  ? "pacity-100" : "opacity-0"}`}  
+                onClick={()=> setReturnNav(!returnNav)}> 
+                    <ChevronLeftIcon className="w-6 h-6" />
+                </button>
+                <button onClick={() => { setIsMenuOpen(false); handleRegresar(); }}>X</button>
+                </div>
+
+                <div className="flex flex-col items-center gap-4 py-4">
+
+
                         <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/">
                             Inicio
                         </Link>
-                        <NavLinks />
+                        <NavLinksMobile heading={heading}
+                        setHeading={setHeading}
+                        regresar = {returnNav}
+                        handleRegresar={handleRegresar}
+                        openSubMenus = {openSubMenus}
+                        setOpenSubMenus = {setOpenSubMenus}
+                        ></NavLinksMobile>
                         <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/ubicaciones">
                             Ubicaciones
                         </Link>
                         <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/p/promociones">
                             Ofertas
                         </Link>
+                      
                         <div className="flex items-center gap-4 text-[#035db8] hover:text-[#e0024d]">
                             <input
                                 type="text"
@@ -175,7 +229,8 @@ const Navbar = () => {
                             />
                         </div>
                     </div>
-                </div>
+            </div>
+        </>                     
             )}
             {isLoading && (
                 <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">

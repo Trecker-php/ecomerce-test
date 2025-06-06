@@ -1,0 +1,81 @@
+{"data":
+[{
+			"product_id": 20,
+			"name": "Este sisevende",
+			"default_code": "PROD-012",
+			"list_price": "648.29",
+			"uom_id": 1,
+			"fecha_publicacion": "2025-05-26T23:33:01.000Z",
+			"categ_id": 2,
+			"odoo_product_id": 1012,
+			"barcode": "0568893728085",
+			"created_at": "2025-05-26T23:33:01.000Z",
+			"updated_at": "2025-05-26T23:33:01.000Z",
+			"img": [
+				"https://designshack.net/wp-content/uploads/placeholder-image.png"
+			],
+			"description": "Create same natural tree area.",
+			"discount": 3,
+			"title": "Recubrimiento Anticorrosivo Acuario",
+			"ultimas_ventas": 100
+		},
+			{
+			"product_id": 21,
+			"name": "Este tambien",
+			"default_code": "PROD-012",
+			"list_price": "648.29",
+			"uom_id": 1,
+			"fecha_publicacion": "2025-05-26T23:33:01.000Z",
+			"categ_id": 2,
+			"odoo_product_id": 1012,
+			"barcode": "0568893728085",
+			"created_at": "2025-05-26T23:33:01.000Z",
+			"updated_at": "2025-05-26T23:33:01.000Z",
+			"img": [
+				"https://designshack.net/wp-content/uploads/placeholder-image.png"
+			],
+			"description": "Create same natural tree area.",
+			"discount": 3,
+			"title": "Recubrimiento Anticorrosivo Acuario",
+			"ultimas_ventas": 90
+		},	
+        {
+			"product_id": 22,
+			"name": "estemas",
+			"default_code": "PROD-012",
+			"list_price": "648.29",
+			"uom_id": 1,
+			"fecha_publicacion": "2025-05-26T23:33:01.000Z",
+			"categ_id": 2,
+			"odoo_product_id": 1012,
+			"barcode": "0568893728085",
+			"created_at": "2025-05-26T23:33:01.000Z",
+			"updated_at": "2025-05-26T23:33:01.000Z",
+			"img": [
+				"https://designshack.net/wp-content/uploads/placeholder-image.png"
+			],
+			"description": "Create same natural tree area.",
+			"discount": 3,
+			"title": "Recubrimiento Anticorrosivo Acuario",
+			"ultimas_ventas": 50
+		},
+			{
+			"product_id": 23,
+			"name": "hola",
+			"default_code": "PROD-012",
+			"list_price": "648.29",
+			"uom_id": 1,
+			"fecha_publicacion": "2025-05-26T23:33:01.000Z",
+			"categ_id": 2,
+			"odoo_product_id": 1012,
+			"barcode": "0568893728085",
+			"created_at": "2025-05-26T23:33:01.000Z",
+			"updated_at": "2025-05-26T23:33:01.000Z",
+			"img": [
+				"https://designshack.net/wp-content/uploads/placeholder-image.png"
+			],
+			"description": "Create same natural tree area.",
+			"discount": 3,
+			"title": "Recubrimiento Anticorrosivo Acuario",
+			"ultimas_ventas": 200
+		}]}
