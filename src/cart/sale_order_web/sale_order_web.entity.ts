@@ -46,4 +46,7 @@ export class sale_order_web {
 
     @Column()
     date_order: Date;
+
+    @Column()
+    delivery_type: string;
 }

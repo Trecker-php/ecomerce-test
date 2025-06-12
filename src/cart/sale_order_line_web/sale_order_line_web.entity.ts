@@ -17,15 +17,7 @@ export class sale_order_line_web {
     @Column()
     product_uom_id: number;
 
-    @Column({
-    type: 'numeric',
-    precision: 10,
-    scale: 2,
-    transformer: {
-        to: (value: number) => value,
-        from: (value: string) => parseFloat(value),
-    },
-    })
+    @Column({ type: 'numeric', precision: 10, scale: 2 })
     price_unit: number;
 
     @Column()

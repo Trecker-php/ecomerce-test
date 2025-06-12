@@ -1,7 +1,18 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Post, Headers, Body, HttpException, HttpStatus } from '@nestjs/common';
 import { VentasService } from './ventas.service';
 
 @Controller('ventas-odoo')
 export class VenatsController {
-    constructor(private readonly externalApiService: VentasService) {}
+    constructor(private readonly externalApiService: VentasService) { }
+
+    @Post('postOdoo')
+    async xxxx(@Headers('Authorization') authHeader: string, @Body('data') data: string): Promise<any> {
+        const token = authHeader ? authHeader.split(' ')[1] : null;
+
+        if (!token) {
+            throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
+        }
+
+        return this.externalApiService.postSalse(token, data);
+    }
 }
