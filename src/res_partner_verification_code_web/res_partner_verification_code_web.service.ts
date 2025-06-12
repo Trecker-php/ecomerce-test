@@ -13,19 +13,19 @@ export class VerificationCodeService {
         private readonly verificationCodeRepository: Repository<res_partner_verification_code_web>,
     ) {
         this.transporter = nodemailer.createTransport({
-            host: 'smtp.gmail.com',
+            host: 'smtp.zoho.com',
             port: 465,
             secure: true,
             auth: {
-                user: 'angelmurillov60@gmail.com',
-                pass: 'ucahkxqrcfelausf',
+                user: 'auxdesarrollo3@pintacuario.mx',
+                pass: '4Vb20v6wsT9v',
             }
         });
     }
 
     public async sendMail(to: string, subject: string, text: string) {
         try {
-            const info = await this.transporter.sendMail({ from: 'angelmurillov60@gmail.com', to, subject, text });
+            const info = await this.transporter.sendMail({ from: 'auxdesarrollo3@pintacuario.mx', to, subject, text });
             console.log('Correo enviado: %s', info.messageId);
             return {
                 success: true,

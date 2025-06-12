@@ -71,17 +71,60 @@ export class CartService {
         }
     }
 
+    async deliveryTypeWeb(token: string, delivery_type: string): Promise<any> {
+        try {
+            const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
+            const partner_web_id = sessionExists.res_partner_id;
+            const partnerExists = await this.resPartnerWebRepository.findOne({ where: { res_partner_id: partner_web_id } });
+            const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
+
+            switch (true) {
+                case !sessionExists:
+                    return {
+                        message: 'Session does not exist',
+                        error: 'Session does not exist'
+                    };
+
+                case !partnerExists:
+                    return {
+                        message: 'Partner does not exist',
+                        error: 'Partner does not exist'
+                    };
+
+
+                case !delivery_type:
+                    return {
+                        message: 'Delivery type missing',
+                        error: 'Delivery type missing'
+                    };
+
+            }
+
+        await this.saleOrderWebRepository.update( { sale_order_web_id: saleOrder.sale_order_web_id }, { delivery_type } );
+
+            return {
+                title: 'Sale order updated',
+                message: 'Sale order updated',
+            };
+
+        } catch (error) {
+            return {
+                message: 'Error creating sale order',
+                error: error.message,
+                errore: error
+            }
+        }
+    }
 
     async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number): Promise<any> {
         try {
-            console.log('saleOrderLineWeb qty', qty)
             const productExists = await this.productProductWebRepository.findOne({ where: { odoo_product_id: product_odoo_id } });
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: tokenC } });
             const partner_web_id = sessionExists.res_partner_id;
             const saleOrderWebExists = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
             const saleOrderLine = await this.saleOrderLineWebRepository.findOne({ where: { product_odoo_id: productExists.odoo_product_id, sale_order_web_id: saleOrderWebExists.sale_order_web_id }});
             switch (true) {
-                case qty>1:
+                case qty>0:
                     await this.saleOrderLineWebRepository.update(
                         {
                             product_odoo_id: productExists.odoo_product_id,
@@ -116,6 +159,7 @@ export class CartService {
                         product_uom_qty: 1,
                         name: name,
                         price_unit: price_unit,
+                        discount: productExists.discount || 0
                     });
                     return {
                         title: 'Sale order line created',
@@ -185,7 +229,6 @@ export class CartService {
             const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
 
             const saleOrderLines = await this.saleOrderLineWebRepository.find({ where: { sale_order_web_id: saleOrder.sale_order_web_id } });
-            console.log('saleOrderLines: ', saleOrderLines)
             return {
                 title: 'Cart',
                 message: 'Cart',

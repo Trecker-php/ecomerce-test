@@ -20,7 +20,7 @@ export class AlmacenService {
     private createAxiosInstance(token: string, product_odoo_id?: number): AxiosInstance {
         const headers: any = {
             Authorization: `Bearer ${token}`,
-            ContentType: 'application/json',            
+            ContentType: 'application/json',
         };
 
         if (product_odoo_id) {
@@ -68,7 +68,7 @@ export class AlmacenService {
     }
 
     async getExisteByLocation(token: string, data: LocationData): Promise<any> {
-        try {                        
+        try {
             const response = await this.createAxiosInstance(token).post('existe_by_location', data);
 
             return {

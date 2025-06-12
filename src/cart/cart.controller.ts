@@ -5,6 +5,18 @@ import { CartService } from './cart.service';
 export class CartController {
     constructor(private readonly cartServices: CartService) {}
 
+    @Post('delivery-type-web')
+    async deliveryTypeWeb(@Headers('Authorization') token: string, @Body('delivery_type') delivery_type: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.deliveryTypeWeb(tokenC, delivery_type);
+    }
     @Post('sale-order-web')
     async saleOrderWeb(@Headers('Authorization') token: string): Promise<any> {
         const tokenC = token ? token.split(' ')[1] : null;

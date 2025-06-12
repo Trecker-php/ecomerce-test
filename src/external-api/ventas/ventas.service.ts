@@ -37,6 +37,15 @@ export class VentasService {
         }
     }
 
+    async postSalse(path: string, data: any): Promise<any> {
+        try {
+            const response = await this.axiosInstance.post('/sale', data);
+            return response.data;
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
     private handleError(error: any) {
         if (error.response) {
             throw new HttpException(error.response.data, error.response.status);
