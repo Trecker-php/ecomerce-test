@@ -65,7 +65,6 @@ const SubcategoriaPage = () => {
             createSaleOrderWeb(token).then((response) => {
                 console.log('createSaleOrderWeb', response);
                 createSaleOrderLineWeb(Number(product.odoo_product_id), product.name, product.list_price, token, 0).then((response) => {
-                    console.log('createSaleOrderLineWeb', response);
                     showProduct();
                 });
             });
@@ -173,7 +172,7 @@ const SubcategoriaPage = () => {
                                     <div className="p-4">
                                         <h2 className="font-bold">{product.name}</h2>
                                         <p className="text-sm text-gray-600">{product.description}</p>
-                                        <p className="mt-2 font-bold">${product.list_price}</p>
+                                        <p className="mt-2 font-bold">${parseFloat(product.list_price).toLocaleString('en-US')}</p>
                                         <div className=''>
                                             <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="mt-2 m-2 inline-block bg-green-500 text-white px-4 py-2 rounded">
                                                 Agregar al carrito

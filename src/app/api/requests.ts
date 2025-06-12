@@ -113,6 +113,18 @@ export const createAddress = async (data: AddressInterface) => {
     }
 }
 
+export const getAddress = async (token: string) => {
+    try {
+        const response = await api.post(`/address/by-user`, { token });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
 export const verifyRecaptcha = async (token: string) => {
     try {
         const response = await api.post('/verify-recaptcha', { token });
@@ -231,6 +243,51 @@ export const getWarehouse = async (token: string, product_oddo_id: number) => {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'product_odoo_id': product_oddo_id
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getWarehouseInfo = async (token: string, stock_warehouse_id: number) => {
+    try {
+        const response = await api.get(`/almacen/`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'stock_warehouse_id': stock_warehouse_id
+            }
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const setDeliveryType = async (token: string, delivery_type: string) => {
+    try {
+        const response = await api.post('/cart/delivery-type-web', { delivery_type }, { headers: { Authorization: `Bearer ${token}` }});
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const postOdoo = async (tokenC: string, data: any) => {
+    try {
+        const response = await api.post('/ventas-odoo/postOdoo', { tokenC, data }, {
+            headers: {
+                Authorization: `Bearer ${tokenC}`
             }
         });
         return response.data;

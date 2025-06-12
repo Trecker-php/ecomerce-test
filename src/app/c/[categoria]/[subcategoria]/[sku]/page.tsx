@@ -231,7 +231,7 @@ const ProductPage = () => {
         if (typeof token === 'string') {
             createSaleOrderWeb(token).then((response) => {
                 console.log('createSaleOrderWeb', response);
-                createSaleOrderLineWeb(Number(product_odoo_id), product.name, price_product, token).then((response) => {
+                createSaleOrderLineWeb(Number(product_odoo_id), product.name, price_product, token, 0).then((response) => {
                     console.log('createSaleOrderLineWeb', response);
                     showProduct(product_odoo_id);
                 });
