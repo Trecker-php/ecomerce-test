@@ -20,10 +20,9 @@ export class CartService {
         private productProductWebRepository: Repository<product_product_web>,
         @InjectRepository(res_partner_session_web)
         private resPartnerSessionWebRepository: Repository<res_partner_session_web>,
-    ) {}
+    ) { }
 
-
-    async saleOrderWeb(token: string): Promise<any> {
+    async saleOrderWeb(token: string, finish?: boolean): Promise<any> {
         try {
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
             const partner_web_id = sessionExists.res_partner_id;
@@ -31,6 +30,15 @@ export class CartService {
             const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
 
             switch (true) {
+                case !!saleOrder && finish:
+                    console.log('saleOrder: ', saleOrder)
+                    console.log('saleOrder.sale_order_web_id: ', saleOrder.sale_order_web_id)
+                    await this.saleOrderWebRepository.update({ sale_order_web_id: saleOrder.sale_order_web_id }, { status: 'done' });
+                    return {
+                        title: 'Sale order closed',
+                        message: 'Sale order closed',
+                    };
+
                 case !sessionExists:
                     return {
                         message: 'Session does not exist',
@@ -100,7 +108,7 @@ export class CartService {
 
             }
 
-        await this.saleOrderWebRepository.update( { sale_order_web_id: saleOrder.sale_order_web_id }, { delivery_type } );
+            await this.saleOrderWebRepository.update({ sale_order_web_id: saleOrder.sale_order_web_id }, { delivery_type });
 
             return {
                 title: 'Sale order updated',
@@ -122,9 +130,9 @@ export class CartService {
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: tokenC } });
             const partner_web_id = sessionExists.res_partner_id;
             const saleOrderWebExists = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
-            const saleOrderLine = await this.saleOrderLineWebRepository.findOne({ where: { product_odoo_id: productExists.odoo_product_id, sale_order_web_id: saleOrderWebExists.sale_order_web_id }});
+            const saleOrderLine = await this.saleOrderLineWebRepository.findOne({ where: { product_odoo_id: productExists.odoo_product_id, sale_order_web_id: saleOrderWebExists.sale_order_web_id } });
             switch (true) {
-                case qty>0:
+                case qty > 0:
                     await this.saleOrderLineWebRepository.update(
                         {
                             product_odoo_id: productExists.odoo_product_id,
@@ -200,6 +208,48 @@ export class CartService {
                 message: 'Error getting sale order line',
                 error: error.message,
                 a: error
+            }
+        }
+    }
+
+    async getSaleOrders(token: string): Promise<any> {
+        try {
+            const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
+            const partner_web_id = sessionExists.res_partner_id;
+            const partnerExists = await this.resPartnerWebRepository.findOne({ where: { res_partner_id: partner_web_id } });
+            const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id } });
+
+            switch (true) {
+                case !sessionExists:
+                    return {
+                        message: 'Session does not exist',
+                        error: 'Session does not exist'
+                    };
+
+                case !partnerExists:
+                    return {
+                        message: 'Partner does not exist',
+                        error: 'Partner does not exist'
+                    };
+
+                case !saleOrder:
+                    return {
+                        message: 'Sale order not exists',
+                        error: 'Sale order not exists'
+                    };
+
+            }
+
+            return {
+                title: 'Sale order information',
+                message: 'Sale orders',
+                data: saleOrder
+            };
+        } catch (error) {
+            return {
+                message: 'Unexpected error in Sale Order',
+                error: error.message,
+                errore: error
             }
         }
     }

@@ -6,7 +6,7 @@ export class VenatsController {
     constructor(private readonly externalApiService: VentasService) { }
 
     @Post('postOdoo')
-    async xxxx(@Headers('Authorization') authHeader: string, @Body('data') data: string): Promise<any> {
+    async post(@Headers('Authorization') authHeader: string, @Body('data') data: string): Promise<any> {
         const token = authHeader ? authHeader.split(' ')[1] : null;
 
         if (!token) {
