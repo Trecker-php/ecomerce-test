@@ -152,7 +152,7 @@ const SubcategoriaPage = () => {
                                     Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
                                 </span>
                             </div>
-                            <div className="flex flex-col">
+                            {/* <div className="flex flex-col">
                                 <label className="text-gray-600 text-sm mb-1" htmlFor="orden">Selecciona la sucursal</label>
                                 <select className="bg-gray-200 px-4 py-2 rounded" value={warehouse_id} onChange={(e) => showId(Number(e.target.value))}>
                                     {warehouses.map((warehouse, index) => (
@@ -161,7 +161,7 @@ const SubcategoriaPage = () => {
                                         </option>
                                     ))}
                                 </select>
-                            </div>
+                            </div> */}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                             {productosPaginados.map((product: any) => (

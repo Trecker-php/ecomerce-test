@@ -186,6 +186,8 @@ export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
     const [warehouses, setWarehouses] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [noCart, setNoCart] = useState(false);
+    const [noLoggin, setNoLoggin] = useState(false);
     const [Subtotal, setSubtotal] = useState(0);
     const [Discount, setDiscount] = useState(0);
     const [Total, setTotal] = useState(0);
@@ -229,32 +231,46 @@ export default function ShoppingCart() {
     };
 
     const verificar = async () => {
+        console.log('Verificanco')
         try {
 
-            if (warehouse_id === 0) {
-                alert('Selecciona una sucursal');
-                return;
-            }
+            // if (warehouse_id === 0) {
+            //     alert('Selecciona una sucursal');
+            //     return;
+            // }
 
             setIsLoading(true);
             const token = getCookie('user');
             const token_t = getCookie('token');
+            if (!token) {
+                setNoLoggin(true)
+            };
             if (typeof token === 'string' && typeof token_t === 'string') {
                 const cart = await getCart(token_t)
-                const locationData: LocationData = {
-                    warehouse_id: warehouse_id,
-                    lines: cart.data.map((item: any) => ({
-                        id: item.sale_order_line_id,
-                        product_odoo_id: item.product_odoo_id,
-                        quantity: item.product_uom_qty
-                    }))
+                console.log('cart: ', cart)
+                if (cart.data.length == 0) {
+                    setNoCart(true)
                 };
-                const response = await checkExistencesByWarehouse(token, locationData);
-                if (response.data.result.status === 'success') {
-                    window.location.href = '/carrito/checkout';
-                } else {
-                    alert('No hay suficiente stock');
-                }
+                // const locationData: LocationData = {
+                //     warehouse_id: warehouse_id,
+                //     lines: cart.data.map((item: any) => ({
+                //         id: item.sale_order_line_id,
+                //         product_odoo_id: item.product_odoo_id,
+                //         quantity: item.product_uom_qty
+                //     }))
+                // };
+                // const response = await checkExistencesByWarehouse(token, locationData);
+                // const result = response.data.result;
+                // const data = result?.data ?? [];
+                // const notApproved = data.filter((item: any) => item.status !== "approved");
+                // Validacion de productos en sucursal
+                // if (notApproved.length > 0) {
+                //     const products = notApproved.map((item: any) => item.name).join("\n");
+                //     alert(`Productos no disponibles en sucursal seleccionada:\n${products}`);
+                // } else {
+                //     window.location.href = '/carrito/checkout';
+                // }
+                window.location.href = '/carrito/checkout';
             }
             setIsLoading(false);
         } catch (error) {
@@ -301,9 +317,9 @@ export default function ShoppingCart() {
     // const discount = 0;
     // const total = Subtotal - Discount;
 
-    const showId = async (odoo_id: number) => {
-        setWarehouseId(odoo_id);
-    }
+    // const showId = async (odoo_id: number) => {
+    //     setWarehouseId(odoo_id);
+    // }
 
     return (
         <div>
@@ -317,7 +333,7 @@ export default function ShoppingCart() {
                         ))}
                     </div>
                     <div className="lg-custom:w-1/3">
-                        <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
+                        {/* <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
                             <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
                             <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' value={warehouse_id} onChange={(e) => showId(Number(e.target.value))}>
                                 {warehouses.map((warehouse, index) => (
@@ -326,7 +342,7 @@ export default function ShoppingCart() {
                                     </option>
                                 ))}
                             </select>
-                        </div>
+                        </div> */}
                         <br />
                         <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
                             <h2 className="text-2xl font-bold mb-6">Resumen</h2>
@@ -356,6 +372,14 @@ export default function ShoppingCart() {
                                     <span>${Total.toLocaleString('en-US')}</span>
                                 </div>
                             </div>
+                            {/* <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
+                                Compra como invitado
+                            </button>
+                            {!isLoggin && (
+                                <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={() => router.push('/i')}>
+                                    Compra como miembro
+                                </button>
+                            )} */}
                             <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
                                 Comprar
                             </button>
@@ -370,6 +394,48 @@ export default function ShoppingCart() {
                     </div>
                 </div>
             )}
+            {noCart && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+                    <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                        <h2 className="text-xl font-bold mb-4">Error</h2>
+                        <div className="mb-4">
+                            <h2>Carrito vacío</h2>
+                        </div>
+                        <button onClick={() => { setNoCart(false) }} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            )}
+            {noLoggin && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+                    <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                        <h2 className="text-xl font-bold mb-4">Error</h2>
+                        <div className="mb-4">
+                            <p> Se requiere inicar sesión. <a href='/i' className='text-blue-700'> Haga click aqui </a></p>
+                        </div>
+                        <button onClick={() => { setNoLoggin(false) }} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            )}
+            {/* {Finish && (
+                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
+                    <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm text-center">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4">¡Gracias por tu compra!</h2>
+                        <p className="text-gray-600 mb-6">
+                            Tu folio es: <span className="font-mono font-semibold text-gray-800">{odooFolio}</span>
+                        </p>
+                        <button
+                            onClick={close}
+                            className="bg-blue-600 hover:bg-blue-700 active:scale-95 transition transform text-white font-semibold py-2 px-6 rounded-full shadow-md"
+                        >
+                            Volver al inicio
+                        </button>
+                    </div>
+                </div>
+            )} */}
         </div>
     );
 }

@@ -14,8 +14,8 @@ interface LocationData {
 
 export interface CreateAccountInterface {
     name: string;
-    phone: string;
-    mobile: string;
+    phone?: string;
+    mobile?: string;
     email: string;
     password: string;
     username: string;
@@ -299,9 +299,9 @@ export const postOdoo = async (tokenC: string, data: any) => {
     }
 }
 
-export const createSaleOrderWeb = async (token: string) => {
+export const createSaleOrderWeb = async (token: string, finish?: boolean) => {
     try {
-        const response = await api.post('/cart/sale-order-web', {}, {
+        const response = await api.post('/cart/sale-order-web', {finish: finish}, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -385,6 +385,18 @@ export const checkExistencesByWarehouse = async (token_odoo: string, data: Locat
                 Authorization: `Bearer ${token_odoo}`
             }
         });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getSaleOrders = async (token: string) => {
+    try {
+        const response = await api.get('/cart/sale-orders', { headers: { Authorization: `Bearer ${token}` }});
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
