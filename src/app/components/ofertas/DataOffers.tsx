@@ -27,12 +27,12 @@ const test = productsData.data
 
 }));
 console.log("DATA OFFERS",test);
-
+console.log("img" , test[0].image);
 
 export const DataOffers = test.map(producto => ({
     Id: producto.id,
     ProductName: producto.ProductName,
-    image: producto.image[0],
+    image: "http://localhost:3000/" + producto.image[0],
     categoria: producto.category,
     brand: producto.brand,
     model: "pendiente",

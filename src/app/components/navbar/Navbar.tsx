@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { verifyToken } from "@/app/api/requests";
 import { deleteCookie } from "cookies-next";
+import {SearchBar} from "./SearchBar"
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -17,7 +18,7 @@ const Navbar = () => {
     const [heading, setHeading] = useState("");
     const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
     const [returnNav,setReturnNav] = useState(false);
-
+    const [openSearch, setIsOpenSearch] = useState(false);
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -114,16 +115,22 @@ console.log("heading",heading)
                             </div>
 
                             <div className="flex justify-between items-center gap-3 p-2 rounded-md">
-                                <input
-                                    type="text"
-                                    placeholder="Buscar"
-                                    className="rounded-md w-20 bg-[#fff]"
-                                    id="search-input"
-                                />
-                                <MagnifyingGlassIcon
-                                    className="w-6 h-6 cursor-pointer text-[#035db8]"
-                                    onClick={() => document.getElementById("search-input")?.focus()}
-                                />
+                                
+                                <div className="flex items-center  w-full bg-slate-50 border border-opacity-1 rounded-xl px-4 py-2 shadow-sm"
+                                onClick={() => {setIsOpenSearch(true);}}>
+                                    <MagnifyingGlassIcon
+                                        className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
+                                 
+                                        <input type="text"
+                                        placeholder="Buscar"
+                                        className="w-full  bg-transparent outline-none font-bold"
+                                        
+                                    />
+                                         
+                         
+                               <SearchBar openSearch={openSearch} setIsOpenSearch={setIsOpenSearch}></SearchBar>
+
+                            </div>
                                 {isLoggedIn ? (
                                     <div className="relative">
                                         <button                                             
@@ -166,6 +173,9 @@ console.log("heading",heading)
                                 <Link href="/carrito">
                                     <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
                                 </Link>
+                                <button  className="w-9 h-9 "onClick={() => setIsOpenSearch(!openSearch)}>
+                                    <MagnifyingGlassIcon className=" text-[#035db8] " />
+                                </button>
                                 {/* LA NAVBAR DE LA RESOLUCION DE TELEFONOS */}
                                 <button onClick={() => Reset()}>
                                     {isMenuOpen ? <XMarkIcon className="w-6 h-6 text-[#035db8]" /> : <Bars3Icon className="w-6 h-6 text-[#035db8]" />}
@@ -214,23 +224,21 @@ console.log("heading",heading)
                             Ofertas
                         </Link>
                       
-                        <div className="flex items-center gap-4 text-[#035db8] hover:text-[#e0024d]">
-                            <input
-                                type="text"
-                                placeholder="Buscar"
-                                className="rounded-md w-20"
-                                id="search-input-mobile"
-                            />
-                            <MagnifyingGlassIcon
-                                className="w-6 h-6 cursor-pointer 
-                                font-bold
-                                text-[#035db8]"
-                                onClick={() => document.getElementById("search-input-mobile")?.focus()}
-                            />
-                        </div>
+                          {/*ESTA TENGO QUE HACERLA RESPONSIVA AYUDA */}  
                     </div>
             </div>
         </>                     
+            )}
+            {openSearch && (
+                <>
+                <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+                ></div>
+                    <SearchBar openSearch={openSearch} setIsOpenSearch={setIsOpenSearch}></SearchBar>
+
+                
+                </>
+             
+                
             )}
             {isLoading && (
                 <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
