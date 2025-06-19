@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpException, HttpStatus, Param, Put } from '@nestjs/common';
 import { ProductosService } from './productos.service';
-
+import { Query } from '@nestjs/common';
 @Controller('products')
 export class ProductosController {
     constructor(private readonly externalApiService: ProductosService) {}
@@ -15,6 +15,25 @@ export class ProductosController {
         
         return this.externalApiService.getProducts(token);
     }
+    @Get('search')
+    async searchProducts(@Query('query') query: string): Promise<any> {
+        if (!query) {
+            throw new HttpException('No hay query', HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            const products = await this.externalApiService.searchProductsDB(); 
+            const filteredProducts = products.filter((product: any) =>
+                product.name.toLowerCase().includes(query.toLowerCase())
+            );
+
+            return filteredProducts;
+        } catch (error) {
+            console.error("Error al buscar:", error);
+            throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 
     @Get('all')
     async getAllProducts(@Headers('Authorization') authHeader: string): Promise<any> {
@@ -40,4 +59,7 @@ export class ProductosController {
     async updateProduct(@Param('product_id') product_id: number, @Body() updateData: string): Promise<any> {
         return this.externalApiService.updateProduct(product_id, updateData);
     }
+    
+
+
 }
