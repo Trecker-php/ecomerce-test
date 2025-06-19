@@ -224,6 +224,17 @@ export const getProductById = async (product_id: number) => {
         throw error;
     }
 }
+export const searchProducts = async (searchTerm: string) => {
+    try {
+        const response = await api.get(`/products/search`, { params: { query: searchTerm } });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
 
 export const putProduct = async (product_id: number, data: any) => {
     try {
