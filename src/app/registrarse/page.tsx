@@ -23,40 +23,40 @@ export default function RegisterPage() {
     const [isUsernameValid, setIsUsernameValid] = useState(true);
 
     const [mobile, setMobile] = useState('');
-    const [isMobileValid, setIsMobileValid] = useState(true);
+    // const [isMobileValid, setIsMobileValid] = useState(true);
 
     const [code, setCode] = useState('');
     const [isCodeValid, setIsCodeValid] = useState(true);
 
-    const [first_name, setFirstName] = useState('');
-    const [isFirstNameValid, setIsFirstNameValid] = useState(true);
+    // const [first_name, setFirstName] = useState('');
+    // const [isFirstNameValid, setIsFirstNameValid] = useState(true);
 
-    const [last_name, setLastName] = useState('');
-    const [isLastNameValid, setIsLastNameValid] = useState(true);
+    // const [last_name, setLastName] = useState('');
+    // const [isLastNameValid, setIsLastNameValid] = useState(true);
 
     const [password, setPassword] = useState('');
     const [isPasswordValid, setIsPasswordValid] = useState(true);
 
     const [phone, setPhone] = useState('');
-    const [isPhoneValid, setIsPhoneValid] = useState(true);
+    // const [isPhoneValid, setIsPhoneValid] = useState(true);
 
-    const [street, setStreet] = useState('');
-    const [isStreetValid, setIsStreetValid] = useState(true);
+    // const [street, setStreet] = useState('');
+    // const [isStreetValid, setIsStreetValid] = useState(true);
 
-    const [number_street, setNumberStreet] = useState('');
-    const [isNumberStreetValid, setIsNumberStreetValid] = useState(true);
+    // const [number_street, setNumberStreet] = useState('');
+    // const [isNumberStreetValid, setIsNumberStreetValid] = useState(true);
 
-    const [neighborhood, setNeighborhood] = useState('');
-    const [isNeighborhoodValid, setIsNeighborhoodValid] = useState(true);
+    // const [neighborhood, setNeighborhood] = useState('');
+    // const [isNeighborhoodValid, setIsNeighborhoodValid] = useState(true);
 
-    const [zip_code, setZipCode] = useState('');
-    const [isZipCodeValid, setIsZipCodeValid] = useState(true);
+    // const [zip_code, setZipCode] = useState('');
+    // const [isZipCodeValid, setIsZipCodeValid] = useState(true);
 
-    const [city, setCity] = useState('');
-    const [isCityValid, setIsCityValid] = useState(true);
+    // const [city, setCity] = useState('');
+    // const [isCityValid, setIsCityValid] = useState(true);
 
-    const [state, setState] = useState('');
-    const [isStateValid, setIsStateValid] = useState(true);
+    // const [state, setState] = useState('');
+    // const [isStateValid, setIsStateValid] = useState(true);
 
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
@@ -82,18 +82,18 @@ export default function RegisterPage() {
         };
 
     const handleCodeChange = handleInputChange(setCode, verificationCodeRegex, setIsCodeValid);
-    const handleNameChange = handleInputChange(setFirstName, nameRegex, setIsFirstNameValid);
-    const handleLastNameChange = handleInputChange(setLastName, nameRegex, setIsLastNameValid);
+    // const handleNameChange = handleInputChange(setFirstName, nameRegex, setIsFirstNameValid);
+    // const handleLastNameChange = handleInputChange(setLastName, nameRegex, setIsLastNameValid);
     const handlePasswordChange = handleInputChange(setPassword, passwordRegex, setIsPasswordValid);
-    const handlePhoneChange = handleInputChange(setPhone, phoneRegex, setIsPhoneValid);
-    const handleStreetChange = handleInputChange(setStreet, streetNameRegex, setIsStreetValid);
-    const handleNumberStreetChange = handleInputChange(setNumberStreet, streetNumberRegex, setIsNumberStreetValid);
-    const handleNeighborhoodChange = handleInputChange(setNeighborhood, nameRegex, setIsNeighborhoodValid);
-    const handleZipCodeChange = handleInputChange(setZipCode, postalCodeRegex, setIsZipCodeValid);
-    const handleCityChange = handleInputChange(setCity, cityRegex, setIsCityValid);
-    const handleStateChange = handleInputChange(setState, stateRegex, setIsStateValid);
+    // const handlePhoneChange = handleInputChange(setPhone, phoneRegex, setIsPhoneValid);
+    // const handleStreetChange = handleInputChange(setStreet, streetNameRegex, setIsStreetValid);
+    // const handleNumberStreetChange = handleInputChange(setNumberStreet, streetNumberRegex, setIsNumberStreetValid);
+    // const handleNeighborhoodChange = handleInputChange(setNeighborhood, nameRegex, setIsNeighborhoodValid);
+    // const handleZipCodeChange = handleInputChange(setZipCode, postalCodeRegex, setIsZipCodeValid);
+    // const handleCityChange = handleInputChange(setCity, cityRegex, setIsCityValid);
+    // const handleStateChange = handleInputChange(setState, stateRegex, setIsStateValid);
     const handleUsernameChange = handleInputChange(setUsername, nameRegex, setIsUsernameValid);
-    const handleMobileChange = handleInputChange(setMobile, phoneRegex, setIsMobileValid);
+    // const handleMobileChange = handleInputChange(setMobile, phoneRegex, setIsMobileValid);
 
     useEffect(() => {
         const verifyUserToken = async () => {
@@ -145,16 +145,16 @@ export default function RegisterPage() {
 
         const validations = [
             { valid: isCodeValid, message: 'Por favor, introduce un código válido.' },
-            { valid: isFirstNameValid, message: 'Por favor, introduce un nombre válido.' },
-            { valid: isLastNameValid, message: 'Por favor, introduce un apellido válido.' },
+            // { valid: isFirstNameValid, message: 'Por favor, introduce un nombre válido.' },
+            // { valid: isLastNameValid, message: 'Por favor, introduce un apellido válido.' },
             { valid: isPasswordValid, message: 'Por favor, introduce una contraseña válida.' },
-            { valid: isPhoneValid, message: 'Por favor, introduce un teléfono válido.' },
-            { valid: isStreetValid, message: 'Por favor, introduce una calle válida.' },
-            { valid: isNumberStreetValid, message: 'Por favor, introduce un número de calle válido.' },
-            { valid: isNeighborhoodValid, message: 'Por favor, introduce una colonia válida.' },
-            { valid: isZipCodeValid, message: 'Por favor, introduce un código postal válido.' },
-            { valid: isCityValid, message: 'Por favor, introduce una ciudad válida.' },
-            { valid: isStateValid, message: 'Por favor, introduce un estado válido.' },
+            // { valid: isPhoneValid, message: 'Por favor, introduce un teléfono válido.' },
+            // { valid: isStreetValid, message: 'Por favor, introduce una calle válida.' },
+            // { valid: isNumberStreetValid, message: 'Por favor, introduce un número de calle válido.' },
+            // { valid: isNeighborhoodValid, message: 'Por favor, introduce una colonia válida.' },
+            // { valid: isZipCodeValid, message: 'Por favor, introduce un código postal válido.' },
+            // { valid: isCityValid, message: 'Por favor, introduce una ciudad válida.' },
+            // { valid: isStateValid, message: 'Por favor, introduce un estado válido.' },
         ];
 
         for (const { valid, message } of validations) {
@@ -164,12 +164,12 @@ export default function RegisterPage() {
             }
         }
 
-        const name = `${first_name} ${last_name}`;
+        // const name = `${first_name} ${last_name}`;
 
         const userData = {
-            name,
-            phone,
-            mobile,
+            name: username, // name,
+            phone: phone || '',
+            mobile: mobile || '',
             email: email || '',
             password,
             username,
@@ -179,44 +179,44 @@ export default function RegisterPage() {
         try {
             setIsLoading(true);
             const responseUser = await createAccount(userData);
-        
+
             if (responseUser.error?.noCode == 430) {
                 showAlert('No puedes usar ese número de teléfono');
                 setIsLoading(false);
                 return;
             }
-        
-            if (responseUser.success && responseUser.data?.data?.user) {
+
+            if (responseUser.success) { // && responseUser.data?.data?.user
                 const user = responseUser.data.data.user;
                 const resPartnerId = user.res_partner_id;
-        
+
                 if (!resPartnerId) {
                     console.error('El usuario no tiene un res_partner_id');
                     showAlert('Error al crear el usuario. Falta información.');
                     setIsLoading(false);
                     return;
                 }
-        
+
                 const addressData = {
-                    street,
-                    number_street,
-                    neighborhood,
-                    zip_code,
-                    city,
-                    state,
+                    street: '', // street,
+                    number_street: '', // number_street,
+                    neighborhood: '', // neighborhood,
+                    zip_code: '', // zip_code,
+                    city: '', // city,
+                    state: '', // state,
                     res_partner_id: resPartnerId
                 };
-        
+
                 const addressResponse = await createAddress(addressData);
-        
+
                 if (addressResponse.success) {
                     console.log('Address created:', addressResponse.data);
                     console.log('User created successfully');
-        
+
                     localStorage.setItem('token', responseUser.data.data.access_token);
                     setCookie('token', responseUser.data.data.access_token);
                     setCookie('user', responseUser.data_odoo?.result?.token || '');
-        
+
                     showAlert('Usuario creado exitosamente');
                     setIsLoading(false);
                     window.location.href = '/';
@@ -234,7 +234,7 @@ export default function RegisterPage() {
         } finally {
             setIsLoading(false);
         }
-        
+
     };
 
     return (
@@ -290,9 +290,9 @@ export default function RegisterPage() {
                         </p>
                     )}
 
-                    <h1> Datos personales </h1>
+                    {/* <h1> Datos personales </h1> */}
                     {/* Formulario de nombre, contraseña y dirección */}
-                    <div className="grid grid-cols-2 gap-4 mb-4">
+                    {/* <div className="grid grid-cols-2 gap-4 mb-4">
                         <input
                             type="text"
                             placeholder="Nombre*"
@@ -307,21 +307,21 @@ export default function RegisterPage() {
                             value={last_name}
                             onChange={handleLastNameChange}
                         />
-                    </div>
+                    </div> */}
                     {/* Mostrar mensaje de error si el nombre no es válido */}
-                    {!isFirstNameValid && (
+                    {/* {!isFirstNameValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El nombre debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
                     {/* Mostrar mensaje de error si el apellido no es válido */}
-                    {!isLastNameValid && (
+                    {/* {!isLastNameValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El apellido debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
 
-                    <div className="relative mb-2">
+                    {/* <div className="relative mb-2">
                         <input
                             type="tel"
                             placeholder="Teléfono*"
@@ -329,9 +329,9 @@ export default function RegisterPage() {
                             value={phone}
                             onChange={handlePhoneChange}
                         />
-                    </div>
+                    </div> */}
 
-                    <div className='relative mb-2'>
+                    {/* <div className='relative mb-2'>
                         <input
                             type="tel"
                             placeholder="Mobile*"
@@ -339,21 +339,21 @@ export default function RegisterPage() {
                             value={mobile}
                             onChange={handleMobileChange}
                         />
-                    </div>
+                    </div> */}
 
                     {/* Mostrar mensaje de error si el teléfono no es válido */}
-                    {!isMobileValid && (
+                    {/* {!isMobileValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El teléfono debe tener 10 dígitos.
                         </p>
-                    )}
+                    )} */}
 
                     {/* Mostrar mensaje de error si el teléfono no es válido */}
-                    {!isPhoneValid && (
+                    {/* {!isPhoneValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El teléfono debe tener 10 dígitos.
                         </p>
-                    )}
+                    )} */}
 
 
                     <h1> Contraseña </h1>
@@ -378,8 +378,8 @@ export default function RegisterPage() {
                     }
 
 
-                    <h1 className="mb-4">Agrega tu dirección</h1>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
+                    {/* <h1 className="mb-4">Agrega tu dirección</h1> */}
+                    {/* <div className="grid grid-cols-2 gap-4 mb-4">
                         <input
                             type="text"
                             placeholder="Calle*"
@@ -394,21 +394,21 @@ export default function RegisterPage() {
                             value={number_street}
                             onChange={handleNumberStreetChange}
                         />
-                    </div>
+                    </div> */}
                     {/* Mostrar mensaje de error si la calle no es válida */}
-                    {!isStreetValid && (
+                    {/* {!isStreetValid && (
                         <p className="text-red-500 text-sm mb-4">
                             La calle debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
                     {/* Mostrar mensaje de error si el número de calle no es válido */}
-                    {!isNumberStreetValid && (
+                    {/* {!isNumberStreetValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El número de calle debe ser un número.
                         </p>
-                    )}
+                    )} */}
 
-                    <div className="grid grid-cols-2 gap-4 mb-4">
+                    {/* <div className="grid grid-cols-2 gap-4 mb-4">
                         <input
                             type="text"
                             placeholder="Colonia*"
@@ -423,21 +423,21 @@ export default function RegisterPage() {
                             value={zip_code}
                             onChange={handleZipCodeChange}
                         />
-                    </div>
+                    </div> */}
                     {/* Mostrar mensaje de error si la colonia no es válida */}
-                    {!isNeighborhoodValid && (
+                    {/* {!isNeighborhoodValid && (
                         <p className="text-red-500 text-sm mb-4">
                             La colonia debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
                     {/* Mostrar mensaje de error si el código postal no es válido */}
-                    {!isZipCodeValid && (
+                    {/* {!isZipCodeValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El código postal debe tener 5 dígitos.
                         </p>
-                    )}
+                    )} */}
 
-                    <div className="grid grid-cols-2 gap-4 mb-4">
+                    {/* <div className="grid grid-cols-2 gap-4 mb-4">
                         <input
                             type="text"
                             placeholder="Ciudad*"
@@ -452,22 +452,22 @@ export default function RegisterPage() {
                             value={state}
                             onChange={handleStateChange}
                         />
-                    </div>
+                    </div> */}
                     {/* Mostrar mensaje de error si la ciudad no es válida */}
-                    {!isCityValid && (
+                    {/* {!isCityValid && (
                         <p className="text-red-500 text-sm mb-4">
                             La ciudad debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
                     {/* Mostrar mensaje de error si el estado no es válido */}
-                    {!isStateValid && (
+                    {/* {!isStateValid && (
                         <p className="text-red-500 text-sm mb-4">
                             El estado debe tener al menos 3 letras y no se aceptan caracteres especiales.
                         </p>
-                    )}
+                    )} */}
 
                     <button type="submit" className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 transition duration-300">
-                        Crear una cuenta
+                        Crear cuenta
                     </button>
                 </form>
             </div>
