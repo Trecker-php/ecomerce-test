@@ -98,7 +98,7 @@ export class ProductosService {
                             created_at: new Date(),
                         });
                     }
-                    // } else {
+                    // } else { 
                     //     await this.productRepository.update(
                     //         { odoo_product_id: product.id },
                     //         productData,
@@ -201,12 +201,12 @@ export class ProductosService {
 */
     async getAllProductsDB(): Promise<any>  {
         try {
-            const departaments = await this.productRepository.find();
+            const productos = await this.productRepository.find();
 
             return {
                 status: 200,
-                message: 'Departamentos encontrados',
-                data: departaments
+                message: 'Productos encontrados',
+                data: productos
             }
         } catch (error) {
             return {
@@ -214,6 +214,21 @@ export class ProductosService {
                 message: 'Error',
                 data: error
             }
+        }
+    }
+    //buscar los productos
+    async searchProductsDB(): Promise<any[]> {
+        try {
+            const response = await this.getAllProductsDB();
+
+            if (response.status === 200) {
+                return response.data; 
+            } else {
+                return []; 
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            return [];
         }
     }
 
