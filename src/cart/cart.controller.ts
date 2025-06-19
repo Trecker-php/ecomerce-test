@@ -18,7 +18,7 @@ export class CartController {
         return await this.cartServices.deliveryTypeWeb(tokenC, delivery_type);
     }
     @Post('sale-order-web')
-    async saleOrderWeb(@Headers('Authorization') token: string): Promise<any> {
+    async saleOrderWeb(@Headers('Authorization') token: string, @Body('finish') finish: boolean): Promise<any> {
         const tokenC = token ? token.split(' ')[1] : null;
         if (!tokenC) {
             return {
@@ -27,7 +27,7 @@ export class CartController {
             }
         }
 
-        return await this.cartServices.saleOrderWeb(tokenC);
+        return await this.cartServices.saleOrderWeb(tokenC, finish);
     }
     @Post('sale-order-line-web')
     async addProduct(@Body('product_odoo_id') product_odoo_id: number, @Body('name') name: string, @Body('price_unit') price_unit: number, @Headers('Authorization') token: string, @Body('product_uom_qty') qty: number): Promise<any> {
@@ -40,6 +40,19 @@ export class CartController {
         }
 
         return await this.cartServices.saleOrderLineWeb(product_odoo_id, name, price_unit, tokenC, qty);
+    }
+
+    @Get('sale-orders')
+    async getSaleOrders(@Headers('Authorization') token: string): Promise<any> {
+        const tokenC = token ? token.split(' ')[1] : null;
+        if (!tokenC) {
+            return {
+                message: 'Token is missing',
+                error: 'Token is missing'
+            }
+        }
+
+        return await this.cartServices.getSaleOrders(tokenC);
     }
 
     @Get('products')

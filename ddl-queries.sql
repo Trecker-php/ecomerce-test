@@ -151,6 +151,8 @@ ALTER TABLE res_partner_web ADD COLUMN first_name VARCHAR(64);
 ALTER TABLE res_partner_web ADD COLUMN last_name VARCHAR(64);
 /* Campo para almacenar tipo de entrega del pedido --Julian */
 ALTER TABLE sale_order_web ADD COLUMN delivery_type TEXT CHECK (delivery_type IN ('delivery', 'pickup'));
+/* Campo name para que el usuario identifique si direccion --Julian */
+ALTER TABLE res_partner_address_web ADD COLUMN name VARCHAR(64);
 
 /*
 CREATE TABLE IF NOT EXISTS stores (

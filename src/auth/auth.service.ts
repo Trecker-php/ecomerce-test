@@ -387,8 +387,9 @@ export class AuthService {
             const userForExternalApi = {
                 name: user.name,
                 username: user.username,
-                phone: user.phone,
-                mobile: user.mobile,
+                email:  user.email,
+                // phone: user.phone,
+                // mobile: user.mobile,
             };
 
             let response: any;

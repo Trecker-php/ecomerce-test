@@ -5,6 +5,9 @@ export class res_partner_address_web{
 
     @PrimaryGeneratedColumn()
     res_partner_address_web_id: number;
+    
+    @Column()
+    name: string;
 
     @Column()
     street: string;
