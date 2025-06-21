@@ -182,7 +182,10 @@ const Checkout = () => {
         const matchedWarehouse = warehouses.data.find((w: any) => w.name === warehouse_id);
         const today = new Date().toLocaleString('sv-SE').replace('T', ' ');
         const deliveryNote = selectedDelivery === 'delivery' ? 'Entrega a domicilio' : 'Recoger en puntos de recolección';
-
+        const order = {
+            sale_order_web_id: '...',
+            partner_web_id: '...',
+        }
         const data = {
             partner_id: usr.data.user.odoo_partner_id,
             order_line: response.data.map((item: any) => [
@@ -201,10 +204,10 @@ const Checkout = () => {
         };
 
         const post = await postOdoo(token, data);
+        console.log('post: ', post)
         if (post.result.status !== 'success') return;
-
-        createSaleOrderWeb(token, true);
         setOdooFolio(post.result.data[0].folio_odoo);
+        createSaleOrderWeb(token, post.result.data[0]);
         setFinish(true);
     };
 
@@ -369,10 +372,6 @@ const Checkout = () => {
                                 <h2 className="text-2xl font-bold mb-6">Resumen</h2>
                                 <div className="space-y-4 mb-6">
                                     <div className="flex justify-between">
-                                        <span>Subtotal</span>
-                                        <span>${Subtotal.toLocaleString("en-US")}</span>
-                                    </div>
-                                    <div className="flex justify-between">
                                         <span title="Pedidos mayores a $999.00 califican para envio gratis">
                                             Gastos de envío
                                             <br />
@@ -386,11 +385,15 @@ const Checkout = () => {
                                     </div>
                                     <div className="flex justify-between text-green-600">
                                         <span>Descuento total</span>
-                                        <span>-${Discount.toLocaleString("en-US")}</span>
+                                        <span>-${Discount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                     </div>
-                                    <div className="flex justify-between font-bold text-lg pt-4 border-t">
-                                        <span>Total</span>
-                                        <span>${Total.toLocaleString("en-US")}</span>
+                                    <div>
+                                        <div className="flex justify-between font-bold text-lg pt-4 border-t">
+                                            <span>Total</span>
+                                            {/* <span>${((Total - Discount) * 1.16).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> */}
+                                            <span>${(Total - Discount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <span className="block w-full text-right text-sm font-normal text-gray-500"> *Este total incluye IVA (16%) </span>
                                     </div>
                                 </div>
                                 <button disabled={!isFormValid} onClick={verificar}

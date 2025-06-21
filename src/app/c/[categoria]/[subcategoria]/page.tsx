@@ -133,15 +133,7 @@ const SubcategoriaPage = () => {
                             {/* Ordenamiento */}
                             <div className="flex flex-col">
                                 <label className="text-gray-600 text-sm mb-1" htmlFor="orden">Ordenar por</label>
-                                <select
-                                    id="orden"
-                                    className="bg-gray-200 px-4 py-2 rounded"
-                                    value={orden}
-                                    onChange={(e) => {
-                                        setOrden(e.target.value);
-                                        setPaginaActual(1);
-                                    }}
-                                >
+                                <select id="orden" className="bg-gray-200 px-4 py-2 rounded" value={orden} onChange={(e) => { setOrden(e.target.value); setPaginaActual(1); }} >
                                     <option value="alpha">Alfabéticamente</option>
                                     <option value="desc">Del mayor al menor</option>
                                     <option value="asc">Del menor al mayor</option>
@@ -170,9 +162,9 @@ const SubcategoriaPage = () => {
                                         <img src="/assets/prueba-prod.jpeg" alt={product.title} className="w-auto h-auto object-center" />
                                     </Link>
                                     <div className="p-4">
-                                        <h2 className="font-bold">{product.name}</h2>
+                                        <h2 className="text-lg text-gray-800">{product.name}</h2>
                                         <p className="text-sm text-gray-600">{product.description}</p>
-                                        <p className="mt-2 font-bold">${parseFloat(product.list_price).toLocaleString('en-US')}</p>
+                                        <p className="text-2xl mt-1 font-bold"> ${parseFloat(product.list_price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
                                         <div className=''>
                                             <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="mt-2 m-2 inline-block bg-green-500 text-white px-4 py-2 rounded">
                                                 Agregar al carrito
