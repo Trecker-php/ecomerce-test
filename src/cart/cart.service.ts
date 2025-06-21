@@ -22,7 +22,7 @@ export class CartService {
         private resPartnerSessionWebRepository: Repository<res_partner_session_web>,
     ) { }
 
-    async saleOrderWeb(token: string, finish?: boolean): Promise<any> {
+    async saleOrderWeb(token: string, finish?: any): Promise<any> {
         try {
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
             const partner_web_id = sessionExists.res_partner_id;
@@ -30,10 +30,12 @@ export class CartService {
             const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
 
             switch (true) {
-                case !!saleOrder && finish:
-                    console.log('saleOrder: ', saleOrder)
-                    console.log('saleOrder.sale_order_web_id: ', saleOrder.sale_order_web_id)
-                    await this.saleOrderWebRepository.update({ sale_order_web_id: saleOrder.sale_order_web_id }, { status: 'done' });
+                case !!saleOrder && !!finish:
+                    await this.saleOrderWebRepository.update({ sale_order_web_id: saleOrder.sale_order_web_id }, {
+                        status: 'done',
+                        folio_odoo: finish.folio_odoo,
+                        sale_odoo_id: finish.sale_odoo_id
+                     });
                     return {
                         title: 'Sale order closed',
                         message: 'Sale order closed',
@@ -159,8 +161,6 @@ export class CartService {
                     };
 
                 case !saleOrderLine:
-                    // Si el producto no existe SE CREA
-                    console.log('insertando producto')
                     await this.saleOrderLineWebRepository.save({
                         sale_order_web_id: saleOrderWebExists.sale_order_web_id,
                         product_odoo_id: product_odoo_id,
@@ -217,7 +217,9 @@ export class CartService {
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
             const partner_web_id = sessionExists.res_partner_id;
             const partnerExists = await this.resPartnerWebRepository.findOne({ where: { res_partner_id: partner_web_id } });
-            const saleOrder = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id } });
+            const saleOrders = await this.saleOrderWebRepository.find({ where: { partner_web_id: partner_web_id } });
+            const orderIds = saleOrders.map((o: any) => o.sale_order_web_id);
+            const saleOrdersLines = await this.saleOrderLineWebRepository.find({ where: { sale_order_web_id: In(orderIds) } });
 
             switch (true) {
                 case !sessionExists:
@@ -232,7 +234,7 @@ export class CartService {
                         error: 'Partner does not exist'
                     };
 
-                case !saleOrder:
+                case !saleOrders:
                     return {
                         message: 'Sale order not exists',
                         error: 'Sale order not exists'
@@ -243,7 +245,7 @@ export class CartService {
             return {
                 title: 'Sale order information',
                 message: 'Sale orders',
-                data: saleOrder
+                data: {saleOrders, saleOrdersLines}
             };
         } catch (error) {
             return {

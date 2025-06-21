@@ -18,7 +18,7 @@ export class CartController {
         return await this.cartServices.deliveryTypeWeb(tokenC, delivery_type);
     }
     @Post('sale-order-web')
-    async saleOrderWeb(@Headers('Authorization') token: string, @Body('finish') finish: boolean): Promise<any> {
+    async saleOrderWeb(@Headers('Authorization') token: string, @Body('finish') finish: any): Promise<any> {
         const tokenC = token ? token.split(' ')[1] : null;
         if (!tokenC) {
             return {
