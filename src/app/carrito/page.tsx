@@ -147,7 +147,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQua
                             </div>
                         </div>
                     </div>
-                    <span className="font-bold text-lg">${(price_unit * selectedQuantity).toLocaleString('en-US')}</span>
+                    <span className="font-bold text-lg">${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
 
                 <div className="flex items-center space-x-4 mb-3">
@@ -349,7 +349,7 @@ export default function ShoppingCart() {
                             <div className="space-y-4 mb-6">
                                 <div className="flex justify-between">
                                     <span>Subtotal</span>
-                                    <span>${Subtotal.toLocaleString('en-US')}</span>
+                                    <span>${Subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span title="Pedidos mayores a $999.00 califican para envio gratis">
@@ -365,11 +365,15 @@ export default function ShoppingCart() {
                                 </div>
                                 <div className="flex justify-between text-green-600">
                                     <span>Descuento total</span>
-                                    <span>-${Discount.toLocaleString('en-US')}</span>
+                                    <span>-${Discount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                 </div>
-                                <div className="flex justify-between font-bold text-lg pt-4 border-t">
-                                    <span>Total</span>
-                                    <span>${Total.toLocaleString('en-US')}</span>
+                                <div>
+                                    <div className="flex justify-between font-bold text-lg pt-4 border-t">
+                                        <span>Total</span>
+                                        {/* <span>${((Total - Discount) * 1.16).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> */}
+                                        <span>${(Total - Discount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    </div>
+                                    <span className="block w-full text-right text-sm font-normal text-gray-500"> *Este total incluye IVA (16%) </span>
                                 </div>
                             </div>
                             {/* <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>

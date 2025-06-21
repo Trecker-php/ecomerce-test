@@ -310,7 +310,7 @@ export const postOdoo = async (tokenC: string, data: any) => {
     }
 }
 
-export const createSaleOrderWeb = async (token: string, finish?: boolean) => {
+export const createSaleOrderWeb = async (token: string, finish?: any) => {
     try {
         const response = await api.post('/cart/sale-order-web', {finish: finish}, {
             headers: {

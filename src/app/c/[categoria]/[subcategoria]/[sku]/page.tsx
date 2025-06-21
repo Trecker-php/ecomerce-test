@@ -139,7 +139,7 @@ const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
                     {!loading && !error && warehouseData.length > 0 ? (
                         <div className="max-h-64 overflow-y-auto">
                             <div className="grid grid-cols-1 gap-4">
-                                {warehouseData.map( (item, index) => {
+                                {warehouseData.map((item, index) => {
                                     return (
                                         <div
                                             key={index}
@@ -260,7 +260,7 @@ const ProductPage = () => {
                                         className={`w-16 h-16 object-cover cursor-pointer border-2 ${selectedImage === image ? 'border-gray-500' : 'border-transparent'
                                             }`}
                                         onClick={() => setSelectedImage(image)}
-                                    />                                    
+                                    />
                                 ))}
                             </div>
                             <div className="w-4/6">
@@ -269,16 +269,16 @@ const ProductPage = () => {
                                     alt={product.name}
                                     className="w-full h-auto object-cover"
                                 />
-                                
+
                             </div>
                         </div>
                     </div>
                     <div className="md:w-1/2 md:pl-8">
-                        <p className="text-xl mb-4">{product.name}</p>
-                        <p className="text-2xl font-bold mb-2">${product.list_price}</p>
+                        <h2 className="text-3xl text-gray-800">{product.name}</h2>
+                        <p className="text-4xl mt-2 font-black drop-shadow-sm"> ${product.list_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
                         {product.discount > 0 && (
                             <p className="text-sm text-red-600 mb-4">
-                                Descuento: {product.discount}% - Antes: ${product.list_price}
+                                Descuento: {product.discount}% - Antes: ${(product.list_price * ((product.discount * 100) * product.list_price)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </p>
                         )}
                         <div className="mb-4">
@@ -317,14 +317,14 @@ const ProductPage = () => {
                 sku={Number(product_odoo_id)}
             />
 
-            <ModalCart 
+            <ModalCart
                 isOpen={isCartModalOpen}
                 onClose={() => setIsCartModalOpen(false)}
                 title="Bolsa de compra"
                 content={<p>Producto agregado a la bolsa de compra</p>}
                 sku={Number(product_odoo_id)}
             />
-            
+
             <ModalCartNoLogin
                 isOpen={isCartModalNoLoginOpen}
                 onClose={() => setIsCartModalNoLoginOpen(false)}

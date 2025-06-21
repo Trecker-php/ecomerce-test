@@ -3,6 +3,7 @@ import AlertModal from '@/app/components/alert/AlertModal';
 import { verifyToken } from '@/app/api/requests';
 
 interface Address {
+    name: string;
     res_partner_address_web_id: number;
     street: string;
     number_street: string;
@@ -104,14 +105,14 @@ export default function Direcciones() {
             const token = localStorage.getItem('token');
             const url = editing ? 'http://localhost:3030/address' : 'http://localhost:3030/address/new';
             const method = editing ? 'PUT' : 'POST';
-    
+
             // Si es un POST (nueva dirección), necesitamos obtener primero el res_partner_id
             let body = {
                 ...addressForm,
                 ...(editing && { address_id: editing }),
                 token
             };
-    
+
             if (method === 'POST') {
                 // Verificar el token para obtener el res_partner_id
                 const tokenVerification = await verifyToken(token || '');
@@ -120,9 +121,9 @@ export default function Direcciones() {
                         ...body,
                         res_partner_id: tokenVerification.data.user.res_partner_id
                     };
-                }                
+                }
             }
-    
+
             const response = await fetch(url, {
                 method,
                 headers: {
@@ -130,7 +131,7 @@ export default function Direcciones() {
                 },
                 body: JSON.stringify(body),
             });
-    
+
             const result = await response.json();
             if (result.success) {
                 if (editing) {
@@ -163,12 +164,12 @@ export default function Direcciones() {
     return (
         <div className="flex flex-col w-full h-full max-w-4xl mx-auto p-6">
             <h1 className="text-2xl font-bold text-center mb-6">Mis direcciones</h1>
-            
+
             <div className="flex flex-col w-full">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-lg font-bold">Direcciones</h2>
                     {!showForm && (
-                        <button 
+                        <button
                             onClick={() => setShowForm(true)}
                             className="flex items-center bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
                         >
@@ -188,7 +189,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.street}
-                                    onChange={(e) => setAddressForm({...addressForm, street: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, street: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -198,7 +199,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.number_street}
-                                    onChange={(e) => setAddressForm({...addressForm, number_street: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, number_street: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -208,7 +209,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.neighborhood}
-                                    onChange={(e) => setAddressForm({...addressForm, neighborhood: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, neighborhood: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -218,7 +219,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.zip_code}
-                                    onChange={(e) => setAddressForm({...addressForm, zip_code: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, zip_code: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -228,7 +229,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.city}
-                                    onChange={(e) => setAddressForm({...addressForm, city: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -238,7 +239,7 @@ export default function Direcciones() {
                                 <input
                                     type="text"
                                     value={addressForm.state}
-                                    onChange={(e) => setAddressForm({...addressForm, state: e.target.value})}
+                                    onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
                                     className="w-full px-3 py-2 border rounded"
                                     required
                                 />
@@ -272,10 +273,8 @@ export default function Direcciones() {
                     {addresses.map((address) => (
                         <div key={address.res_partner_address_web_id} className="bg-white p-4 rounded-lg shadow-md flex justify-between items-center">
                             <div>
-                                <p className="font-semibold">{address.street} {address.number_street}</p>
-                                <p className="text-gray-600">
-                                    {address.neighborhood}, {address.city}, {address.state}
-                                </p>
+                                <p className="font-semibold">{address.name}</p>
+                                <p className="text-gray-600"> {address.street}, {address.number_street}, {address.neighborhood}, {address.city}, {address.state} </p>
                                 <p className="text-gray-600">C.P. {address.zip_code}</p>
                             </div>
                             <div className="flex gap-2">
