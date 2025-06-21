@@ -37,7 +37,7 @@ export class VentasService {
         }
     }
 
-    async postSalse(path: string, data: any): Promise<any> {
+    async postSalse(data: any): Promise<any> {
         try {
             const response = await this.axiosInstance.post('/sale', data);
             return response.data;

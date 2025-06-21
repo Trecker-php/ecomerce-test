@@ -13,6 +13,6 @@ export class VenatsController {
             throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
         }
 
-        return this.externalApiService.postSalse(token, data);
+        return this.externalApiService.postSalse(data);
     }
 }

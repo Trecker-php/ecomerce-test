@@ -202,11 +202,12 @@ export class ProductosService {
     async getAllProductsDB(): Promise<any>  {
         try {
             const productos = await this.productRepository.find();
-
+            // Calcular el iva antes de mostrar
+            const productosConIVA = productos.map(p => ({ ...p, list_price: p.list_price * 1.16 }));
             return {
                 status: 200,
                 message: 'Productos encontrados',
-                data: productos
+                data: productosConIVA
             }
         } catch (error) {
             return {
@@ -236,6 +237,8 @@ export class ProductosService {
     async getProductById(product_id: number): Promise<any> {
         try {
             const product = await this.productRepository.findOne({ where: { product_id: product_id } });
+            // Calcular el iva antes de mostrar
+            product.list_price = product.list_price * 1.16;
             if (!product) {
                 throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
             }

@@ -326,32 +326,32 @@ export class AuthService {
         try {
             console.log('Verifying code:', code, 'for email:', createUserDto.email);
 
-            const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
+            // const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
 
-            if (isPhoneExist) {
-                return {
-                    success: false,
-                    error: {
-                        noCode: 430,
-                        code: 'telephone',
-                        message: 'Telephone already exists',
-                    },
-                };
-            }
+            // if (isPhoneExist) {
+            //     return {
+            //         success: false,
+            //         error: {
+            //             noCode: 430,
+            //             code: 'telephone',
+            //             message: 'Telephone already exists',
+            //         },
+            //     };
+            // }
 
 
-            const isMobileExist = await this.userRepository.findOne({ where: { mobile: createUserDto.mobile } });
+            // const isMobileExist = await this.userRepository.findOne({ where: { mobile: createUserDto.mobile } });
 
-            if (isMobileExist) {
-                return {
-                    success: false,
-                    error: {
-                        noCode: 431,
-                        code: 'mobile',
-                        message: 'Mobile already exists',
-                    },
-                };
-            }
+            // if (isMobileExist) {
+            //     return {
+            //         success: false,
+            //         error: {
+            //             noCode: 431,
+            //             code: 'mobile',
+            //             message: 'Mobile already exists',
+            //         },
+            //     };
+            // }
 
 
             const codeVerification = await this.verificationCodeRepository.findOne({
