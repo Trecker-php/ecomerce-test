@@ -33,6 +33,25 @@ export class ProductosController {
             throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+    @Get('searchCategories')
+    async searchCategories(@Query('query') query: string): Promise<any> {
+        if (!query) {
+            throw new HttpException('No hay query', HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            const productsCategories = await this.externalApiService.SearchCategoriesDB(); 
+            const filteredProducts = productsCategories.filter((product: any) =>
+                product.category_name.toLowerCase().includes(query.toLowerCase())
+            );
+
+            return filteredProducts;
+        } catch (error) {
+            console.error("Error al buscar:", error);
+            throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
 
 
     @Get('all')
@@ -49,7 +68,10 @@ export class ProductosController {
     async getAllProductsDB(): Promise<any> {
         return this.externalApiService.getAllProductsDB();
     }
-
+    @Get('all-cat')
+        async getAllCategoriesDB(): Promise<any> {
+            return this.externalApiService.getAllCategoriesDB();
+        }
     @Get(':product_id')
     async getProductById(@Param('product_id') product_id: number): Promise<any> {
         return this.externalApiService.getProductById(product_id);

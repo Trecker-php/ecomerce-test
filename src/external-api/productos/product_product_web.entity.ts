@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
+import { join } from "path";
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from "typeorm";
 
 @Entity('product_product_web')
 export class product_product_web {
@@ -44,4 +45,7 @@ export class product_product_web {
 
     @Column()
     title: string;
+    @ManyToOne(() => product_product_web, (product) => product.categ_id)
+    @JoinColumn({name: 'categ_id'})
+    categ: product_product_web;
 }

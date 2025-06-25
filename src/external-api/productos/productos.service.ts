@@ -3,12 +3,18 @@ import { InjectRepository } from '@nestjs/typeorm';
 import axios, { AxiosInstance } from 'axios';
 import { product_product_web } from './product_product_web.entity';
 import { Repository } from 'typeorm';
+import { product_category_web } from '../categorias/category.entity';
 
 @Injectable()
 export class ProductosService {
-    constructor(
+     constructor(
         @InjectRepository(product_product_web)
         private productRepository: Repository<product_product_web>,
+
+       @InjectRepository(product_category_web)
+        private categoryRepository: Repository<product_category_web>, 
+
+
     ) { }
 
     private createAxiosInstance(token: string): AxiosInstance {
@@ -221,6 +227,38 @@ export class ProductosService {
     async searchProductsDB(): Promise<any[]> {
         try {
             const response = await this.getAllProductsDB();
+
+            if (response.status === 200) {
+                return response.data; 
+            } else {
+                return []; 
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            return [];
+        }
+    }
+
+     async getAllCategoriesDB(): Promise<any>  {
+        try {
+            const cat = await this.categoryRepository.find();
+
+            return {
+                status: 200,
+                message: 'categorias encontradas',
+                data: cat
+            }
+        } catch (error) {
+            return {
+                status: 500,
+                message: 'Error',
+                data: error
+            }
+        }
+    }
+    async SearchCategoriesDB(): Promise<any[]> {
+        try {
+            const response = await this.getAllCategoriesDB();
 
             if (response.status === 200) {
                 return response.data; 
