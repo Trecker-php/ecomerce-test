@@ -28,6 +28,7 @@ import { CartController } from './cart/cart.controller';
 import { CartModule } from './cart/cart.module';
 import { sale_order_line_web } from './cart/sale_order_line_web/sale_order_line_web.entity';
 import { sale_order_web } from './cart/sale_order_web/sale_order_web.entity';
+import { product_category_web } from './external-api/categorias/category.entity';
 
 @Module({
   imports: [
@@ -36,10 +37,10 @@ import { sale_order_web } from './cart/sale_order_web/sale_order_web.entity';
       type: 'postgres',
       host: 'localhost',
       port: 5432,
-      username: 'murillo',
-      password: '1234',
+      username: 'jose',
+      password: '12341234',
       database: 'e-commerce',
-      entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web, product_product_web, sale_order_line_web, sale_order_web],
+      entities: [res_partner_web, res_partner_verification_code_web, res_partner_address_web, res_partner_session_web, res_warehouse_web, res_departaments_web, res_reports_web, product_product_web,product_category_web ,sale_order_line_web, sale_order_web],
       synchronize: false,
     }), UserModule, AuthModule, VerificationCodeModule, AddressModule, SessionsModule, StoresModule, DepartamentsModule, ReportsModule, VentasModule, ProductosModule, ClientesModule, AlmacenModule, SaleOrderWebModule, SaleOrderLineWebModule, CartModule,],
   controllers: [CartController],
