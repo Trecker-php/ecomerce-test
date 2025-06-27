@@ -7,11 +7,12 @@ export class VenatsController {
 
     @Post('postOdoo')
     async post(@Headers('Authorization') authHeader: string, @Body('data') data: string): Promise<any> {
-        const token = authHeader ? authHeader.split(' ')[1] : null;
+        // bypass de prueba para pedidos sin token (invitado)
+        // const token = authHeader ? authHeader.split(' ')[1] : null;
 
-        if (!token) {
-            throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
-        }
+        // if (!token) {
+        //     throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
+        // }
 
         return this.externalApiService.postSalse(data);
     }

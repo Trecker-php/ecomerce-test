@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS "res_partner_verification_code_web"
 
 CREATE TABLE IF NOT EXISTS "res_partner_address_web" (
     res_partner_address_web_id SERIAL PRIMARY KEY,
+	name VARCHAR(255) NOT NULL,
     street VARCHAR(50) NOT NULL,
     number_street VARCHAR(50) NOT NULL,
     neighborhood VARCHAR(255) NOT NULL,
@@ -73,6 +74,27 @@ CREATE TABLE IF NOT EXISTS product_product_web (
 	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS product_category_web (
+	categ_id SERIAL PRIMARY KEY,
+	odoo_category_id INT,
+	name VARCHAR(255),
+	diplay_name VARCHAR(255),
+	complete_name VARCHAR(255),
+	odoo_parent_id INT,
+	parent_path VARCHAR(255),
+	description VARCHAR(255),
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO product_category_web (odoo_category_id, name, diplay_name, complete_name, odoo_parent_id, parent_path, description)
+VALUES 
+	(970, 'TODOS',     'TODOS',    'TODOS'                                    , NULL, '970/',                ''),
+	(971, 'ITP',       'ITP',      'TODOS / ITP'                              , 970,  '970/971/',            ''),
+	( 14, 'ACUARIO',   'ACUARIO',  'TODOS / ITP / ACUARIO'                    , 971,  '970/971/14/',         ''),
+	(972, 'VINILICA',  'VINILICA', 'TODOS / ITP / ACUARIO / VINILICA'         , 14,   '970/971/14/972/',     ''),
+	(973, 'MASTER',    'MASTER',   'TODOS / ITP / ACUARIO / VINILICA / MASTER', 972,  '970/971/14/972/973/', '');
 
 CREATE TABLE IF NOT EXISTS stock_warehouse_web (
 	stock_warehouse_id SERIAL PRIMARY KEY,
