@@ -52,7 +52,6 @@ export default function ProductRecommendations() {
 
     const goToSlide = (slideIndex: number) => {
         setCurrentIndex(slideIndex);
-        console.log(slideIndex);
     };
 
     return (

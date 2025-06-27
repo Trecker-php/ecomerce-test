@@ -34,7 +34,6 @@ const NavLinks : React.FC<NavProps> =({
         }));
     };
 
-     console.log("submenu",openSubMenus)
 
     
     return (

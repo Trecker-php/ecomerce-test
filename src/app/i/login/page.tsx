@@ -52,8 +52,6 @@ export default function LoginPage() {
 
         const responseLogin = await login(email, password);
 
-        console.log(responseLogin);
-
         if (responseLogin.success) {
             localStorage.removeItem('userEmail');
             localStorage.setItem('token', responseLogin.data.access_token);

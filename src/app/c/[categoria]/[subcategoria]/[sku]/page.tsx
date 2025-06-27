@@ -9,6 +9,7 @@ import { getProductById, getWarehouse, createSaleOrderWeb, createSaleOrderLineWe
 import { getCookie } from 'cookies-next';
 
 interface Product {
+    product_id: number;
     name: string;
     default_code: string;
     barcode: string;
@@ -177,9 +178,6 @@ const ProductPage = () => {
 
     const skuNumber = decodedSku ? decodedSku.match(/^\d+/)?.[0] || '' : '';
 
-
-    console.log(skuNumber, categoria, subcategoria);
-
     const [product, setProduct] = useState<Product | undefined>(undefined);
     const [selectedImage, setSelectedImage] = useState('');
     const [product_odoo_id, setProductOdooId] = useState('');
@@ -190,7 +188,6 @@ const ProductPage = () => {
     useEffect(() => {
         const fetchProduct = async () => {
             const fetchedProduct = await getProductById(Number(skuNumber));
-            console.log(fetchedProduct.data);
             setProduct(fetchedProduct.data);
             if (fetchedProduct.data) {
                 // setSelectedImage(fetchedProduct.data.img[0]);
@@ -230,14 +227,41 @@ const ProductPage = () => {
 
         if (typeof token === 'string') {
             createSaleOrderWeb(token).then((response) => {
-                console.log('createSaleOrderWeb', response);
                 createSaleOrderLineWeb(Number(product_odoo_id), product.name, price_product, token, 0).then((response) => {
-                    console.log('createSaleOrderLineWeb', response);
                     showProduct(product_odoo_id);
                 });
             });
         } else {
-            setIsCartModalNoLoginOpen(true);
+            // setIsCartModalNoLoginOpen(true);
+            const addProductToLocalStorage = async () => {
+                const id = Number(product?.product_id || 0);
+                if (!id) return console.error("ID inválido:", product);
+
+                const prodRes = await getProductById(id);
+                const prod = prodRes?.data || {};
+                const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+                const index = lista.findIndex(item => item.product_id === id);
+                if (index >= 0) {
+                    lista[index].quantity = (lista[index].quantity || 1) + 1;
+                } else {
+                    lista.push({
+                        product_id: prod.product_id ?? id,
+                        name: prod.name ?? "",
+                        default_code: prod.default_code ?? "",
+                        barcode: prod.barcode ?? "",
+                        list_price: prod.list_price ?? 0,
+                        odoo_product_id: prod.odoo_product_id ?? "",
+                        img: prod.img ?? [],
+                        description: prod.description ?? "",
+                        discount: prod.discount ?? 0,
+                        title: prod.title ?? "",
+                        quantity: 1,
+                    });
+                }
+                localStorage.setItem("listDic", JSON.stringify(lista));
+                setIsCartModalOpen(true);
+            };
+            addProductToLocalStorage();
         }
 
 

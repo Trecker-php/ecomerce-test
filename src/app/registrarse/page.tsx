@@ -210,8 +210,6 @@ export default function RegisterPage() {
                 const addressResponse = await createAddress(addressData);
 
                 if (addressResponse.success) {
-                    console.log('Address created:', addressResponse.data);
-                    console.log('User created successfully');
 
                     localStorage.setItem('token', responseUser.data.data.access_token);
                     setCookie('token', responseUser.data.data.access_token);

@@ -63,8 +63,7 @@ export const SearchBar = ({openSearch,setIsOpenSearch}: SearchBarProps) => {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value
-      
-        console.log("value", loading)
+
         SetInput(e.target.value)
         const filter = Search(value)
         setResults(filter)

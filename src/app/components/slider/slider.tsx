@@ -52,7 +52,6 @@ export default function ResponsiveSlider() {
   // Cambiar automáticamente cada 5 segundos
   useEffect(() => {
     const interval = setInterval(nextSlide, 3500); // Cambia cada 5 segundos
-    console.log("Intervalantes", interval);
 /*
     if (ispressed = true) {
 

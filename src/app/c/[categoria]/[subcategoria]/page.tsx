@@ -1,16 +1,16 @@
 'use client'
 
-import { createSaleOrderWeb, createSaleOrderLineWeb, getAllWarehouses } from '@/app/api/requests';
+import { createSaleOrderWeb, createSaleOrderLineWeb, getProductById } from '@/app/api/requests';
 import { ProductosData } from './ProductosData';
 import { useParams } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { getCookie } from 'cookies-next';
 import Link from 'next/link';
-import useWarehouseId  from '../../../cache/page';
 import Navbar from '../../../components/navbar/Navbar';
 import Footer from '../../../components/footer/Footer';
 
 interface Product {
+    product_id: number;
     name: string;
     default_code: string;
     barcode: string;
@@ -34,42 +34,52 @@ const SubcategoriaPage = () => {
     const { categoria, subcategoria } = useParams();
     const [productname, setProductname] = useState("");
     const [paginaActual, setPaginaActual] = useState(1);
-    const [warehouse_id, setWarehouseId] = useWarehouseId();
-    const [warehouses, setWarehouses] = useState<any[]>([]);
     const [isCartModalNoLoginOpen, setIsCartModalNoLoginOpen] = useState(false);
     const [isCartModalOpen, setIsCartModalOpen] = useState(false);
     const subcategoriaData = ProductosData.find(c => c.href === `/c/${categoria}/${subcategoria}`);
     const totalPaginas = Math.ceil((subcategoriaData?.products.length || 0) / itemsPorPagina);
-    const showProduct = () => {
-        setIsCartModalOpen(true);
-    }
-    useEffect(() => {
-        const fetchWarehouses = async () => {
-            try {
-                const response = await getAllWarehouses();
-                setWarehouses(response.data);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-        fetchWarehouses();
-    }, []);
-    const showId = async (odoo_id: number) => {
-        setWarehouseId(odoo_id);
-    }
     const addCart = (product: Product) => {
         const token = getCookie('token');
+        setProductname(product.name);
 
         if (typeof token === 'string') {
-            setProductname(product.name);
             createSaleOrderWeb(token).then((response) => {
-                console.log('createSaleOrderWeb', response);
                 createSaleOrderLineWeb(Number(product.odoo_product_id), product.name, product.list_price, token, 0).then((response) => {
-                    showProduct();
+                    // showProduct();
+                    setIsCartModalOpen(true);
                 });
             });
         } else {
-            setIsCartModalNoLoginOpen(true);
+            // setIsCartModalNoLoginOpen(true);
+            const addProductToLocalStorage = async () => {
+                const id = Number(product?.product_id);
+                if (!id) return console.error("ID inválido:", product);
+
+                const prodRes = await getProductById(id);
+                const prod = prodRes?.data || {};
+                const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+                const index = lista.findIndex(item => item.product_id === id);
+                if (index >= 0) {
+                    lista[index].quantity = (lista[index].quantity || 1) + 1;
+                } else {
+                    lista.push({
+                        product_id: prod.product_id ?? id,
+                        name: prod.name ?? "",
+                        default_code: prod.default_code ?? "",
+                        barcode: prod.barcode ?? "",
+                        list_price: prod.list_price ?? 0,
+                        odoo_product_id: prod.odoo_product_id ?? "",
+                        img: prod.img ?? [],
+                        description: prod.description ?? "",
+                        discount: prod.discount ?? 0,
+                        title: prod.title ?? "",
+                        quantity: 1,
+                    });
+                }
+                localStorage.setItem("listDic", JSON.stringify(lista));
+                setIsCartModalOpen(true);
+            };
+            addProductToLocalStorage();
         }
     }
     const ModalCart = ({ isOpen, onClose, title }: ModalProps) => {
@@ -80,7 +90,7 @@ const SubcategoriaPage = () => {
                 <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
                     <h2 className="text-xl font-bold mb-4">{title}</h2>
                     <div className="mb-4">
-                        <p><b>{productname}</b> agregado a la carrito</p>
+                        <p><b>{productname}</b> agregado al carrito</p>
                     </div>
                     <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
                         Cerrar
@@ -144,16 +154,6 @@ const SubcategoriaPage = () => {
                                     Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
                                 </span>
                             </div>
-                            {/* <div className="flex flex-col">
-                                <label className="text-gray-600 text-sm mb-1" htmlFor="orden">Selecciona la sucursal</label>
-                                <select className="bg-gray-200 px-4 py-2 rounded" value={warehouse_id} onChange={(e) => showId(Number(e.target.value))}>
-                                    {warehouses.map((warehouse, index) => (
-                                        <option key={index} value={warehouse.odoo_id}>
-                                            {warehouse.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div> */}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                             {productosPaginados.map((product: any) => (

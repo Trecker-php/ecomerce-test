@@ -52,7 +52,6 @@ const cat = tendencia.data.filter((product) => product.categ_id == 2)//created a
     description: product.name,
   
 }));
-console.log("productos nuevos",NewerProducts);
 
 export const CATALOGO = [
      
