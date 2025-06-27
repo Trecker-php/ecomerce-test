@@ -84,7 +84,6 @@ const EditProductPage = () => {
         if (!name || !default_code || !list_price || !barcode) {
             setIsAlertOpen(true);
             setAlertMessage('Favor de llenar todos los campos');
-            console.log(name, default_code, list_price, barcode);
             return;
         }
 

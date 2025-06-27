@@ -11,6 +11,8 @@ import { TruckIcon, ShoppingBagIcon, ChatBubbleBottomCenterIcon, ChevronRightIco
 const Checkout = () => {
     const [selectedDelivery, setSelectedDelivery] = useState("");
     const [Block, setBlock] = useState("");
+    const [usrName, setUsrName] = useState("");
+    const token = getCookie("token");
     const [isFormValid, setIsFormValid] = useState(false);
     const [saveAddress, setSaveAddress] = useState(false);
     const [Finish, setFinish] = useState(false);
@@ -20,7 +22,6 @@ const Checkout = () => {
     const [userPhone, setUserPhone] = useState("");
     const [msgErr, setMsgErr] = useState(false);
     const [userAddress, setUserAddress] = useState({ name: "", state: "", city: "", zip_code: "", neighborhood: "", street: "", number_street: "" });
-    const [isEditingWharehouse, setIsEditingWharehouse] = useState(false);
     const [addresName, setAddresName] = useState("");
     const [addres, setAddres] = useState<any[]>([]);
     const [warehouse_id, setWarehouseId] = useState("");
@@ -28,10 +29,11 @@ const Checkout = () => {
     const [isEditingUserInfo, setIsEditingUserInfo] = useState(false);
     const [Phone, setPhone] = useState("");
     const [Address, setAddress] = useState({ name: "", state: "", city: "", zip_code: "", neighborhood: "", street: "", number_street: "" });
-    const [Subtotal, setSubtotal] = useState(0);
+    // const [Subtotal, setSubtotal] = useState(0);
     const [Discount, setDiscount] = useState(0);
     const [Total, setTotal] = useState(0);
     const [DeliveryCost, setDeliveryCost] = useState(false);
+    const [Email, setEmail] = useState('')
 
     const motionProps = {
         initial: { opacity: 0, y: 20 },
@@ -49,13 +51,16 @@ const Checkout = () => {
 
     const handleToggleEditUser = () => {
         if (isEditingUserInfo) {
+            setIsFormValid(!isEditingUserInfo);
+            const token = localStorage.getItem('token')
             const pairs = [[userPhone, Phone], [JSON.stringify(userAddress), JSON.stringify(Address)]];
             const hasChanged = pairs.some(([current, newValue]) => current !== newValue);
             setUserPhone(Phone);
             setUserAddress({ ...Address });
-            if (hasChanged) setSaveAddress(true);
+            if (hasChanged && token) setSaveAddress(true);
         }
         setIsEditingUserInfo(!isEditingUserInfo);
+        setIsFormValid(isEditingUserInfo);
     };
 
     const handleCreateAddress = async () => {
@@ -97,31 +102,23 @@ const Checkout = () => {
         setIsEditingUserInfo(!isEditingUserInfo)
     };
 
-    const handleToggleEditWharehose = () => {
-        if (isEditingWharehouse) { };
-        setIsEditingWharehouse(!isEditingWharehouse);
-    };
-
     const handleToggleDeliveryType = (type: string) => {
         setIsFormValid(true);
         setIsEditingUserInfo(false);
-        setIsEditingWharehouse(false);
         setSelectedDelivery(type);
         setBlock(type);
-        const token = getCookie("token");
         if (!token) return;
         setDeliveryType(token, type);
     };
 
     useEffect(() => {
         const fetchWarehouses = async () => {
-            const token = getCookie("token");
-            if (!token) return;
             subtotalUpdated();
             WhereHouseName();
+            const response = await getAllWarehouses();
+            setWarehouses(response.data);
+            if (!token) return;
             try {
-                const response = await getAllWarehouses();
-                setWarehouses(response.data);
                 const addressResp = await getAddress(token);
                 setAddres(addressResp.data)
             } catch (error) {
@@ -132,7 +129,6 @@ const Checkout = () => {
     }, []);
 
     const WhereHouseName = async () => {
-        const token = getCookie("token");
         if (!token) return;
 
         try {
@@ -144,7 +140,6 @@ const Checkout = () => {
 
             const warehouseId = localStorage.getItem("warehouse_id");
             const matchedWarehouse = warehouses.data.find((w: any) => w.odoo_id == warehouseId);
-            setWarehouseId(matchedWarehouse)
             setWarehouseId(matchedWarehouse?.name ?? "");
         } catch (error) {
             console.error("Error en WhereHouseName:", error);
@@ -160,9 +155,18 @@ const Checkout = () => {
             var subtotal = Array.isArray(response.data) ? response.data.reduce((acc: number, i: any) => acc + (i.product_uom_qty || 0) * parseFloat(i.price_unit || 0), 0) : 0;
             total = (subtotal || 0) - (discount || 0)
             setDiscount(discount)
-            setSubtotal(subtotal)
+            // setSubtotal(subtotal)
             setTotal(total)
-        };
+        }
+        else {
+            const listDic: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+            var discount: any = Array.isArray(listDic) ? listDic.reduce((acc: number, i: any) => acc + i.discount || 0, 0) : 0;
+            var subtotal: any = Array.isArray(listDic) ? listDic.reduce((acc: number, i: any) => acc + (i.quantity || 0) * parseFloat(i.list_price || 0), 0) : 0;
+            total = (subtotal || 0) - (discount || 0)
+            setDiscount(discount)
+            // setSubtotal(subtotal)
+            setTotal(total)
+        }
         if (total < 999)
             setDeliveryCost(false)
         else
@@ -170,46 +174,77 @@ const Checkout = () => {
     }
 
     const verificar = async () => {
-        const token = getCookie('token');
-        if (!token) return;
-        const missingInfo = ((selectedDelivery === 'delivery' && !Address) || (selectedDelivery === 'pickup' && !warehouse_id));
-        if (missingInfo) {
-            setMissInfo(true);
-            return;
+        const token = getCookie('token') || '';
+        const isDelivery = selectedDelivery === 'delivery';
+        const isAddressEmpty = Object.values(Address).every(v => v.trim() === '');
+        const isInvalid = (isDelivery && isAddressEmpty) || (!isDelivery && !warehouse_id) || (!token && !Email);
+        if (isInvalid) return setMissInfo(true);
+
+        let [usr, response, warehouses] = await Promise.all([verifyToken(token), getCart(token), getAllWarehouses()]);
+        if (usr?.statusCode === 401) usr = null;
+        if (response.error) {
+            const localData = JSON.parse(localStorage.getItem("listDic") || "[]");
+            response.data = localData.map((item: any) => ({
+                ...item,
+                product_odoo_id: item.odoo_product_id,
+                uom_id: 1,
+                price_unit: item.list_price,
+                name: item.title,
+                product_uom_qty: item.quantity
+            }));
         }
 
-        const [usr, response, warehouses] = await Promise.all([verifyToken(token), getCart(token), getAllWarehouses()]);
-        const matchedWarehouse = warehouses.data.find((w: any) => w.name === warehouse_id);
+        const selectedWarehouse = warehouses?.data.find((w: any) => w.name === warehouse_id)?.odoo_id || 0;
         const today = new Date().toLocaleString('sv-SE').replace('T', ' ');
-        const deliveryNote = selectedDelivery === 'delivery' ? 'Entrega a domicilio' : 'Recoger en puntos de recolección';
-        const order = {
-            sale_order_web_id: '...',
-            partner_web_id: '...',
+
+        var deliveryNote = '';
+        if (!token) {
+            deliveryNote = isDelivery
+                ? `Entrega a domicilio. 
+                A nombre de ${usrName} con correo ${Email}. Direccion:
+                Calle: ${Address.street},
+                NumeroExterno: ${Address.number_street},
+                Colonia: ${Address.neighborhood},
+                Ciudad: ${Address.city},
+                C.P.: ${Address.zip_code},
+                Estado: ${Address.state}`
+                : `Recoger en puntos de recolección. A nombre de ${usrName} con correo ${Email}`;
+        } else {
+            deliveryNote = isDelivery
+                ? `Entrega a domicilio. Direccion:
+                Calle: ${Address.street},
+                NumeroExterno: ${Address.number_street},
+                Colonia: ${Address.neighborhood},
+                Ciudad: ${Address.city},
+                C.P.: ${Address.zip_code},
+                Estado: ${Address.state}`
+                : 'Recoger en puntos de recolección';
         }
-        const data = {
-            partner_id: usr.data.user.odoo_partner_id,
-            order_line: response.data.map((item: any) => [
-                0, 0, {
-                    product_id: item.product_odoo_id,
-                    product_uom_qty: item.product_uom_qty,
-                    price_unit: item.price_unit,
-                    name: item.name,
-                    product_uom: item.uom_id
-                }
-            ]),
-            warehouse_id: selectedDelivery === "delivery" ? 46 : matchedWarehouse.odoo_id,
+        const orderData = {
+            partner_id: usr?.data.user.odoo_partner_id || 'gest',
+            order_line: response.data.map((item: any) => [0, 0, {
+                product_id: item.product_odoo_id,
+                product_uom_qty: item.product_uom_qty,
+                price_unit: item.price_unit,
+                name: item.name,
+                product_uom: item.uom_id
+            }]),
+            warehouse_id: isDelivery ? 46 : selectedWarehouse,
             date_order: today,
             validity_date: today,
             note: `Tipo de entrega: ${deliveryNote}`
         };
 
-        const post = await postOdoo(token, data);
-        console.log('post: ', post)
+        const post = await postOdoo(token, orderData);
         if (post.result.status !== 'success') return;
-        setOdooFolio(post.result.data[0].folio_odoo);
-        createSaleOrderWeb(token, post.result.data[0]);
+        const [createdOrder] = post.result.data;
+        createdOrder['email'] = Email;
+        setOdooFolio(createdOrder.folio_odoo);
+        createSaleOrderWeb(token, createdOrder);
         setFinish(true);
+        localStorage.setItem("listDic", '');
     };
+
 
     return (
         <>
@@ -271,16 +306,18 @@ const Checkout = () => {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <select
-                                                        className="w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm"
-                                                        value={addresName}
-                                                        onChange={(e) => setAddresName(e.target.value)}>
-                                                        {addres.map((a, index) => (
-                                                            <option key={index} value={a.name}>
-                                                                {a.name}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                    {addres?.length > 0 && (
+                                                        <select
+                                                            className="w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm"
+                                                            value={addresName}
+                                                            onChange={(e) => setAddresName(e.target.value)}>
+                                                            {addres.map((a, index) => (
+                                                                <option key={index} value={a.name}>
+                                                                    {a.name}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    )}
                                                     <button onClick={handleToggleEditUser} className="text-blue-600 hover:underline transition-colors" >
                                                         Editar
                                                     </button>
@@ -290,10 +327,31 @@ const Checkout = () => {
                                     </div>
                                     {isEditingUserInfo ? (
                                         <div className="space-y-2">
-                                            <div>
-                                                <label className="block text-sm font-medium">Nombre Direccion:</label>
-                                                <input type="text" value={Address.name} onChange={(e) => setAddress(prev => ({ ...prev, name: e.target.value }))} className="border border-gray-300 rounded px-3 py-1 w-full" />
-                                            </div>
+                                            {!token ? (
+                                                <div>
+                                                    <label className="text-sm font-semibold text-gray-700 mb-1 block">Correo electrónico</label>
+                                                    <input
+                                                        type="email"
+                                                        value={Email}
+                                                        onChange={(e) => setEmail(e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                        placeholder="tuemail@ejemplo.com"
+                                                    />
+                                                    <label className="text-sm font-semibold text-gray-700 mb-1 block">Nombre</label>
+                                                    <input
+                                                        type="text"
+                                                        value={usrName}
+                                                        onChange={(e) => setUsrName(e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                        placeholder="Nombre"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    <label className="block text-sm font-medium">Nombre Direccion:</label>
+                                                    <input type="text" value={Address.name} onChange={(e) => setAddress(prev => ({ ...prev, name: e.target.value }))} className="border border-gray-300 rounded px-3 py-1 w-full" />
+                                                </div>
+                                            )}
                                             <div>
                                                 {/* | userAddress, setUserAddress | Address, setAddress | */}
                                                 <label className="block text-sm font-medium">Dirección:</label>
@@ -328,40 +386,74 @@ const Checkout = () => {
                                                     />
                                                 </div>
                                             </div>
-                                            <div>
-                                                <label className="block text-sm font-medium">Numero de telefono:</label>
-                                                <input type="number" value={Phone} onChange={(e) => setPhone(e.target.value)} className="border border-gray-300 rounded px-3 py-1 w-full" />
-                                            </div>
+                                            {token && (
+                                                <div>
+                                                    <label className="block text-sm font-medium">Numero de telefono:</label>
+                                                    <input type="number" value={Phone} onChange={(e) => setPhone(e.target.value)} className="border border-gray-300 rounded px-3 py-1 w-full" />
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <div>
-                                            <p>Nombre: {Address.name}</p>
+                                            {!token ? (<p>Correo: {Email}</p>) : (<p>Nombre: {Address.name}</p>)}
+                                            {!token && (<p>A nombre de: {usrName}</p>)}
                                             <p>Dirección: {[Address.street, Address.number_street, Address.neighborhood, Address.city, Address.zip_code, Address.state].filter(Boolean).join(', ')}</p>
-                                            <p>Numero de telefono: {userPhone}</p>
+                                            {token && (<p>Numero de telefono: {userPhone}</p>)}
                                         </div>
                                     )}
                                 </motion.div>)}
                             {/* ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */}
                             {Block === "pickup" && (
-                                <motion.div {...motionProps} className="bg-white border border-gray-300 rounded-lg p-4 mt-4 w-130 mx-auto" >
-                                    <div className="rounded-xl overflow-hidden shadow-lg mb-4">
-                                        <div className="flex items-center justify-between p-4 border-b">
-                                            <h2 className="text-xl font-bold">Seleccione sucursal:</h2>
-                                            <select className="border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm" value={warehouse_id} onChange={(e) => setWarehouseId(e.target.value)} >
+                                <motion.div {...motionProps} className="bg-white border border-gray-300 rounded-lg p-4 mt-4 w-full max-w-2xl mx-auto">
+                                    <div className="p-6 flex flex-col gap-4">
+                                        <div className="w-full">
+                                            <h2 className="text-xl font-bold text-gray-800 mb-1">Sucursal</h2>
+                                            <select
+                                                className="w-full border border-gray-300 rounded-lg py-2 pl-3 pr-8 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                value={warehouse_id}
+                                                onChange={(e) => setWarehouseId(e.target.value)}
+                                            >
+                                                <option value="" disabled hidden>Selecciona una sucursal</option>
                                                 {warehouses.map((w, index) => (
                                                     <option key={index} value={w.name}>
                                                         {w.name}
                                                     </option>
                                                 ))}
                                             </select>
+                                            {!token && (
+                                                <div className="mt-4 flex flex-col sm:flex-row gap-4">
+                                                    <div className="w-full">
+                                                        <h2 className="text-sm font-semibold text-gray-700 mb-1">Nombre</h2>
+                                                        <input
+                                                            type="text"
+                                                            value={usrName}
+                                                            onChange={(e) => setUsrName(e.target.value)}
+                                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            placeholder="Nombre"
+                                                        />
+                                                    </div>
+                                                    <div className="w-full">
+                                                        <h2 className="text-sm font-semibold text-gray-700 mb-1">Correo electrónico</h2>
+                                                        <input
+                                                            type="email"
+                                                            value={Email}
+                                                            onChange={(e) => setEmail(e.target.value)}
+                                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            placeholder="tuemail@ejemplo.com"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
+                                    </div>
+                                    <div className="w-full">
                                         <iframe
                                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28800.02586901494!2d-103.44885349273683!3d25.538269203111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x868fdb9ff3fea0a7%3A0x33fa08ff004fe952!2sPinturas%20Acuario!5e0!3m2!1sen!2smx!4v1727979933259!5m2!1sen!2smx"
                                             className="w-full h-[350px] border-0"
                                             allowFullScreen
                                             loading="lazy"
                                             referrerPolicy="no-referrer-when-downgrade"
-                                        ></iframe>
+                                        />
                                     </div>
                                 </motion.div>
                             )}

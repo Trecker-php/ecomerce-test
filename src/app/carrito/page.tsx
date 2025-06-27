@@ -4,9 +4,8 @@ import React, { useState } from 'react';
 import { ExclamationCircleIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { useEffect } from 'react';
-import { getCart, deleteItemCart, getAllWarehouses, checkExistencesByWarehouse, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
+import { getCart, deleteItemCart, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
 import { getCookie } from 'cookies-next';
-import useWarehouseId from '../cache/page';
 
 interface CartItemProps {
     id: number;
@@ -67,15 +66,13 @@ const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, on
     );
 };
 
-const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQuantityChange: () => void; }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete, onQuantityChange }) => {
+const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQuantityChange: () => void; }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete, onQuantityChange }) => {
     const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
     const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({ message: '', isVisible: false });
     const deleteItem = async () => {
         const token = getCookie('token');
 
         if (typeof token === 'string') {
-            console.log('sale_order_line_id', sale_order_line_id);
-
             const deleteItem = await deleteItemCart(sale_order_line_id, token);
 
             if (deleteItem.success) {
@@ -84,7 +81,11 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQua
                 onQuantityChange();
             }
         } else {
-            setModal({ message: 'Favor de iniciar sesión', isVisible: true });
+            const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+            const updatedList = lista.filter(item => item.product_id !== id);
+            localStorage.setItem("listDic", JSON.stringify(updatedList));
+            onDelete();
+            setModal({ message: 'Producto eliminado', isVisible: true });
         }
     };
     const handleQuantityChange = (value: number) => {
@@ -95,18 +96,26 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQua
         setSelectedQuantity(quantity)
     }, []);
     useEffect(() => {
-        const handler = setTimeout(() => {
-            createSaleOrderWeb(token).then(() => {
-                console.log('selectedQuantity: ', selectedQuantity)
-                createSaleOrderLineWeb(Number(id), name, price_unit, token, selectedQuantity).then(() => {
-                    onQuantityChange();
+        if (!token) {
+            const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+            const updated = lista.map((item: any) =>
+                item.product_id === id ? { ...item, quantity: selectedQuantity } : item
+            );
+            localStorage.setItem("listDic", JSON.stringify(updated));
+            onQuantityChange();
+        } else {
+            const handler = setTimeout(() => {
+                createSaleOrderWeb(token).then(() => {
+                    createSaleOrderLineWeb(Number(id), name, price_unit, token, selectedQuantity).then(() => {
+                        onQuantityChange();
+                    });
                 });
-            });
-        }, 800);
+            }, 800);
 
-        return () => {
-            clearTimeout(handler);
-        };
+            return () => {
+                clearTimeout(handler);
+            };
+        }
     }, [selectedQuantity]);
 
     return (
@@ -156,12 +165,6 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQua
                         Eliminar
                     </button>
                 </div>
-                <div>
-                    <p className="text-sm text-green-600 font-medium">Envío gratuito</p>
-                    <p className="text-sm">
-                        Fecha de llegada.{' '}
-                    </p>
-                </div>
                 {1 < 5 && (
                     <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200">
                         <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
@@ -184,7 +187,6 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id: number) => void; onQua
 
 export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
-    const [warehouses, setWarehouses] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [noCart, setNoCart] = useState(false);
     const [noLoggin, setNoLoggin] = useState(false);
@@ -192,108 +194,94 @@ export default function ShoppingCart() {
     const [Discount, setDiscount] = useState(0);
     const [Total, setTotal] = useState(0);
     const [DeliveryCost, setDeliveryCost] = useState(false);
-    const [warehouse_id, setWarehouseId] = useWarehouseId();
+    const [emptyCart, setEmptyCart] = useState(false)
 
 
     useEffect(() => {
         const fetchCart = async () => {
             try {
                 const token = getCookie('token');
-                if (typeof token === 'string') {
-                    const response = await getCart(token) || null
 
-                    const formattedCart = (response?.data ?? []).map((item: any) => ({
+                if (!token) {
+                    const listDic: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+                    if (listDic.length) setEmptyCart(true);
+                    setCartItems(listDic.map(prod => ({
+                        id: prod.product_id,
+                        name: prod.name,
+                        description: prod.description ?? prod.descriptio ?? '',
+                        token: '',
+                        quantity: prod.quantity,
+                        price_unit: prod.list_price,
+                        product_odoo_id: prod.odoo_product_id,
+                        image: '/assets/prueba-prod.jpeg',
+                        sale_order_line_id: 0,
+                    })));
+                } else {
+                    const response = await getCart(token);
+                    const cartData: any[] = response?.data || [];
+                    if (cartData.length) setEmptyCart(true);
+                    const formattedCart = cartData.map(item => ({
                         id: item.product_odoo_id,
                         name: item.name,
                         description: item.description,
-                        token: token,
+                        token,
                         quantity: item.product_uom_qty,
                         price_unit: item.price_unit,
-                        image: 'https://via.placeholder.com/150',
+                        image: '/assets/prueba-prod.jpeg',
                         sale_order_line_id: item.sale_order_line_id,
                         product_odoo_id: item.product_odoo_id,
                     }));
                     setCartItems(formattedCart);
-                } else {
-                    console.error('Token is not a string');
                 }
             } catch (error) {
-                console.error(error);
+                console.error('Error fetching cart:', error);
+            } finally {
+                subtotalUpdated();
             }
-            subtotalUpdated();
         };
         fetchCart();
     }, []);
 
-    const handleDeleteItem = (id: number) => {
-        // Filtra los elementos eliminando el producto con el ID dado
-        setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));
+    const handleDeleteItem = (id?: number) => {
+        if (!id) {
+            const listDic: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+            if (listDic.length) setEmptyCart(true);
+            setCartItems(listDic.map(prod => ({
+                id: prod.product_id,
+                name: prod.name,
+                description: prod.description ?? prod.descriptio ?? '',
+                token: '',
+                quantity: prod.quantity,
+                price_unit: prod.list_price,
+                product_odoo_id: prod.odoo_product_id,
+                image: '/assets/prueba-prod.jpeg',
+                sale_order_line_id: 0,
+            })));
+        } else {
+            setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));
+        }
     };
 
     const verificar = async () => {
-        console.log('Verificanco')
         try {
-
-            // if (warehouse_id === 0) {
-            //     alert('Selecciona una sucursal');
-            //     return;
-            // }
-
             setIsLoading(true);
+            if (!emptyCart) { setNoCart(true); return; }
             const token = getCookie('user');
             const token_t = getCookie('token');
-            if (!token) {
-                setNoLoggin(true)
-            };
-            if (typeof token === 'string' && typeof token_t === 'string') {
-                const cart = await getCart(token_t)
-                console.log('cart: ', cart)
-                if (cart.data.length == 0) {
-                    setNoCart(true)
-                };
-                // const locationData: LocationData = {
-                //     warehouse_id: warehouse_id,
-                //     lines: cart.data.map((item: any) => ({
-                //         id: item.sale_order_line_id,
-                //         product_odoo_id: item.product_odoo_id,
-                //         quantity: item.product_uom_qty
-                //     }))
-                // };
-                // const response = await checkExistencesByWarehouse(token, locationData);
-                // const result = response.data.result;
-                // const data = result?.data ?? [];
-                // const notApproved = data.filter((item: any) => item.status !== "approved");
-                // Validacion de productos en sucursal
-                // if (notApproved.length > 0) {
-                //     const products = notApproved.map((item: any) => item.name).join("\n");
-                //     alert(`Productos no disponibles en sucursal seleccionada:\n${products}`);
-                // } else {
-                //     window.location.href = '/carrito/checkout';
-                // }
+            const listDic = localStorage.getItem("listDic");
+            if (!token && !listDic) { setNoLoggin(true); return; }
+            if (listDic && JSON.parse(listDic).length > 0) { window.location.href = '/carrito/checkout'; return; }
+            if (token && token_t) {
+                const cart = await getCart(token_t);
                 window.location.href = '/carrito/checkout';
             }
-            setIsLoading(false);
         } catch (error) {
             console.error(error);
+        } finally {
             setIsLoading(false);
-
         }
-    }
+    };
 
-    // obtener warehouses
-    useEffect(() => {
-        const fetchWarehouses = async () => {
-            try {
-                const response = await getAllWarehouses();
-                setWarehouses(response.data);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-        fetchWarehouses();
-    }, []);
-
-    // console.log('cartItems: ', cartItems)
     const subtotalUpdated = async () => {
         var total = 0
         const token = getCookie('token');
@@ -305,21 +293,21 @@ export default function ShoppingCart() {
             setDiscount(discount)
             setSubtotal(subtotal)
             setTotal(total)
-        };
+        }
+        else {
+            const listDic: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+            var discount: any = Array.isArray(listDic) ? listDic.reduce((acc: number, i: any) => acc + i.discount || 0, 0) : 0;
+            var subtotal: any = Array.isArray(listDic) ? listDic.reduce((acc: number, i: any) => acc + (i.quantity || 0) * parseFloat(i.list_price || 0), 0) : 0;
+            total = (subtotal || 0) - (discount || 0)
+            setDiscount(discount)
+            setSubtotal(subtotal)
+            setTotal(total)
+        }
         if (total < 999)
             setDeliveryCost(false)
         else
             setDeliveryCost(true)
     }
-
-    // uno viene siendo la cantidad de productos
-    // const subtotal = Array.isArray(cartItems) ? cartItems.reduce((acc, item) => item.quantity * item.price_unit * 1, 0) : 0;
-    // const discount = 0;
-    // const total = Subtotal - Discount;
-
-    // const showId = async (odoo_id: number) => {
-    //     setWarehouseId(odoo_id);
-    // }
 
     return (
         <div>
@@ -328,21 +316,15 @@ export default function ShoppingCart() {
                 <div className="flex flex-col lg-custom:flex-row gap-8">
                     <div className="lg-custom:w-2/3">
                         <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
-                        {Array.isArray(cartItems) && cartItems.map((item, index) => (
-                            <CartItem key={index} {...item} onDelete={handleDeleteItem} onQuantityChange={subtotalUpdated} />
-                        ))}
+                        {emptyCart ? (
+                            <>
+                                {Array.isArray(cartItems) && cartItems.map((item, index) => (
+                                    <CartItem key={index} {...item} onDelete={handleDeleteItem} onQuantityChange={subtotalUpdated} />
+                                ))}
+                            </>
+                        ) : (<p className="text-center text-lg text-gray-600 mt-8"> Tu carrito de compras está vacío. </p>)}
                     </div>
                     <div className="lg-custom:w-1/3">
-                        {/* <div className='bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]'>
-                            <h2 className='text-2xl font-bold mb-6'> Selecciona la sucursal </h2>
-                            <select className='w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm' value={warehouse_id} onChange={(e) => showId(Number(e.target.value))}>
-                                {warehouses.map((warehouse, index) => (
-                                    <option key={index} value={warehouse.odoo_id}>
-                                        {warehouse.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div> */}
                         <br />
                         <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
                             <h2 className="text-2xl font-bold mb-6">Resumen</h2>
@@ -376,14 +358,6 @@ export default function ShoppingCart() {
                                     <span className="block w-full text-right text-sm font-normal text-gray-500"> *Este total incluye IVA (16%) </span>
                                 </div>
                             </div>
-                            {/* <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
-                                Compra como invitado
-                            </button>
-                            {!isLoggin && (
-                                <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={() => router.push('/i')}>
-                                    Compra como miembro
-                                </button>
-                            )} */}
                             <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
                                 Comprar
                             </button>
@@ -424,22 +398,6 @@ export default function ShoppingCart() {
                     </div>
                 </div>
             )}
-            {/* {Finish && (
-                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
-                    <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm text-center">
-                        <h2 className="text-2xl font-bold text-gray-800 mb-4">¡Gracias por tu compra!</h2>
-                        <p className="text-gray-600 mb-6">
-                            Tu folio es: <span className="font-mono font-semibold text-gray-800">{odooFolio}</span>
-                        </p>
-                        <button
-                            onClick={close}
-                            className="bg-blue-600 hover:bg-blue-700 active:scale-95 transition transform text-white font-semibold py-2 px-6 rounded-full shadow-md"
-                        >
-                            Volver al inicio
-                        </button>
-                    </div>
-                </div>
-            )} */}
         </div>
     );
 }

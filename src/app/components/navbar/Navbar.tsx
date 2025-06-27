@@ -77,7 +77,6 @@ const Navbar = () => {
             document.body.style.overflow = 'auto';
         };
         }, [isMenuOpen]);
-console.log("heading",heading)
 
     const AccountMenu = () => (
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">

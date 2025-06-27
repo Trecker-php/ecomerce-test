@@ -34,7 +34,6 @@ export default function MainPage() {
     const handleVerify = useCallback(async (token: string) => {
         if (token === recaptchaToken) return;
         setRecaptchaToken(token);
-        console.log('reCAPTCHA Token:', token);
 
         // Iniciar el loading
         setIsLoading(true);

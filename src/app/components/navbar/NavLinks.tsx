@@ -33,7 +33,6 @@ const NavLinks = () => {
     }
     , []);
 
-    console.log("heading",heading)    
     return (
         <>
             {links.map((link) => (

@@ -26,8 +26,6 @@ const test = productsData.data
     price: p.list_price-(p.list_price * ( 0.01 * p.discount))
 
 }));
-console.log("DATA OFFERS",test);
-console.log("img" , test[0].image);
 
 export const DataOffers = test.map(producto => ({
     Id: producto.id,
