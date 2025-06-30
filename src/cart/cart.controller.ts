@@ -20,12 +20,13 @@ export class CartController {
     @Post('sale-order-web')
     async saleOrderWeb(@Headers('Authorization') token: string, @Body('finish') finish: any): Promise<any> {
         const tokenC = token ? token.split(' ')[1] : null;
-        if (!tokenC) {
-            return {
-                message: 'Token is missing',
-                error: 'Token is missing'
-            }
-        }
+        // bypass de prueba para pedidos sin token (invitado)
+        // if (!tokenC) {
+        //     return {
+        //         message: 'Token is missing',
+        //         error: 'Token is missing'
+        //     }
+        // }
 
         return await this.cartServices.saleOrderWeb(tokenC, finish);
     }

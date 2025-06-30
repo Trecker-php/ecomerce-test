@@ -6,6 +6,7 @@ import { sale_order_web } from './sale_order_web/sale_order_web.entity';
 import { res_partner_web } from 'src/res_partner_web/res_partner_web.entity';
 import { product_product_web } from 'src/external-api/productos/product_product_web.entity';
 import { res_partner_session_web } from 'src/res_partner_session_web/res_partner_session_web.entity';
+import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class CartService {
@@ -24,6 +25,17 @@ export class CartService {
 
     async saleOrderWeb(token: string, finish?: any): Promise<any> {
         try {
+            const transporter = nodemailer.createTransport({ host: 'smtp.zoho.com', port: 465, secure: true, auth: { user: 'auxdesarrollo3@pintacuario.mx', pass: '4Vb20v6wsT9v' } });
+            // solo enviar correo en compras de invitados
+            if (!token && !!finish) {
+                transporter.sendMail({
+                    from: 'auxdesarrollo3@pintacuario.mx',
+                    to: finish.email,
+                    subject: 'Pinturas Acuario',
+                    text: `Muchas gracias por tu compra. Su folio es: ${finish.folio_odoo}`
+                });
+                return { title: 'Sale order closed', message: 'Sale order closed', };
+            };
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: token } });
             const partner_web_id = sessionExists.res_partner_id;
             const partnerExists = await this.resPartnerWebRepository.findOne({ where: { res_partner_id: partner_web_id } });
@@ -35,7 +47,15 @@ export class CartService {
                         status: 'done',
                         folio_odoo: finish.folio_odoo,
                         sale_odoo_id: finish.sale_odoo_id
-                     });
+                    });
+
+                    transporter.sendMail({
+                        from: 'auxdesarrollo3@pintacuario.mx',
+                        to: partnerExists.email,
+                        subject: 'Pinturas Acuario',
+                        text: `Muchas gracias ${partnerExists.name} por tu compra. Su folio es: ${finish.folio_odoo}`
+                    });
+
                     return {
                         title: 'Sale order closed',
                         message: 'Sale order closed',
@@ -245,7 +265,7 @@ export class CartService {
             return {
                 title: 'Sale order information',
                 message: 'Sale orders',
-                data: {saleOrders, saleOrdersLines}
+                data: { saleOrders, saleOrdersLines }
             };
         } catch (error) {
             return {

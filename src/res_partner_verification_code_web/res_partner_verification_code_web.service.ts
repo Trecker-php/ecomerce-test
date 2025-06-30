@@ -25,8 +25,7 @@ export class VerificationCodeService {
 
     public async sendMail(to: string, subject: string, text: string) {
         try {
-            const info = await this.transporter.sendMail({ from: 'auxdesarrollo3@pintacuario.mx', to, subject, text });
-            console.log('Correo enviado: %s', info.messageId);
+            await this.transporter.sendMail({ from: 'auxdesarrollo3@pintacuario.mx', to, subject, text });
             return {
                 success: true,
                 message: 'Email sent',
