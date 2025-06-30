@@ -1,33 +1,35 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/solid"
 import { useState,useEffect, use } from "react";
-import { getProductsDB } from "@/app/api/requests"
+import { getCategoriesDB, getProductsDB } from "@/app/api/requests"
+import { encontrarCategoria } from "@/app/utils/requests";
 import Link from "next/link";
-type Product = {
-    Id: number,
-    img: string,
-    name: string,
-    categ_id: number,
-    created_at: string;
-    description: string;
-    list_price: number;
-};
+import { Products } from "@/app/api/requests";
+import { Category } from "@/app/api/requests";
+
 type SearchBarProps = {
   openSearch: boolean;
   setIsOpenSearch: (value: boolean) => void;
 
 }
-const productsData: { data: Product[] } = await getProductsDB();
+const productsData: { data: Products[] } = await getProductsDB();
+const catData: { data: Category[] } = await getCategoriesDB();
 
 export const SearchBar = ({openSearch,setIsOpenSearch}: SearchBarProps) => {
     const [Input, SetInput] = useState("")
-    const [results, setResults] = useState<Product[]>([])
+    const [results, setResults] = useState<Products[]>([])
     const [loading, setLoading] = useState(false);
     const recentSearches = JSON.parse(localStorage.getItem('recents') || '[]');
+
+    const productosConCategoria = encontrarCategoria(productsData.data, catData.data);
     
-    const Search = (value: string): Product[] => {
-        return productsData.data
+
+    const Search = (value: string): Products[] => {
+      const normalizedValue = value.toLowerCase();
+
+        return productosConCategoria
             .filter(product =>
-                product.name.toLowerCase().includes(value.toLowerCase())
+                product.name.toLowerCase().includes(normalizedValue) ||
+                product.categoriaNombre.toLowerCase().includes(normalizedValue)
             )
             .slice(0, 4)
             .sort((a, b) => {

@@ -1,4 +1,6 @@
-'use client'
+'use client';
+import { FilterProvider } from "../FilterContext";
+
 
 import { createSaleOrderWeb, createSaleOrderLineWeb, getProductById } from '@/app/api/requests';
 import { ProductosData } from './ProductosData';

@@ -1,81 +1,59 @@
+import { Category, getCategoriesDB, getProductsDB } from "@/app/api/requests"
+import { getProductsFromCategory } from "@/app/utils/requests";
+import { useFilter } from "./FilterContext";
+//hora de darle forma real a esto 
+
+type Product = {
+    img: string;
+    name: string;
+    categ_id: string;
+    description: string;
+    
+};
+{/*const {selectedCategory} = useFilter();
+let cat=0;
+if(selectedCategory === "TODOS"){
+cat = 1;
+}   
+else if(selectedCategory === "ITP"){
+cat = 2; 
+}
+else if(selectedCategory === "ACUARIO"){
+cat = 3;
+}
+else if(selectedCategory === "VINILICA"){
+cat = 4;
+}else if(selectedCategory === "MASTER"){
+cat = 5;}*/}
+
+
+
+
+const PRODUCTOS_ITERADOS = await getProductsFromCategory(5)
+
+console.log("PRUEBACATTT", PRODUCTOS_ITERADOS)
+
+const catData: { data: Category[] } = await getCategoriesDB()
+const TODOS = catData.data.map((categoria) => {
+    const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS
+
+    .filter((product) => product.categ_id === categoria.categ_id)
+    .map((p) => ({
+        description: p.name,
+        img: p.img,
+        }));
+    return {
+        category: categoria.name,
+        href: `/c/pinturas/${categoria.name.toLowerCase()}`,
+        products: PRODUCTOS_FINAL,
+    }
+})
+
 export const CategoriasDisponiblesData = [
     {
         title: 'Pinturas',
         href: '/c/pinturas',
-        subcategories: [
-            {
-                category: 'Industrial',
-                href: '/c/pinturas/industriales',
-                products: [
-                    {
-                        description: 'Pinturas para uso industrial',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso industrial 2',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso industrial 3',
-                        img: 'https://via.placeholder.com/150',
-                    }
-                ]
-            },
-            {
-                category: 'Decorativa',
-                href: '/c/pinturas/decorativas',
-                products: [
-                    {
-                        description: 'Pinturas para uso decorativo',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso decorativo 2',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso decorativo 3',
-                        img: 'https://via.placeholder.com/150',
-                    }
-                ]
-            },
-            {
-                category: 'Automotriz',
-                href: '/c/pinturas/automotrices',
-                products: [
-                    {
-                        description: 'Pinturas para uso automotriz',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso automotriz 2',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso automotriz 3',
-                        img: 'https://via.placeholder.com/150',
-                    }
-                ]
-            },
-            {
-                category: 'Especiales',
-                href: '/c/pinturas/especiales',
-                products: [
-                    {
-                        description: 'Pinturas para uso especial',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso especial 2',
-                        img: 'https://via.placeholder.com/150',
-                    },
-                    {
-                        description: 'Pintura para uso especial 3',
-                        img: 'https://via.placeholder.com/150',
-                    }
-                ]
-            },
-        ]
+        subcategories: TODOS,
     },
     {
         title: 'Herramientas',
