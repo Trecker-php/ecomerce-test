@@ -259,7 +259,7 @@ export class ProductosService {
     async SearchCategoriesDB(): Promise<any[]> {
         try {
             const response = await this.getAllCategoriesDB();
-
+                
             if (response.status === 200) {
                 return response.data; 
             } else {
@@ -277,6 +277,22 @@ export class ProductosService {
             const product = await this.productRepository.findOne({ where: { product_id: product_id } });
             // Calcular el iva antes de mostrar
             product.list_price = product.list_price * 1.16;
+            if (!product) {
+                throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
+            }
+
+            return {
+                success: true,
+                data: product,
+                message: 'Product retrieved successfully',
+            };
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+        async getProductByCateg(categ_id: number): Promise<any> {
+        try {
+            const product = await this.productRepository.find({ where: { categ_id: categ_id } });
             if (!product) {
                 throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
             }
