@@ -1,6 +1,12 @@
 import { getProductsDB } from "@/app/api/requests"
+import { getCategoriesDB } from "@/app/api/requests";
+import { Products } from "@/app/api/requests";
+import { Category } from "@/app/api/requests";
+import { encontrarCategoria } from "@/app/utils/requests";
+const productsData: {data:Products[]} =await getProductsDB();
+const catData: { data: Category[] } = await getCategoriesDB();
 
-const productsData = await getProductsDB();
+const catNombre = encontrarCategoria(productsData.data, catData.data);
 
 export const ProductosData = [
     {

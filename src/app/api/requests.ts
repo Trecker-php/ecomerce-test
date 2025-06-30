@@ -49,6 +49,25 @@ export interface ChangePasswordInterface {
     code: string;
     password: string;
 }
+export interface Products{
+    Id: number,
+    img: string,
+    name: string,
+    categoriaNombre?: string,
+    categ_id: number,
+    created_at: string;
+    description: string;
+    list_price: number;
+}
+export interface Category {
+    categ_id: number,
+    odoo_category_id: number;
+    name: string;
+    complete_name: string;
+    odoo_parent_id: number;
+    parent_path: string;
+    description: string;
+}
 
 const api = axios.create({
     baseURL: 'http://127.0.0.1:3030',
@@ -235,6 +254,42 @@ export const searchProducts = async (searchTerm: string) => {
         throw error;
     }
 }
+export const searchCategories = async (searchTerm: string) => {
+    try {
+        const response = await api.get(`/products/searchCategories`, { params: { query: searchTerm } });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+export const getProductsByCat = async (searchTerm: number) => {
+    try {
+      const response = await api.get(`/products/categ/${searchTerm}`);
+
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getCategoriesDB = async () => {
+    try {
+        const response = await api.get('/products/all-cat');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
 
 export const putProduct = async (product_id: number, data: any) => {
     try {
