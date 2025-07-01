@@ -22,7 +22,6 @@ export const SearchBar = ({openSearch,setIsOpenSearch}: SearchBarProps) => {
 
     const productosConCategoria = encontrarCategoria(productsData.data, catData.data);
     
-
     const Search = (value: string): Products[] => {
       const normalizedValue = value.toLowerCase();
 

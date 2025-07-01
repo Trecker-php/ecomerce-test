@@ -19,18 +19,18 @@ const Pinturas = () => {
 const {selectedCategory} = useFilter();
 let cat=0;
 if(selectedCategory === "TODOS"){
-cat = 5;
+cat = 970;
 }  
 else if(selectedCategory === "ITP"){
-cat = 2; 
+cat = 971; 
 }
 else if(selectedCategory === "ACUARIO"){
-cat = 3;
+cat = 14;
 }
 else if(selectedCategory === "VINILICA"){
-cat = 4;
+cat = 972;
 }else if(selectedCategory === "MASTER"){
-cat = 5;}
+cat = 973;}
 
 
 useEffect(() => {
@@ -41,24 +41,29 @@ const PRODUCTOS_ITERADOS = await getProductsFromCategory(cat)
 console.log("PRUEBACATTT", PRODUCTOS_ITERADOS)
 const catData: { data: Category[] } = await getCategoriesDB()
 
-const TODOS = catData.data.map((categoria) => {
-const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS
-
-.filter((product) => product.categ_id === categoria.categ_id)
-.map((p) => ({
-    description: p.name,
-    img: p.img,
-    }));
+const TODOS = catData.data
+  .filter(categoria => categoria.name.toUpperCase() !== 'TODOS') 
+  .map((categoria) => {
+    const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS
+      .filter((product) => product.categ_id === categoria.odoo_category_id)
+      .map((p) => ({
+        name: p.name,
+        img: p.img,
+        price: p.list_price,
+        description:p.description
+      }));
 
 return {
-    category: categoria.name,
-    href: `/c/pinturas/${categoria.name.toLowerCase()}`,
-    products: PRODUCTOS_FINAL,
-    title: 'Pinturas',
-}
-})
-   setcategoriaData(TODOS);
+category: categoria.name,
+href: `/c/pinturas/${categoria.name.toLowerCase()}`,
+products: PRODUCTOS_FINAL,
+title: 'Pinturas',
+    };
+  });
 
+   setcategoriaData(TODOS);
+console.log("todos", TODOS)
+    
 }
 fetchProducts();
 }
@@ -85,8 +90,11 @@ fetchProducts();
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                             {subcategory.products.map((product, index) => (
                                                 <div key={index} className="text-center">
+                                                    <div></div>
                                                     <Link href={subcategory.href} className="block mb-2">
-                                                      <img src={product.img} alt={product.description} className="w-full h-auto mb-2" />
+                                                      <img src={product.img} alt={product.name} className="w-full h-auto mb-2" />
+                                                    <p className="text-base">{product.name}</p>
+                                                    <p className="text-base font-bold">{product.price}</p>
                                                     <p className="text-sm">{product.description}</p>
                                                     </Link>
                                                   

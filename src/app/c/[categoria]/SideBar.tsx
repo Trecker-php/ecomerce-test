@@ -62,19 +62,23 @@ const SideBar = ()=>{
                 }
                 const data: FetchResponse = await response.json();
                 
+                {/*const uniqueCategories = Array.from(
+                    new Set(data.data.map((product) => product.categ_id))
+                )*/}
                 const uniqueCategories = Array.from(
                     new Set(data.data.map((product) => product.categ_id))
                 )
+                uniqueCategories.push("TODOS")
                 console.log("Categorias unicas", uniqueCategories);
 
                 const categoriasConNombre = uniqueCategories.map((cat) => {
-                    const category = categorias.data.find(c => c.categ_id === cat);
+                    const category = categorias.data.find(c => c.odoo_category_id === cat);
                     return category ? category.name : cat; 
                 });
 
 
                 
-                console.log("depuracion omg", categorias.data)
+                console.log("depuracion omg", categorias.data)  
                 console.log(categorias);
                 console.log("con nombre", categoriasConNombre);
                 setCategories(categoriasConNombre);
