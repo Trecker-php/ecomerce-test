@@ -13,8 +13,8 @@ export default function ResponsiveSlider() {
   const slides: Slide[] = [
     {
       small: "../../assets/banner1-.jpeg",
-      medium: "../../assets/banner1-.jpeg",
-      large: "../../assets/banner1-.jpeg",
+      medium:  "../../assets/banner1-.jpeg",
+      large:   "../../assets/banner1-.jpeg",
     },
     {
       small: "../../assets/banner2-.jpeg",
