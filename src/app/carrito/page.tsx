@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState } from 'react';
-import { ExclamationCircleIcon, TrashIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { motion } from "framer-motion";
+import React, { useState, useEffect } from 'react';
+import { ExclamationCircleIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
-import { useEffect } from 'react';
 import { getCart, deleteItemCart, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
 import { getCookie } from 'cookies-next';
 
@@ -18,36 +18,6 @@ interface CartItemProps {
     image: string;
     sale_order_line_id: number;
 }
-
-interface Line {
-    id: number;
-    product_odoo_id: number;
-    quantity: number;
-}
-
-interface LocationData {
-    warehouse_id: number;
-    lines: Line[];
-}
-
-/**
- * 
- * {
-    "sale_order_line_id": 12,
-    "product_odoo_id": 33027,
-    "name": "ADHESIVO 5033",
-    "product_uom_qty": null,
-    "product_uom_id": null,
-    "price_unit": 28585,
-    "purchase_price": null,
-    "tax_id": null,
-    "quantity_currently": null,
-    "discount": null,
-    "product_promotion_id": null,
-    "combo_promotion_lne_id": null,
-    "sale_order_web_id": 3
-} 
- */
 
 const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => {
     return (
@@ -69,6 +39,8 @@ const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, on
 const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQuantityChange: () => void; }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete, onQuantityChange }) => {
     const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
     const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({ message: '', isVisible: false });
+    const motionProps = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.75, ease: "easeOut" }, };
+
     const deleteItem = async () => {
         const token = getCookie('token');
 
@@ -78,7 +50,6 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
             if (deleteItem.success) {
                 setModal({ message: 'Producto eliminado', isVisible: true });
                 onDelete(sale_order_line_id);
-                onQuantityChange();
             }
         } else {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
@@ -88,13 +59,16 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
             setModal({ message: 'Producto eliminado', isVisible: true });
         }
     };
+
     const handleQuantityChange = (value: number) => {
         if (value < 1) return;
         setSelectedQuantity(value);
     };
+
     useEffect(() => {
         setSelectedQuantity(quantity)
-    }, []);
+    }, [quantity]);
+
     useEffect(() => {
         if (!token) {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
@@ -119,68 +93,62 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
     }, [selectedQuantity]);
 
     return (
-        <div className="flex items-start bg-white p-6 rounded-lg mb-6 shadow-sm border border-[#1581f4]">
-            <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
-            <div className="flex-grow">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="font-bold text-lg mb-1">{name}</h3>
-                        <p className="text-sm text-gray-600 mb-1">{description}</p>
-                        <div className="flex items-center space-x-4 mb-3">
-                            <div className="flex items-center space-x-2">
-                                <span className="text-sm">Cantidad</span>
+        <motion.div {...motionProps}>
+            <div className="flex items-start bg-white p-6 rounded-xl mb-6 shadow border border-gray-200">
+                <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
+                <div className="flex-grow">
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <h3 className="font-bold text-lg mb-1">{name}</h3>
+                            <p className="text-sm text-gray-600 mb-1">{description}</p>
+                            <div className="flex items-center space-x-4 mb-3">
                                 <div className="flex items-center space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleQuantityChange(selectedQuantity - 1)}
-                                        className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg"
-                                    >
-                                        –
-                                    </button>
-                                    <input
-                                        type="integer"
-                                        value={selectedQuantity.toString()}
-                                        onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
-                                        // min={1}
-                                        className="w-16 bg-white border border-gray-300 rounded-lg px-2 py-1 text-center"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => handleQuantityChange(selectedQuantity + 1)}
-                                        className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg"
-                                    >
-                                        +
-                                    </button>
-                                    <ChevronDownIcon className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" />
+                                    <span className="text-sm">Cantidad</span>
+                                    <div className="flex items-center space-x-2">
+                                        <button type="button" onClick={() => handleQuantityChange(selectedQuantity - 1)}
+                                            className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg" >
+                                            –
+                                        </button>
+                                        <input
+                                            type="integer"
+                                            value={selectedQuantity.toString()}
+                                            onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
+                                            className="w-16 bg-white border border-gray-300 rounded-lg px-2 py-1 text-center"
+                                        />
+                                        <button type="button" onClick={() => handleQuantityChange(selectedQuantity + 1)}
+                                            className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg" >
+                                            +
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <span className="font-bold text-lg">${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+
                     </div>
-                    <span className="font-bold text-lg">${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <div className="flex items-center space-x-4 mb-3">
+                        <button onClick={(e) => { e.currentTarget.blur(); deleteItem(); }} className="flex items-center text-sm text-gray-600 hover:text-black">
+                            <TrashIcon className="w-5 h-5 mr-1" />
+                            Eliminar
+                        </button>
+                    </div>
+                    {1 < 5 && (
+                        <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200">
+                            <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
+                            <p className="text-sm text-yellow-800">Solo quedan algunos productos. Haz tu pedido pronto.</p>
+                        </div>
+                    )}
                 </div>
 
-                <div className="flex items-center space-x-4 mb-3">
-                    <button onClick={(e) => { e.currentTarget.blur(); deleteItem(); }} className="flex items-center text-sm text-gray-600 hover:text-black">
-                        <TrashIcon className="w-5 h-5 mr-1" />
-                        Eliminar
-                    </button>
-                </div>
-                {1 < 5 && (
-                    <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200">
-                        <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
-                        <p className="text-sm text-yellow-800">Solo quedan algunos productos. Haz tu pedido pronto.</p>
-                    </div>
+                {/* Renderizado condicional del modal */}
+                {modal.isVisible && (
+                    <Modal
+                        message={modal.message}
+                        onClose={() => setModal({ message: '', isVisible: false })}
+                    />
                 )}
             </div>
-
-            {/* Renderizado condicional del modal */}
-            {modal.isVisible && (
-                <Modal
-                    message={modal.message}
-                    onClose={() => setModal({ message: '', isVisible: false })}
-                />
-            )}
-        </div>
+        </motion.div>
     );
 };
 
@@ -195,7 +163,7 @@ export default function ShoppingCart() {
     const [Total, setTotal] = useState(0);
     const [DeliveryCost, setDeliveryCost] = useState(false);
     const [emptyCart, setEmptyCart] = useState(false)
-
+    const motionProps = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.75, ease: "easeOut" }, };
 
     useEffect(() => {
         const fetchCart = async () => {
@@ -271,10 +239,7 @@ export default function ShoppingCart() {
             const listDic = localStorage.getItem("listDic");
             if (!token && !listDic) { setNoLoggin(true); return; }
             if (listDic && JSON.parse(listDic).length > 0) { window.location.href = '/carrito/checkout'; return; }
-            if (token && token_t) {
-                const cart = await getCart(token_t);
-                window.location.href = '/carrito/checkout';
-            }
+            if (token && token_t) window.location.href = '/carrito/checkout';
         } catch (error) {
             console.error(error);
         } finally {
@@ -314,53 +279,48 @@ export default function ShoppingCart() {
             <Navbar />
             <div className="container mx-auto px-4 py-8 min-h-screen">
                 <div className="flex flex-col lg-custom:flex-row gap-8">
-                    <div className="lg-custom:w-2/3">
+                    <div className="lg-custom:w-2/3 -mt-4">
                         <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
                         {emptyCart ? (
                             <>
                                 {Array.isArray(cartItems) && cartItems.map((item, index) => (
-                                    <CartItem key={index} {...item} onDelete={handleDeleteItem} onQuantityChange={subtotalUpdated} />
+                                    <CartItem key={item.sale_order_line_id || item.id} {...item} onDelete={handleDeleteItem} onQuantityChange={subtotalUpdated} />
                                 ))}
                             </>
                         ) : (<p className="text-center text-lg text-gray-600 mt-8"> Tu carrito de compras está vacío. </p>)}
                     </div>
-                    <div className="lg-custom:w-1/3">
-                        <br />
-                        <div className="bg-white p-6 rounded-lg shadow-sm border border-[#1581f4]">
-                            <h2 className="text-2xl font-bold mb-6">Resumen</h2>
-                            <div className="space-y-4 mb-6">
-                                <div className="flex justify-between">
-                                    <span>Subtotal</span>
-                                    <span>${Subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span title="Pedidos mayores a $999.00 califican para envio gratis">
-                                        Gastos de envío
-                                        <br />
-                                        y gestión estimados
-                                    </span>
-                                    {DeliveryCost ? (
-                                        <span className="font-bold text-green-600">¡Gratis!</span>
-                                    ) : (
-                                        <span className="font-bold">$99.00</span>
-                                    )}
-                                </div>
-                                <div className="flex justify-between text-green-600">
-                                    <span>Descuento total</span>
-                                    <span>-${Discount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                </div>
-                                <div>
-                                    <div className="flex justify-between font-bold text-lg pt-4 border-t">
-                                        <span>Total</span>
-                                        {/* <span>${((Total - Discount) * 1.16).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> */}
-                                        <span>${(Total - Discount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <div className="lg-custom:w-1/3 pt-[43px]">
+                        <div className="bg-white p-6 rounded-xl shadow border border-gray-200 sticky top-32">
+                            <motion.div {...motionProps}>
+                                <h2 className="text-2xl font-bold mb-4">Resumen</h2>
+                                <div className="space-y-3 mb-4">
+                                    <div className="flex justify-between text-gray-600">
+                                        <span>Subtotal</span>
+                                        <span>${Subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                     </div>
-                                    <span className="block w-full text-right text-sm font-normal text-gray-500"> *Este total incluye IVA (16%) </span>
+                                    <div className="flex justify-between text-gray-600">
+                                        <span title="Pedidos mayores a $999.00 califican para envio gratis">
+                                            Gastos de envío<br />y gestión estimados
+                                        </span>
+                                        {DeliveryCost ? (<span className="font-semibold text-green-500">¡Gratis!</span>) : (<span className="font-semibold">$99.00</span>)}
+                                    </div>
+                                    <div className="flex justify-between text-green-600">
+                                        <span>Descuento total</span>
+                                        <span>-${Discount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    </div>
+                                    <div className="pt-4 border-t border-gray-200">
+                                        <div className="flex justify-between font-bold text-xl">
+                                            <span>Total</span>
+                                            <span>${(Total - Discount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <span className="block w-full text-right text-sm text-gray-500">*Este total incluye IVA (16%)</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <button className="w-full bg-black text-white py-4 rounded-full font-bold mb-4 hover:bg-gray-800 transition duration-300" onClick={verificar}>
-                                Comprar
-                            </button>
+                                <button onClick={verificar}
+                                    className="bg-blue-600 hover:bg-blue-700 active:scale-95 hover:scale-105 transition-transform text-white font-semibold py-3 rounded-xl w-full mt-4" >
+                                    Comprar
+                                </button>
+                            </motion.div>
                         </div>
                     </div>
                 </div>

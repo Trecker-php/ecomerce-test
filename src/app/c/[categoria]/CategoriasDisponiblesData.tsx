@@ -31,8 +31,6 @@ cat = 5;}*/}
 
 const PRODUCTOS_ITERADOS = await getProductsFromCategory(5)
 
-console.log("PRUEBACATTT", PRODUCTOS_ITERADOS)
-
 const catData: { data: Category[] } = await getCategoriesDB()
 const TODOS = catData.data.map((categoria) => {
     const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS

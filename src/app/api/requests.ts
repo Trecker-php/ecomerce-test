@@ -339,7 +339,7 @@ export const getWarehouseInfo = async (token: string, stock_warehouse_id: number
 
 export const setDeliveryType = async (token: string, delivery_type: string) => {
     try {
-        const response = await api.post('/cart/delivery-type-web', { delivery_type }, { headers: { Authorization: `Bearer ${token}` }});
+        const response = await api.post('/cart/delivery-type-web', { delivery_type }, { headers: { Authorization: `Bearer ${token}` } });
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
@@ -365,9 +365,14 @@ export const postOdoo = async (tokenC: string, data: any) => {
     }
 }
 
+const cartLength = async (token: string) => {
+    const cartItems = await getCart(token);
+    localStorage.setItem("counter", cartItems.data.reduce((total: number, item: any) => total + item.product_uom_qty, 0))
+}
+
 export const createSaleOrderWeb = async (token: string, finish?: any) => {
     try {
-        const response = await api.post('/cart/sale-order-web', {finish: finish}, {
+        const response = await api.post('/cart/sale-order-web', { finish: finish }, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -388,6 +393,7 @@ export const createSaleOrderLineWeb = async (product_odoo_id: number, name: stri
                 Authorization: `Bearer ${tokenC}`
             }
         });
+        cartLength(tokenC);
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
@@ -423,6 +429,7 @@ export const deleteItemCart = async (sale_order_line_id: number, token: string) 
                 sale_order_line_id
             }
         });
+        cartLength(token);
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
@@ -462,7 +469,7 @@ export const checkExistencesByWarehouse = async (token_odoo: string, data: Locat
 
 export const getSaleOrders = async (token: string) => {
     try {
-        const response = await api.get('/cart/sale-orders', { headers: { Authorization: `Bearer ${token}` }});
+        const response = await api.get('/cart/sale-orders', { headers: { Authorization: `Bearer ${token}` } });
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {

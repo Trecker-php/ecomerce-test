@@ -38,7 +38,6 @@ const SideBar = ()=>{
 
     const handleOnChangeCategory = (category:string) => {
         setSelectedCategory(category);
-        console.log("Categoria seleccionada:", category);
     }
 
     const handleKeywordclick = (unit: string)=> {
@@ -49,14 +48,12 @@ const SideBar = ()=>{
         setMinPrice(undefined);
         setMaxPrice(undefined);
         setUnitMeasure('');
-        console.log("Filtros reiniciados");
     };
     useEffect(() => {
         const fetchCategories = async () => {
             try {
                 const response = await fetch('http://127.0.0.1:3030/products/all-db');
                 const categorias = await getCategoriesDB();
-                console.log("Categorias raw", categorias);
                 if (!response.ok) {
                     throw new Error('Algo paso');
                 }
@@ -69,18 +66,12 @@ const SideBar = ()=>{
                     new Set(data.data.map((product) => product.categ_id))
                 )
                 uniqueCategories.push("TODOS")
-                console.log("Categorias unicas", uniqueCategories);
 
                 const categoriasConNombre = uniqueCategories.map((cat) => {
-                    const category = categorias.data.find(c => c.odoo_category_id === cat);
+                    const category = categorias.data.find((c: any) => c.odoo_category_id === cat);
                     return category ? category.name : cat; 
                 });
 
-
-                
-                console.log("depuracion omg", categorias.data)  
-                console.log(categorias);
-                console.log("con nombre", categoriasConNombre);
                 setCategories(categoriasConNombre);
             
             } catch (error) {
