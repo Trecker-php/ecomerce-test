@@ -73,8 +73,6 @@ export class ProductosService {
                 throw new Error('Invalid response format: expected array of products');
             }
 
-            console.log(`Processing ${productsData.length} products`);
-
             const savePromises = productsData.map(async (product: any) => {
                 try {
                     if (!product?.id || !product?.name) {
@@ -171,9 +169,7 @@ export class ProductosService {
 
     async getAllProductsOdoo(token: string): Promise<any> {
         try {
-            console.log('Getting all products from Odoo');
-            const products = await this.getProducts(token); // Llama a getProducts con el token
-            console.log('All products retrieved from Odoo');
+            const products = await this.getProducts(token);
 
             return {
                 success: true,

@@ -37,7 +37,6 @@ export class ClientesService {
     }
 
     async postClient(data: any): Promise<any> {
-        console.log('Data:', data);
         return this.postData('/partner', data);
     }
 

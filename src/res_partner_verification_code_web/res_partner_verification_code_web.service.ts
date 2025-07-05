@@ -40,21 +40,15 @@ export class VerificationCodeService {
 
     private async saveVerificationCode(email: string, code: string) {
         try {
-            console.log('Iniciando saveVerificationCode:', { email, code });
-            
             const existingCode = await this.verificationCodeRepository.findOne({ where: { email } });
-            console.log('Código existente:', existingCode);
             
             if (existingCode) {
                 await this.verificationCodeRepository.remove(existingCode);
-                console.log('Código anterior eliminado');
             }
     
             const verificationCode = this.verificationCodeRepository.create({ email, code });
-            console.log('Nuevo código creado:', verificationCode);
             
             const savedCode = await this.verificationCodeRepository.save(verificationCode);
-            console.log('Código guardado en BD:', savedCode);
     
             return {
                 success: true,

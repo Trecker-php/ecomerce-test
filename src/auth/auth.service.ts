@@ -324,8 +324,6 @@ export class AuthService {
 
     async register(createUserDto: CreateUserDto, code: string): Promise<any> {
         try {
-            console.log('Verifying code:', code, 'for email:', createUserDto.email);
-
             // const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
 
             // if (isPhoneExist) {
@@ -380,7 +378,6 @@ export class AuthService {
                 };
             }
 
-            console.log('Verification passed');
             const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
             const user = this.userRepository.create({ ...createUserDto, password: hashedPassword });
 
@@ -395,7 +392,6 @@ export class AuthService {
             let response: any;
             let response_user: any;
 
-            console.log('Data:', userForExternalApi);
             response = await this.ClientesService.postClient(userForExternalApi);
 
             if (!response) {
