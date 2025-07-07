@@ -17,6 +17,7 @@ export default function Home() {
       <Offers />
       <br />
       <Footer /> 
+    
     </div>
   );
 }
