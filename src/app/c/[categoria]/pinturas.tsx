@@ -75,7 +75,6 @@ const Pinturas = () => {
             setcategoriaOriginal(TODOS);
             setMinPrice(undefined);
             setMaxPrice(undefined);
-            console.log("todos", TODOS)
 
         }
         fetchProducts();
@@ -101,13 +100,11 @@ const Pinturas = () => {
         });
         filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
 
-        console.log("ASIMON ", filteredProducts)
         setcategoriaData(filteredProducts)
     }
         , [minPrice, maxPrice, categoriaOriginal])
 
 
-    console.log("evento", openProductDetails)
 
     return (
         <div className='bg-[#fff]'>
