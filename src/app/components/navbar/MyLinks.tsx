@@ -1,3 +1,4 @@
+const img =  "https://images.ctfassets.net/ihx0a8chifpc/5iTQd3JcC5e0703zBMnxN7/ef1a5690c4813e71731171bd75a43dd6/placeholders.dev-1280x720.png?w=1920&q=60&fm=webp"
 export const links = [
     {
         name: "Productos",
@@ -9,28 +10,28 @@ export const links = [
                     {
                         name: "Pinturas industriales",
                         link: "/c/pinturas/industriales",
-                        img: "https://images.ctfassets.net/ihx0a8chifpc/5iTQd3JcC5e0703zBMnxN7/ef1a5690c4813e71731171bd75a43dd6/placeholders.dev-1280x720.png?w=1920&q=60&fm=webp"
+                        img: img
                     },
                     {
                         name: "Pinturas para el hogar",
                         link: "/c/pinturas/hogar",
-                        img: "https://images.ctfassets.net/ihx0a8chifpc/5iTQd3JcC5e0703zBMnxN7/ef1a5690c4813e71731171bd75a43dd6/placeholders.dev-1280x720.png?w=1920&q=60&fm=webp"
+                        img: img
                     },
                     {
                         name: "Pinturas automotrices",
                         link: "/c/pinturas/automotrices",
-                        img: "https://images.ctfassets.net/ihx0a8chifpc/5iTQd3JcC5e0703zBMnxN7/ef1a5690c4813e71731171bd75a43dd6/placeholders.dev-1280x720.png?w=1920&q=60&fm=webp"
+                        img: img
 
                     },
                     {
                         name: "Pinturas para madera",
                         link: "/c/pinturas/madera",
-                        img: "https://images.ctfassets.net/ihx0a8chifpc/5iTQd3JcC5e0703zBMnxN7/ef1a5690c4813e71731171bd75a43dd6/placeholders.dev-1280x720.png?w=1920&q=60&fm=webp"
+                        img: img
                     },
                     {
                         name: "Pinturas para metal",
                         link: "/c/pinturas/metal",
-                        
+                        img: img
                     }
                 ],
                 href: "/c/pinturas"
@@ -40,15 +41,18 @@ export const links = [
                 sublink: [
                     {
                         name: "Herramientas manuales",
-                        link: "/c/herramientas/manuales"
+                        link: "/c/herramientas/manuales",
+                        img: ""
                     },
                     {
                         name: "Herramientas electricas",
-                        link: "/c/herramientas/electricas"
+                        link: "/c/herramientas/electricas",
+                        img: ""
                     },
                     {
                         name: "Herramientas de medición",
-                        link: "/c/herramientas/medicion"
+                        link: "/c/herramientas/medicion",
+                        img: ""
                     }
                 ],
                 href: "/c/herramientas"
@@ -58,15 +62,18 @@ export const links = [
                 sublink: [
                     {
                         name: "Accesorios para pintura",
-                        link: "/c/accesorios/pintura"
+                        link: "/c/accesorios/pintura",
+                        img: ""
                     },
                     {
                         name: "Accesorios para herramientas",
-                        link: "/c/accesorios/herramientas"
+                        link: "/c/accesorios/herramientas",
+                        img: ""
                     },
                     {
                         name: "Accesorios para el hogar",
-                        link: "/c/accesorios/hogar"
+                        link: "/c/accesorios/hogar",
+                        img: ""
                     }
                 ],
                 href: "/c/accesorios"

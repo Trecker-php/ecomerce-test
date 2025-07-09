@@ -94,9 +94,9 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
 
     return (
         <motion.div {...motionProps}>
-            <div className="flex items-start bg-white p-6 rounded-xl mb-6 shadow border border-gray-200">
-                <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
+            <div className="flex items-start bg-white p-6 rounded-xl mb-6 shadow border border-gray-200 ">
                 <div className="flex-grow">
+                    <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
                     <div className="flex justify-between items-start">
                         <div>
                             <h3 className="font-bold text-lg mb-1">{name}</h3>
@@ -133,7 +133,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
                         </button>
                     </div>
                     {1 < 5 && (
-                        <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200">
+                        <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200 gap-x-1 md:gap-x-2">
                             <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
                             <p className="text-sm text-yellow-800">Solo quedan algunos productos. Haz tu pedido pronto.</p>
                         </div>
@@ -279,7 +279,7 @@ export default function ShoppingCart() {
             <Navbar />
             <div className="container mx-auto px-4 py-8 min-h-screen">
                 <div className="flex flex-col lg-custom:flex-row gap-8">
-                    <div className="lg-custom:w-2/3 -mt-4">
+                    <div className="lg-custom:w-2/3 -mt-4 ">
                         <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
                         {emptyCart ? (
                             <>

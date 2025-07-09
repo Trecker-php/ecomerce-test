@@ -28,3 +28,12 @@ body,
   background-color: rgba(0, 0, 0, 0.5);
   border-radius: 4px;
 }
+
+.hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}

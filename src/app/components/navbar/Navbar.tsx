@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { verifyToken, getCart } from "@/app/api/requests";
 import { deleteCookie } from "cookies-next";
 import { SearchBar } from "./SearchBar"
+import MSI from "../../components/msi/msi";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -18,8 +19,10 @@ const Navbar = () => {
     const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
     const [returnNav, setReturnNav] = useState(false);
     const [openSearch, setIsOpenSearch] = useState(false);
-    const token = localStorage.getItem("token");
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") || '' : '';
     const [count, setCount] = useState(0);
+    const [counter, setCounter] = useState<string | null>(null);
+    const [listDic, setListDic] = useState<string | null>(null);
 
     const cartLength = async () => {
         if (token) {
@@ -31,8 +34,18 @@ const Navbar = () => {
         }
     };
 
-    useEffect(() => { if (token) cartLength() }, [localStorage.getItem("counter")]);
-    useEffect(() => { if (!token) cartLength() }, [localStorage.getItem("listDic")]);
+    useEffect(() => {
+        setCounter(localStorage.getItem("counter"));
+        setListDic(localStorage.getItem("listDic"));
+    }, []); // solo una vez al montar en cliente
+
+    useEffect(() => {
+        if (token) cartLength();
+    }, [counter, token]); // usa el state, no localStorage directamente
+
+    useEffect(() => {
+        if (!token) cartLength();
+    }, [listDic, token]); // usa el state
 
     useEffect(() => {
         cartLength();
@@ -107,12 +120,11 @@ const Navbar = () => {
 
     return (
         <nav className="bg-[#ffffff]">
+            <MSI />
             <div className="flex justify-between items-center top-0 z-30 w-full py-3">
                 <div className="flex justify-between items-center mx-auto w-5/6">
-                    <div className="flex justify-between items-center w-full gap-16">
-                        <Link href="/">
-                            <img src="/assets/logo-oficial-pinturas-acuario.png" alt="logo" width="113" height="24" />
-                        </Link>
+                    <div className="flex w-full gap-16">
+                        <Link href="/"><img src="/assets/logo-oficial-pinturas-acuario_cut.png" width="240" height="70" /></Link>
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
                             <div className="flex justify-between items-center gap-8">
                                 <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/">
@@ -127,24 +139,13 @@ const Navbar = () => {
                                 </Link>
                             </div>
                             <div className="flex justify-between items-center gap-3 p-2 rounded-md">
-                                <div className="flex items-center  w-full bg-slate-50 border border-opacity-1 rounded-xl px-4 py-2 shadow-sm"
-                                    onClick={() => { setIsOpenSearch(true); }}>
-                                    <MagnifyingGlassIcon
-                                        className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
-                                    <input type="text"
-                                        placeholder="Buscar"
-                                        className="w-full  bg-transparent outline-none font-bold"
-                                    />
-                                    <SearchBar openSearch={openSearch} setIsOpenSearch={setIsOpenSearch}></SearchBar>
+                                <div className="flex items-center w-full" onClick={() => { setIsOpenSearch(true); }}>
+                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
                                 </div>
                                 {isLoggedIn ? (
                                     <div className="relative">
-                                        <button
-                                            onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d] text-[#035db8]"
-                                        >
-                                            <UserIcon className="w-6 h-6 text-[#035db8]" />
-                                            <span>Hola, {userName}</span>
+                                        <button onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)} className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d] text-[#035db8]" >
+                                            <UserIcon className="w-6 h-6" /> {userName}
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
@@ -167,25 +168,22 @@ const Navbar = () => {
                             <div className="flex justify-between items-center gap-3">
                                 {isLoggedIn ? (
                                     <div className="relative">
-                                        <button
-                                            onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-[#e0024d]"
-                                        >
-                                            <UserIcon className="w-6 h-6 text-[#035db8]" />
-                                            <span>Hola, {userName}</span>
+                                        <button onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-[#e0024d]">
+                                            <span><UserIcon className="w-6 h-6 text-[#035db8]" /> {userName}</span>
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
                                     <Link className="transition duration-500 hover:text-[#e0024d] text-[#035db8]" href="/i">
-                                        <p>Iniciar sesión</p>
+                                        <UserIcon className="w-6 h-6 text-gray-400" />
                                     </Link>
                                 )}
                                 <Link href="/carrito" className="relative">
                                     <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
                                 </Link>
                                 <button className="w-9 h-9 " onClick={() => setIsOpenSearch(!openSearch)}>
-                                    <MagnifyingGlassIcon className=" text-[#035db8] " />
+                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
                                 </button>
                                 <button onClick={() => Reset()}>
                                     {isMenuOpen ? <XMarkIcon className="w-6 h-6 text-[#035db8]" /> : <Bars3Icon className="w-6 h-6 text-[#035db8]" />}
@@ -197,13 +195,9 @@ const Navbar = () => {
             </div>
             {isMenuOpen && (
                 <>
-                    <div
-                        className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300"
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    ></div>
-                    <div
-                        className={`fixed top-0 right-0 h-full w-64 bg-white z-40 transition-transform duration-300 ease-in-out
-                ${isMenuOpen ? "translate-x-0" : "translate-x-100"} flex flex-col items-center justify-center shadow-lg  overflow-y-auto `}>
+                    <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300" onClick={() => setIsMenuOpen(!isMenuOpen)} />
+                    <div className={`fixed top-0 right-0 h-full w-64 bg-white z-40 transition-transform duration-300 ease-in-out
+                        ${isMenuOpen ? "translate-x-0" : "translate-x-100"} flex flex-col items-center justify-center shadow-lg  overflow-y-auto `}>
                         <div className='fixed top-0 right-0 flex justify-between items-center px-6  mt-6 w-full'>
                             <button className={`${heading ? "pacity-100" : "opacity-0"}`}
                                 onClick={() => setReturnNav(!returnNav)}>
@@ -234,9 +228,8 @@ const Navbar = () => {
             )}
             {openSearch && (
                 <>
-                    <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300"
-                    ></div>
-                    <SearchBar openSearch={openSearch} setIsOpenSearch={setIsOpenSearch}></SearchBar>
+                    <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40 transition-opacity duration-300 backdrop-blur-sm" onClick={() => setIsOpenSearch(false)} />
+                    <SearchBar openSearch={openSearch} setIsOpenSearch={setIsOpenSearch} />
                 </>
             )}
             {isLoading && (
