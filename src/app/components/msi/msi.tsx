@@ -2,8 +2,10 @@ import Link from "next/link";
 import '../../../styles/globals.css';
 
 export default function MSI() {
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") || '' : '';
+
     return (
-        (!localStorage.getItem("token") && (
+        (!token && (
             <>
                 <div className="bg-[#1581f4] overflow-hidden">
                     <div className="whitespace-nowrap scroll-left-slow">
