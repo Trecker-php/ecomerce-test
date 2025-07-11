@@ -35,7 +35,7 @@ const NavLinks = () => {
             {links.map((link) => (
                 <div key={link.name} className="px-3 text-left md:cursor-pointer group">
                     <h1 className="py-5 flex justify-between items-center md:pr-0 pr-5 group" >
-                        <span className="md:inline font-bold text-[#035db8]">{link.name}</span>
+                        <span className="font-bold duration-500 hover:text-[#e0024d]">Productos</span>
                         <span className="text-xl md:hidden inline">
                             {heading === link.name && (<ChevronUpIcon className="w-6 h-6" />)}
                         </span>

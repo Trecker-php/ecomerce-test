@@ -7,6 +7,7 @@ import Slider from "./components/slider/slider";
 import Footer from "./components/footer/Footer";
 import Offers from "./components/ofertas/Offers";
 // import MSI from "./components/msi/msi";
+import Informativa from "./components/informativa/Info";
 
 export default function Home() {
   return (
@@ -17,8 +18,7 @@ export default function Home() {
       <BannerCompra/>
       <Catalog />
       <Offers />
-      <br />
-      <br />
+      <Informativa /> {/**  ////////////////////// */}
       <Footer /> 
     </div>
   );

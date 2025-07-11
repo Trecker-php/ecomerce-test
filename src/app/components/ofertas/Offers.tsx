@@ -18,8 +18,8 @@ export default function ProductRecommendations() {
             <br /><br />
             <div className="relative px-0 sm:px-2 md:px-3">
                 <div className="flex justify-between items-center">
-                    <button onClick={prevSlide} className="hidden sm:flex absolute left-2 top-1/2 transform -translate-y-1/2 rounded-full p-2 bg-white z-50 duration-300 hover:scale-105">
-                        <ChevronLeftIcon className="h-6 w-6 text-gray-600" />
+                    <button onClick={prevSlide} className="hidden sm:flex absolute left-2 top-1/2 transform -translate-y-1/2 rounded-full p-2 bg-acuario-blue z-50 duration-300 hover:scale-105">
+                        <ChevronLeftIcon className="h-6 w-6" />
                     </button>
                     <div className="flex space-x-4 overflow-x-auto pb-4 items-center hide-scrollbar snap-x snap-mandatory" ref={scrollContainerRef}>
                         {DataOffers.map((product, index) => (
@@ -29,28 +29,24 @@ export default function ProductRecommendations() {
                                         <img src={product.image} alt={product.ProductName} className="w-full h-full object-cover duration-300 hover:scale-105" style={{ aspectRatio: '1/1' }} />
                                     </Link>
                                 </div>
-                                <h3 className="font-bold text-sm sm:text-lg text-gray-800">{product.ProductName}</h3>
-                                <div className="mt-2">
-                                    {product.discount ? (
+                                <div className="-mt-50">
+                                <h3 className="flex h-auto font-bold text-sm sm:text-lg text-gray-800">{product.ProductName}</h3>
+                                    {product.discount > 0 && (
                                         <div>
                                             <p className="text-sm line-through md:text-md text-red-600">
                                                 MXN${product.originalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </p>
-                                            <p className="font-bold text-xl md:text-2xl text-gray-800">
-                                                MXN${product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                            </p>
                                         </div>
-                                    ) : (
-                                        <p className="font-bold text-sm text-gray-800">
-                                            MXN${product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </p>
                                     )}
+                                    <p className="font-bold text-xl md:text-2xl text-gray-800">
+                                        MXN${product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </p>
                                 </div>
                             </div>
                         ))}
                     </div>
-                    <button onClick={nextSlide} className="hidden sm:flex absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full p-2 bg-white z-50 duration-300 hover:scale-105">
-                        <ChevronRightIcon className="h-6 w-6 text-gray-600" />
+                    <button onClick={nextSlide} className="hidden sm:flex absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full p-2 bg-acuario-blue z-50 duration-300 hover:scale-105">
+                        <ChevronRightIcon className="h-6 w-6" />
                     </button>
                 </div>
             </div>

@@ -10,28 +10,28 @@ export const links = [
                     {
                         name: "Pinturas industriales",
                         link: "/c/pinturas/industriales",
-                        img: img
+                        img: "/assets/catalog/industrial.png"
                     },
                     {
                         name: "Pinturas para el hogar",
                         link: "/c/pinturas/hogar",
-                        img: img
+                        img: "/assets/catalog/vinilicas.png"
                     },
                     {
                         name: "Pinturas automotrices",
                         link: "/c/pinturas/automotrices",
-                        img: img
+                        img: "/assets/catalog/automotriz.png"
 
                     },
                     {
                         name: "Pinturas para madera",
                         link: "/c/pinturas/madera",
-                        img: img
+                        img: "/assets/catalog/madera.png"
                     },
                     {
                         name: "Pinturas para metal",
                         link: "/c/pinturas/metal",
-                        img: img
+                        img: "/assets/catalog/esmaltes.png"
                     }
                 ],
                 href: "/c/pinturas"

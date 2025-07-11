@@ -79,8 +79,8 @@ export default function PerfilPage() {
                                         ${isMobile ? 'p-2' : 'p-3'}
                                         rounded-lg
                                         transition-colors duration-200
-                                        hover:cursor-pointer hover:text-blue-700
-                                        ${activeComponent === item.id ? 'text-blue-700 font-bold' : ''}
+                                        hover:cursor-pointer hover:text-acuario-blue
+                                        ${activeComponent === item.id ? 'text-acuario-blue font-bold' : ''}
                                     `}
                                     onClick={() => setActiveComponent(item.id)}
                                 >

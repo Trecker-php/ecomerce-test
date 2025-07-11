@@ -14,6 +14,7 @@ type Product = {
 const productsData: { data: Product[] } = await getProductsDB();
 
 const test = productsData.data
+    .filter(p => p.discount > 0)  
     .slice(0, 8)
     .map(p => ({
         id: p.product_id,
