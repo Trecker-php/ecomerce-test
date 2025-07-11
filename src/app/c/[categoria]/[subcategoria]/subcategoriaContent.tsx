@@ -202,28 +202,38 @@ const SubcategoriaPage = () => {
                                     </span>
                                 </div>
                             </div>
+{/* ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 {productosPaginados.map((product: any) => (
                                     <div key={product.product_id} className="border rounded-lg overflow-hidden">
                                         <Link href={`/c/${categoria}/${subcategoria}/${product.product_id}`}>
-                                            <img src="/assets/prueba-prod.jpeg" alt={product.title} className="w-auto h-auto object-center" />
+                                            <img src={product.img[0]} alt={product.title} className="w-full aspect-square object-cover" />
                                         </Link>
+                                        {product.img.length > 1 && (
+                                            <div className="flex overflow-x-auto gap-2 p-2">
+                                                {product.img.slice(1).map((image: any, index: any) => (
+                                                    <img key={index} src={image} alt={`${product.title} vista ${index + 2}`}
+                                                        className="w-24 h-24 object-cover rounded cursor-pointer border-2 hover:border-blue-400 transition" />
+                                                ))}
+                                            </div>
+                                        )}
                                         <div className="p-4">
                                             <h2 className="text-lg text-gray-800">{product.name}</h2>
                                             <p className="text-sm text-gray-600">{product.description}</p>
                                             <p className="text-2xl mt-1 font-bold"> ${parseFloat(product.list_price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
-                                            <div className=''>
-                                                <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="mt-2 m-2 inline-block bg-green-500 text-white px-4 py-2 rounded">
+                                            <div>
+                                                <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="bg-acuario-blue text-lg rounded-full font-semibold hover:bg-blue-500 transition px-4 py-2">
                                                     Agregar al carrito
                                                 </button>
                                                 <Link href={`/c/${categoria}/${subcategoria}/${product.product_id}`}>
-                                                    <p className="mt-2 inline-block bg-blue-500 text-white px-4 py-2 rounded">Ver detalles</p>
+                                                    <button className="text-acuario-gray bg-gray-200 rounded-full font-semibold hover:bg-gray-300 transition px-4 py-2 mx-1"> Ver detalles</button>
                                                 </Link>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
                             </div>
+{/* ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                             <div className="flex justify-center mt-6 space-x-2">
                                 {Array.from({ length: totalPaginas }, (_, i) => (
                                     <button
@@ -262,7 +272,7 @@ const SubcategoriaPage = () => {
             />
             <br /><br /><br />
             <Footer />
-        </div>
+        </div >
     );
 };
 

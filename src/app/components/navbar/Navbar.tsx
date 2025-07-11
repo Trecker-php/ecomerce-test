@@ -119,7 +119,7 @@ const Navbar = () => {
     );
 
     return (
-        <nav className="bg-[#ffffff]">
+        <nav className="bg-acuario-white">
             <MSI />
             <div className="flex justify-between items-center top-0 z-30 w-full py-3">
                 <div className="flex justify-between items-center mx-auto w-5/6">
@@ -127,35 +127,35 @@ const Navbar = () => {
                         <Link href="/"><img src="/assets/logo-oficial-pinturas-acuario_cut.png" width="240" height="70" /></Link>
                         <div className="hidden lg-custom:flex w-full justify-between items-center">
                             <div className="flex justify-between items-center gap-8">
-                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d]" href="/">
                                     Inicio
                                 </Link>
                                 <NavLinks />
-                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/p/promociones">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d]" href="/p/promociones">
                                     Ofertas
                                 </Link>
-                                <Link className="transition duration-500 font-bold hover:text-[#e0024d] text-[#035db8]" href="/ubicaciones">
+                                <Link className="transition duration-500 font-bold hover:text-[#e0024d]" href="/ubicaciones">
                                     Ubicaciones
                                 </Link>
                             </div>
                             <div className="flex justify-between items-center gap-3 p-2 rounded-md">
                                 <div className="flex items-center w-full" onClick={() => { setIsOpenSearch(true); }}>
-                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
+                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-bold" />
                                 </div>
                                 {isLoggedIn ? (
                                     <div className="relative">
-                                        <button onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)} className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d] text-[#035db8]" >
+                                        <button onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)} className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d]" >
                                             <UserIcon className="w-6 h-6" /> {userName}
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
-                                    <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/i">
+                                    <Link className="transition duration-500 hover:text-[#e0024d] font-bold" href="/i">
                                         <UserIcon className="w-6 h-6 text-gray-400" />
                                     </Link>
                                 )}
                                 <Link href="/carrito" className="relative">
-                                    <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
+                                    <ShoppingCartIcon className="w-6 h-6" />
                                     {count > 0 && (
                                         <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                                             {count}
@@ -169,24 +169,29 @@ const Navbar = () => {
                                 {isLoggedIn ? (
                                     <div className="relative">
                                         <button onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                                            className="flex items-center gap-1 transition duration-500 text-[#035db8] hover:text-[#e0024d]">
-                                            <span><UserIcon className="w-6 h-6 text-[#035db8]" /> {userName}</span>
+                                            className="flex items-center gap-1 transition duration-500 hover:text-[#e0024d]">
+                                            <span><UserIcon className="w-6 h-6" /> {userName}</span>
                                         </button>
                                         {isAccountMenuOpen && <AccountMenu />}
                                     </div>
                                 ) : (
-                                    <Link className="transition duration-500 hover:text-[#e0024d] text-[#035db8]" href="/i">
+                                    <Link className="transition duration-500 hover:text-[#e0024d]" href="/i">
                                         <UserIcon className="w-6 h-6 text-gray-400" />
                                     </Link>
                                 )}
                                 <Link href="/carrito" className="relative">
-                                    <ShoppingCartIcon className="w-6 h-6 text-[#035db8]" />
+                                    <ShoppingCartIcon className="w-6 h-6" />
+                                    {count > 0 && (
+                                        <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                            {count}
+                                        </span>
+                                    )}
                                 </Link>
                                 <button className="w-9 h-9 " onClick={() => setIsOpenSearch(!openSearch)}>
-                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-boldtext-[#035db8]" />
+                                    <MagnifyingGlassIcon className="search-icon w-6 h-6 cursor-pointer font-bol" />
                                 </button>
                                 <button onClick={() => Reset()}>
-                                    {isMenuOpen ? <XMarkIcon className="w-6 h-6 text-[#035db8]" /> : <Bars3Icon className="w-6 h-6 text-[#035db8]" />}
+                                    {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
                                 </button>
                             </div>
                         </div>
@@ -206,7 +211,7 @@ const Navbar = () => {
                             <button onClick={() => { setIsMenuOpen(false); handleRegresar(); }}>X</button>
                         </div>
                         <div className="flex flex-col items-center gap-4 py-4">
-                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/">
+                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold" href="/">
                                 Inicio
                             </Link>
                             <NavLinksMobile heading={heading}
@@ -216,10 +221,10 @@ const Navbar = () => {
                                 openSubMenus={openSubMenus}
                                 setOpenSubMenus={setOpenSubMenus}
                             ></NavLinksMobile>
-                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/ubicaciones">
+                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold" href="/ubicaciones">
                                 Ubicaciones
                             </Link>
-                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold text-[#035db8]" href="/p/promociones">
+                            <Link className="transition duration-500 hover:text-[#e0024d] font-bold" href="/p/promociones">
                                 Ofertas
                             </Link>
                         </div>

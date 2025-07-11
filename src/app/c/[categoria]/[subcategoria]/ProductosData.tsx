@@ -26,6 +26,6 @@ export const ProductosData = [
     {
         category: 'metal',
         href: '/c/pinturas/metal',
-        products: productsData.data.filter((p: { categ_id: number }) => p.categ_id === 5)
+        products: productsData.data.filter((p: { categ_id: number }) => p.categ_id >= 5)
     }
 ]

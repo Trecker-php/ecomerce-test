@@ -14,10 +14,10 @@ export default function ResponsiveSlider() {
   const slides: Slide[] = [
     // 1700 x 320
     // 1700 x 500
-    { small: "../../assets/slider/E1.png", medium: "../../assets/slider/E1.png", large: "../../assets/slider/E1.png", },
-    { small: "../../assets/slider/E2.png", medium: "../../assets/slider/E2.png", large: "../../assets/slider/E2.png", },
-    { small: "../../assets/slider/E3.png", medium: "../../assets/slider/E3.png", large: "../../assets/slider/E3.png", },
-    { small: "../../assets/slider/E4.png", medium: "../../assets/slider/E4.png", large: "../../assets/slider/E4.png", },
+    { small: "../../assets/slider/B1.png", medium: "../../assets/slider/B1.png", large: "../../assets/slider/B1.png", },
+    { small: "../../assets/slider/B2.png", medium: "../../assets/slider/B2.png", large: "../../assets/slider/B2.png", },
+    { small: "../../assets/slider/B3.png", medium: "../../assets/slider/B3.png", large: "../../assets/slider/B3.png", },
+    { small: "../../assets/slider/B4.png", medium: "../../assets/slider/B4.png", large: "../../assets/slider/B4.png", },
   ];
 
   const nextSlide = () => { setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length); };
@@ -47,8 +47,8 @@ export default function ResponsiveSlider() {
           <picture key={index} className="flex-[0_0_100%] block relative">
             <source srcSet={slide.large} media="(min-width: 1024px)" />
             <source srcSet={slide.medium} media="(min-width: 768px)" />
-            <img src={slide.small} alt={`Slide ${index + 1}`} className="w-full h-full px-60 object-cover" />
-            <div className="pointer-events-none absolute bottom-0 left-0 w-full h-20 bg-gradient-to-t from-[#f8f4eb] via-white/20 to-transparent" />
+            <img src={slide.small} alt={`Slide ${index + 1}`} className="w-full h-full object-cover" />
+            <div className="pointer-events-none absolute bottom-0 left-0 w-full h-[50px] bg-gradient-to-t from-[#f8f4eb] via-white/20 to-transparent" />
           </picture>
         ))}
       </div>

@@ -94,60 +94,41 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
 
     return (
         <motion.div {...motionProps}>
-            <div className="flex items-start bg-white p-6 rounded-xl mb-6 shadow border border-gray-200 ">
-                <div className="flex-grow">
-                    <img src={image} alt={name} className="w-32 h-32 object-cover rounded-md" />
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <h3 className="font-bold text-lg mb-1">{name}</h3>
-                            <p className="text-sm text-gray-600 mb-1">{description}</p>
-                            <div className="flex items-center space-x-4 mb-3">
-                                <div className="flex items-center space-x-2">
-                                    <span className="text-sm">Cantidad</span>
-                                    <div className="flex items-center space-x-2">
-                                        <button type="button" onClick={() => handleQuantityChange(selectedQuantity - 1)}
-                                            className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg" >
-                                            –
-                                        </button>
-                                        <input
-                                            type="integer"
-                                            value={selectedQuantity.toString()}
-                                            onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
-                                            className="w-16 bg-white border border-gray-300 rounded-lg px-2 py-1 text-center"
-                                        />
-                                        <button type="button" onClick={() => handleQuantityChange(selectedQuantity + 1)}
-                                            className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg" >
-                                            +
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+            <div className="bg-acuario-white rounded-xl shadow border border-gray-200 p-4 sm:p-6 mb-6 flex flex-col md:flex-row items-start gap-4">
+                <img src={image[0]} alt={name} className="w-auto md:w-40 h-48 md:h-40 object-cover rounded-lg mx-auto md:mx-0" />
+                <div className="flex flex-col flex-1 justify-between space-y-2">
+                    <h3 className="font-bold text-lg md:text-xl text-center md:text-left text-acuario-gray">{name}</h3>
+                    <span className="font-bold text-2xl text-center md:text-left text-acuario-gray">
+                        ${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                    <div className="flex flex-wrap md:flex-nowrap items-center justify-center md:justify-start gap-2 mt-2">
+                        <div className="flex items-center gap-2">
+                            <button type="button" onClick={() => handleQuantityChange(selectedQuantity - 1)} className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg transition" >
+                                –
+                            </button>
+                            <input type="number" min="1" value={selectedQuantity} onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
+                                className="w-16 bg-white border border-gray-300 rounded-lg px-2 py-1 text-center" />
+                            <button type="button" onClick={() => handleQuantityChange(selectedQuantity + 1)} className="px-2 py-1 text-sm font-bold bg-gray-200 hover:bg-gray-300 rounded-lg transition" >
+                                +
+                            </button>
                         </div>
-                        <span className="font-bold text-lg">${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-
-                    </div>
-                    <div className="flex items-center space-x-4 mb-3">
-                        <button onClick={(e) => { e.currentTarget.blur(); deleteItem(); }} className="flex items-center text-sm text-gray-600 hover:text-black">
+                        <button onClick={(e) => { e.currentTarget.blur(); deleteItem(); }} className="flex items-center text-sm text-gray-600 hover:text-black" >
                             <TrashIcon className="w-5 h-5 mr-1" />
                             Eliminar
                         </button>
                     </div>
                     {1 < 5 && (
-                        <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200 gap-x-1 md:gap-x-2">
-                            <ExclamationCircleIcon className="w-6 h-6 mr-3 text-yellow-600" />
+                        <div className="bg-yellow-50 p-4 rounded-lg flex items-center mt-4 border border-yellow-200 gap-2">
+                            <ExclamationCircleIcon className="w-6 h-6 text-yellow-600" />
                             <p className="text-sm text-yellow-800">Solo quedan algunos productos. Haz tu pedido pronto.</p>
                         </div>
                     )}
                 </div>
-
-                {/* Renderizado condicional del modal */}
-                {modal.isVisible && (
-                    <Modal
-                        message={modal.message}
-                        onClose={() => setModal({ message: '', isVisible: false })}
-                    />
-                )}
             </div>
+
+            {modal.isVisible && (
+                <Modal message={modal.message} onClose={() => setModal({ message: '', isVisible: false })} />
+            )}
         </motion.div>
     );
 };
@@ -155,7 +136,7 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
 
 export default function ShoppingCart() {
     const [cartItems, setCartItems] = useState<CartItemProps[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [noCart, setNoCart] = useState(false);
     const [noLoggin, setNoLoggin] = useState(false);
     const [Subtotal, setSubtotal] = useState(0);
@@ -181,7 +162,7 @@ export default function ShoppingCart() {
                         quantity: prod.quantity,
                         price_unit: prod.list_price,
                         product_odoo_id: prod.odoo_product_id,
-                        image: '/assets/prueba-prod.jpeg',
+                        image: prod.img,
                         sale_order_line_id: 0,
                     })));
                 } else {
@@ -195,12 +176,13 @@ export default function ShoppingCart() {
                         token,
                         quantity: item.product_uom_qty,
                         price_unit: item.price_unit,
-                        image: '/assets/prueba-prod.jpeg',
+                        image: item.img,
                         sale_order_line_id: item.sale_order_line_id,
                         product_odoo_id: item.product_odoo_id,
                     }));
                     setCartItems(formattedCart);
                 }
+                setIsLoading(false);
             } catch (error) {
                 console.error('Error fetching cart:', error);
             } finally {
@@ -275,19 +257,25 @@ export default function ShoppingCart() {
     }
 
     return (
-        <div>
+        <>
             <Navbar />
             <div className="container mx-auto px-4 py-8 min-h-screen">
                 <div className="flex flex-col lg-custom:flex-row gap-8">
                     <div className="lg-custom:w-2/3 -mt-4 ">
-                        <h2 className="text-3xl font-bold mb-6">Bolsa de compra</h2>
-                        {emptyCart ? (
+                        <h2 className="text-3xl text-acuario-gray font-bold mb-6">Bolsa de compra</h2>
+                        {isLoading ? (
+                            <div className="flex flex-col items-center justify-center flex-grow px-4 text-center py-16 sm:py-24">
+                                <p className="text-acuario-gray text-lg animate-pulse">Cargando...</p>
+                            </div>
+                        ) : emptyCart ? (
                             <>
                                 {Array.isArray(cartItems) && cartItems.map((item, index) => (
                                     <CartItem key={item.sale_order_line_id || item.id} {...item} onDelete={handleDeleteItem} onQuantityChange={subtotalUpdated} />
                                 ))}
                             </>
-                        ) : (<p className="text-center text-lg text-gray-600 mt-8"> Tu carrito de compras está vacío. </p>)}
+                        ) : (
+                            <p className="text-center text-lg text-gray-600 mt-8"> Tu carrito de compras está vacío. </p>
+                        )}
                     </div>
                     <div className="lg-custom:w-1/3 pt-[43px]">
                         <div className="bg-white p-6 rounded-xl shadow border border-gray-200 sticky top-32">
@@ -325,13 +313,6 @@ export default function ShoppingCart() {
                     </div>
                 </div>
             </div>
-            {isLoading && (
-                <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
-                    <div className="text-white">
-                        <h2>Cargando...</h2>
-                    </div>
-                </div>
-            )}
             {noCart && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
                     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
@@ -350,7 +331,7 @@ export default function ShoppingCart() {
                     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
                         <h2 className="text-xl font-bold mb-4">Error</h2>
                         <div className="mb-4">
-                            <p> Se requiere inicar sesión. <a href='/i' className='text-blue-700'> Haga click aqui </a></p>
+                            <p> Se requiere inicar sesión. <a href='/i' className='text-acuario-blue'> Haga click aqui </a></p>
                         </div>
                         <button onClick={() => { setNoLoggin(false) }} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
                             Cerrar
@@ -358,6 +339,6 @@ export default function ShoppingCart() {
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }

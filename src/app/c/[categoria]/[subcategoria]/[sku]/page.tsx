@@ -1,12 +1,13 @@
-'use client'
+"use client"
 
-import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import Navbar from '@/app/components/navbar/Navbar';
-import Link from 'next/link';
-import Footer from '@/app/components/footer/Footer';
-import { getProductById, getWarehouse, createSaleOrderWeb, createSaleOrderLineWeb } from '@/app/api/requests';
-import { getCookie } from 'cookies-next';
+import AlertModal from '@/app/components/alert/AlertModal';
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import Navbar from "@/app/components/navbar/Navbar";
+import Link from "next/link";
+import Footer from "@/app/components/footer/Footer";
+import { getProductById, getWarehouse, createSaleOrderWeb, createSaleOrderLineWeb } from "@/app/api/requests";
+import { getCookie } from "cookies-next";
 
 interface Product {
     product_id: number;
@@ -21,176 +22,29 @@ interface Product {
     title: number;
 }
 
-// Modal Component
-interface ModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    title: string;
-    content: React.ReactNode;
-    sku?: number;
-}
-
-const Modal = ({ isOpen, onClose, title, content }: ModalProps) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4">{title}</h2>
-                <div className="mb-4">{content}</div>
-                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    );
-};
-
-const ModalCart = ({ isOpen, onClose, title }: ModalProps) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4">{title}</h2>
-                <div className="mb-4">
-                    <p>Producto agregado a la bolsa de compra</p>
-                </div>
-                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    );
-}
-
-const ModalCartNoLogin = ({ isOpen, onClose, title }: ModalProps) => {
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4">{title}</h2>
-                <div className="mb-4">
-                    <p> Se requiere inicar sesión. <a href='/i' className='text-blue-700'> Haga click aqui </a></p>
-                </div>
-                <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    );
-}
-
-const ModalWarehouse = ({ isOpen, onClose, title, sku }: ModalProps) => {
-    const [warehouseData, setWarehouseData] = useState<any[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        const fetchWarehouseData = async () => {
-            const token = getCookie('user');
-            if (typeof token === 'string' && sku) {
-                setLoading(true);
-                setError(null);
-                try {
-                    const response = await getWarehouse(token, sku);
-                    if (response?.data) {
-                        setWarehouseData(response.data);
-                    } else {
-                        setWarehouseData([]);
-                    }
-                } catch (error) {
-                    console.error('Error fetching warehouse data:', error);
-                    setError('Error al obtener datos');
-                } finally {
-                    setLoading(false);
-                }
-            } else {
-                // Si no hay token, mostramos un mensaje indicando que debe iniciar sesión
-                setError('Favor de loguearse para ver las existencias.');
-            }
-        };
-
-        if (isOpen) fetchWarehouseData();
-    }, [isOpen, sku]);
-
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-lg">
-                <h2 className="text-2xl font-bold mb-4">{title}</h2>
-                <div className="mb-4">
-                    {loading && <p>Cargando...</p>}
-                    {error && (
-                        <div className="text-red-500">
-                            {error.includes('loguearse') ? (
-                                <p>
-                                    {error}{' '}
-                                    <Link href="/i" className="text-blue-500 underline hover:text-blue-700">
-                                        Inicia sesión aquí
-                                    </Link>
-                                </p>
-                            ) : (
-                                <p>{error}</p>
-                            )}
-                        </div>
-                    )}
-                    {!loading && !error && warehouseData.length > 0 ? (
-                        <div className="max-h-64 overflow-y-auto">
-                            <div className="grid grid-cols-1 gap-4">
-                                {warehouseData.map((item, index) => {
-                                    return (
-                                        <div
-                                            key={index}
-                                            className="bg-[#1581f4] p-4 cursor-pointer rounded-md shadow flex justify-between items-center"
-                                            onClick={() => alert('Clicked on item ' + item.name)}
-                                        >
-                                            <span className="font-medium text-white">{item.name}</span>
-                                            <span className="text-white font-semibold">{item.quantity} unidades</span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ) : (
-                        !loading && <p>No se encontraron datos</p>
-                    )}
-                </div>
-
-                <button
-                    onClick={onClose}
-                    className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors"
-                >
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    );
-};
-
 const ProductPage = () => {
     const { sku, categoria, subcategoria } = useParams();
-    const decodedSku = (typeof sku === 'string' ? sku : '')
-        .split(':')[0]         // Obtiene solo la parte antes de ":"
-        .split('-').pop();      // Toma la última parte después de "-"
-
-    const skuNumber = decodedSku ? decodedSku.match(/^\d+/)?.[0] || '' : '';
-
+    const decodedSku = (typeof sku === "string" ? sku : "")
+        .split(":")[0]         // Obtiene solo la parte antes de ":"
+        .split("-").pop();      // Toma la última parte después de "-"
+    const skuNumber = decodedSku ? decodedSku.match(/^\d+/)?.[0] || "" : "";
     const [product, setProduct] = useState<Product | undefined>(undefined);
-    const [selectedImage, setSelectedImage] = useState('');
-    const [product_odoo_id, setProductOdooId] = useState('');
+    const [selectedImage, setSelectedImage] = useState("");
+    const [product_odoo_id, setProductOdooId] = useState("");
     const [price_product, setPriceProduct] = useState(0);
-    const [isCartModalOpen, setIsCartModalOpen] = useState(false);
-    const [isCartModalNoLoginOpen, setIsCartModalNoLoginOpen] = useState(false);
-
+    const [isStockModalOpen, setIsStockModalOpen] = useState(false);
+    /////////////////////////////////////////////////////////////////////
+    const [Colors, setColors] = useState(false);
+    const [ModalCart, setModalCart] = useState(false);
+    const [loading, setLoading] = useState(true);
+    /////////////////////////////////////////////////////////////////////
     useEffect(() => {
         const fetchProduct = async () => {
             const fetchedProduct = await getProductById(Number(skuNumber));
             setProduct(fetchedProduct.data);
+            setLoading(false);
             if (fetchedProduct.data) {
-                // setSelectedImage(fetchedProduct.data.img[0]);
+                setSelectedImage(fetchedProduct.data.img[0]);
                 setProductOdooId(fetchedProduct.data.odoo_product_id);
                 setPriceProduct(fetchedProduct.data.list_price);
             }
@@ -198,36 +52,16 @@ const ProductPage = () => {
         fetchProduct();
     }, [decodedSku]);
 
-
-    // States to control the modals
-    const [isStockModalOpen, setIsStockModalOpen] = useState(false);
-    const [isColorsModalOpen, setIsColorsModalOpen] = useState(false);
-
     const showProduct = (sku: string) => {
-        setIsCartModalOpen(true);
-    }
-
-    if (!product) {
-        return (
-            <div className='bg-[#fff] min-h-screen flex flex-col'>
-                <Navbar />
-                <div className="flex-grow flex flex-col justify-center items-center">
-                    <div className="text-4xl font-semibold mb-4">Producto no encontrado.</div>
-                    <Link href={`/c/${categoria}/${subcategoria}/`}>
-                        <p className="text-2xl text-blue-500 hover:underline">Volver</p>
-                    </Link>
-                </div>
-                <Footer />
-            </div>
-        );
+        setModalCart(true);
     }
 
     const addCart = () => {
-        const token = getCookie('token');
+        const token = getCookie("token");
 
-        if (typeof token === 'string') {
+        if (typeof token === "string") {
             createSaleOrderWeb(token).then((response) => {
-                createSaleOrderLineWeb(Number(product_odoo_id), product.name, price_product, token, 0).then((response) => {
+                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || '', price_product, token, 0).then((response) => {
                     showProduct(product_odoo_id);
                 });
             });
@@ -236,7 +70,6 @@ const ProductPage = () => {
             const addProductToLocalStorage = async () => {
                 const id = Number(product?.product_id || 0);
                 if (!id) return console.error("ID inválido:", product);
-
                 const prodRes = await getProductById(id);
                 const prod = prodRes?.data || {};
                 const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
@@ -259,115 +92,79 @@ const ProductPage = () => {
                     });
                 }
                 localStorage.setItem("listDic", JSON.stringify(lista));
-                setIsCartModalOpen(true);
+                setModalCart(true);
             };
             addProductToLocalStorage();
         }
-
-
     }
 
     return (
-        <div className='bg-[#fff]'>
+        <div className="bg-acuario-white min-h-screen flex flex-col text-acuario-gray">
             <Navbar />
-            <div className="container mx-auto px-4 py-8">
-                <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
-                <div className="flex flex-col md:flex-row">
-                    <div className="md:w-1/2 mb-4 md:mb-0">
-                        <div className="flex">
-                            <div className="w-1/6 flex flex-col space-y-2 mr-4">
-                                {product.img && product.img.map((image, index) => (
-                                    <img
-                                        key={index}
-                                        src="/assets/prueba-prod.jpeg"
-                                        alt={`${product.title} - Vista ${index + 1}`}
-                                        className={`w-16 h-16 object-cover cursor-pointer border-2 ${selectedImage === image ? 'border-gray-500' : 'border-transparent'
-                                            }`}
-                                        onClick={() => setSelectedImage(image)}
-                                    />
-                                ))}
+            <main className="flex-grow">
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center flex-grow px-4 text-center py-16 sm:py-24">
+                        <p className="text-acuario-gray text-lg animate-pulse">Cargando...</p>
+                    </div>
+                ) : !product ? (
+                    <div className="flex flex-col items-center justify-center flex-grow px-4 text-center py-40 sm:py-24">
+                        <h1 className="text-3xl sm:text-4xl font-bold text-acuario-gray mb-6">Producto no encontrado</h1>
+                        <Link href={`/c/${categoria}/${subcategoria}/`} className="w-full max-w-xs sm:max-w-sm">
+                            <button className="w-full bg-gray-200 py-3 rounded-full font-semibold hover:bg-gray-300 transition text-acuario-gray" >
+                                Volver a la categoría
+                            </button>
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="container mx-auto px-4 py-10 text-acuario-gray">
+                        <div className="flex flex-col md:flex-row gap-8">
+                            <div className="md:w-1/2 space-y-4">
+                                <div className="flex gap-4">
+                                    <div className="flex flex-col gap-2 w-1/5">
+                                        {product.img?.map((image, index) => (
+                                            <img key={index} src={image} alt={`${product.title} vista ${index + 1}`} onClick={() => setSelectedImage(image)}
+                                                className={`w-full aspect-square object-cover rounded-xl border-2 cursor-pointer transition
+                                                ${selectedImage === image ? "border-acuario-blue" : "border-transparent hover:border-gray-300"}`} />
+                                        ))}
+                                    </div>
+                                    <div className="w-4/5"><img src={selectedImage} alt={product.name} className="w-full h-auto" /></div>
+                                </div>
                             </div>
-                            <div className="w-4/6">
-                                <img
-                                    src="/assets/prueba-prod.jpeg"
-                                    alt={product.name}
-                                    className="w-full h-auto object-cover"
-                                />
-
+                            <div className="md:w-1/2 space-y-4">
+                                <h2 className="text-4xl font-semibold">{product.name}</h2>
+                                <p className="text-3xl sm:text-4xl font-extrabold">
+                                    ${(product.list_price - ((product.discount / 100) * product.list_price)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </p>
+                                {product.discount > 0 && (
+                                    <p className="text-sm text-red-600">
+                                        {product.discount}% de descuento • Antes: ${product.list_price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </p>
+                                )}
+                                <p className="text-sm">Categoría: {subcategoria}</p>
+                                <p className="text-sm">Código de barras: {product.barcode}</p>
+                                <div className="flex flex-col space-y-3 pt-4 w-full max-w-sm">
+                                    <button onClick={() => { addCart(); setModalCart(true); }} className="bg-acuario-blue text-xl py-3 rounded-full font-semibold hover:bg-blue-500 transition w-full" >
+                                        Agregar a la bolsa de compra
+                                    </button>
+                                    <button onClick={() => { setIsStockModalOpen(true), console.log(product) }} className="bg-gray-200 py-3 rounded-full font-semibold hover:bg-gray-300 transition w-full" >
+                                        Checar existencias por sucursal
+                                    </button>
+                                    <div className="flex flex-col sm:flex-row gap-3 w-full">
+                                        <button onClick={() => setColors(true)} className="bg-gray-200 py-3 rounded-full font-semibold hover:bg-gray-300 transition w-full sm:w-1/2" >
+                                            Ver colores
+                                        </button>
+                                        <Link href={`/c/${categoria}/${subcategoria}/`} className="bg-acuario-blue py-3 rounded-full font-semibold hover:bg-blue-500 transition w-full sm:w-1/2 text-center">
+                                            Volver
+                                        </Link>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div className="md:w-1/2 md:pl-8">
-                        <h2 className="text-3xl text-gray-800">{product.name}</h2>
-                        <p className="text-4xl mt-2 font-black drop-shadow-sm"> ${product.list_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
-                        {product.discount > 0 && (
-                            <p className="text-sm text-red-600 mb-4">
-                                Descuento: {product.discount}% - Antes: ${(product.list_price * ((product.discount * 100) * product.list_price)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </p>
-                        )}
-                        <div className="mb-4">
-                            <p className='text-sm text-gray-600'>Categoria: {subcategoria}</p>
-                        </div>
-                        <div className="mb-4">
-                            <p className="font-semibold mb-2">Barcode: {product.barcode}</p>
-                        </div>
-                        <div className="space-y-4">
-                            <button onClick={addCart} className="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors">
-                                Agregar a la bolsa de compra
-                            </button>
-                            <br />
-                            <button onClick={() => setIsStockModalOpen(true)} className="bg-gray-200 text-black px-6 py-2 rounded-full hover:bg-gray-300 transition-colors">
-                                Checar existencias por sucursal
-                            </button>
-                            <div className="flex space-x-4">
-                                <button onClick={() => setIsColorsModalOpen(true)} className="bg-gray-200 text-black px-6 py-2 rounded-full hover:bg-gray-300 transition-colors">
-                                    Ver colores
-                                </button>
-                                <Link href={`/c/${categoria}/${subcategoria}/`}>
-                                    <p className="inline-block bg-blue-500 text-white px-6 py-2 rounded-full text-center">Volver</p>
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Stock Modal */}
-            <ModalWarehouse
-                isOpen={isStockModalOpen}
-                onClose={() => setIsStockModalOpen(false)}
-                title="Existencias"
-                content={<p>Stock disponible: </p>}
-                sku={Number(product_odoo_id)}
-            />
-
-            <ModalCart
-                isOpen={isCartModalOpen}
-                onClose={() => setIsCartModalOpen(false)}
-                title="Bolsa de compra"
-                content={<p>Producto agregado a la bolsa de compra</p>}
-                sku={Number(product_odoo_id)}
-            />
-
-            <ModalCartNoLogin
-                isOpen={isCartModalNoLoginOpen}
-                onClose={() => setIsCartModalNoLoginOpen(false)}
-                title="Bolsa de compra"
-                content={<p>Se requiere estar logueado para agregar al carrito</p>}
-            />
-
-            {/* Colors Modal */}
-            <Modal
-                isOpen={isColorsModalOpen}
-                onClose={() => setIsColorsModalOpen(false)}
-                title="Colores disponibles"
-                content={
-                    <p>
-                        Hola
-                    </p>
-                }
-            />
-            <br /><br /><br />
+                )}
+            </main>
+            <AlertModal isOpen={ModalCart} onClose={() => setModalCart(false)} message="Producto agregado a la bolsa de compra" />
+            <AlertModal isOpen={Colors} onClose={() => setColors(false)} message="Hola" />
             <Footer />
         </div>
     );
