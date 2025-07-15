@@ -3,7 +3,7 @@ import { ProductosService } from './productos.service';
 import { Query } from '@nestjs/common';
 @Controller('products')
 export class ProductosController {
-    constructor(private readonly externalApiService: ProductosService) {}
+    constructor(private readonly externalApiService: ProductosService) { }
 
     @Get()
     async getProducts(@Headers('Authorization') authHeader: string): Promise<any> {
@@ -12,7 +12,7 @@ export class ProductosController {
         if (!token) {
             throw new HttpException('Token is missing', HttpStatus.UNAUTHORIZED);
         }
-        
+
         return this.externalApiService.getProducts(token);
     }
     @Get('search')
@@ -22,7 +22,7 @@ export class ProductosController {
         }
 
         try {
-            const products = await this.externalApiService.searchProductsDB(); 
+            const products = await this.externalApiService.searchProductsDB();
             const filteredProducts = products.filter((product: any) =>
                 product.name.toLowerCase().includes(query.toLowerCase())
             );
@@ -40,7 +40,7 @@ export class ProductosController {
         }
 
         try {
-            const productsCategories = await this.externalApiService.SearchCategoriesDB(); 
+            const productsCategories = await this.externalApiService.SearchCategoriesDB();
             const filteredProducts = productsCategories.filter((product: any) =>
                 product.category_name.toLowerCase().includes(query.toLowerCase())
             );
@@ -53,6 +53,10 @@ export class ProductosController {
 
     }
 
+    @Get('Colors')
+    async getProductByUom(): Promise<any> {
+        return this.externalApiService.getColors();
+    }
 
     @Get('all')
     async getAllProducts(@Headers('Authorization') authHeader: string): Promise<any> {
@@ -69,9 +73,9 @@ export class ProductosController {
         return this.externalApiService.getAllProductsDB();
     }
     @Get('all-cat')
-        async getAllCategoriesDB(): Promise<any> {
-            return this.externalApiService.getAllCategoriesDB();
-        }
+    async getAllCategoriesDB(): Promise<any> {
+        return this.externalApiService.getAllCategoriesDB();
+    }
     @Get(':product_id')
     async getProductById(@Param('product_id') product_id: number): Promise<any> {
         return this.externalApiService.getProductById(product_id);
@@ -85,7 +89,5 @@ export class ProductosController {
     async updateProduct(@Param('product_id') product_id: number, @Body() updateData: string): Promise<any> {
         return this.externalApiService.updateProduct(product_id, updateData);
     }
-    
-
 
 }
