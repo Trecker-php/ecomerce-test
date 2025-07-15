@@ -8,6 +8,7 @@ import { getCookie } from 'cookies-next';
 import Link from 'next/link';
 import Navbar from '../../../components/navbar/Navbar';
 import Footer from '../../../components/footer/Footer';
+import AlertModal from '@/app/components/alert/AlertModal';
 
 import SideBar from '../SideBar';
 import { useFilter } from '../FilterContext';
@@ -81,8 +82,6 @@ const SubcategoriaPage = () => {
         return filteredProducts
     }
 
-    const filteredProducts = getFilteredProducts();
-
     const addCart = (product: Product) => {
         const token = getCookie('token');
         setProductname(product.name);
@@ -124,41 +123,6 @@ const SubcategoriaPage = () => {
         }
     }
 
-    const ModalCart = ({ isOpen, onClose, title }: ModalProps) => {
-        if (!isOpen) return null;
-
-        return (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-                <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                    <h2 className="text-xl font-bold mb-4">{title}</h2>
-                    <div className="mb-4">
-                        <p><b>{productname}</b> agregado al carrito</p>
-                    </div>
-                    <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                        Cerrar
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
-    const ModalCartNoLogin = ({ isOpen, onClose, title }: ModalProps) => {
-        if (!isOpen) return null;
-        return (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-                <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                    <h2 className="text-xl font-bold mb-4">{title}</h2>
-                    <div className="mb-4">
-                        <p> Se requiere inicar sesión. <a href='/i' className='text-blue-700'> Haga click aqui </a></p>
-                    </div>
-                    <button onClick={onClose} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                        Cerrar
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
     const productosOrdenados = useMemo(() => {
         const productos = [...(subcategoriaData?.products || [])];
         return productos.sort((a, b) => {
@@ -180,14 +144,12 @@ const SubcategoriaPage = () => {
         <div className='bg-[#fff]'>
             <Navbar />
             <div className='flex'>
-                {/* <SideBar/> */}
 
                 <div className="container mx-auto px-4">
                     {subcategoriaData ? (
                         <>
                             <h1 className="text-2xl font-bold my-4">{subcategoriaData.category} ({subcategoriaData.products.length})</h1>
                             <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
-                                {/* Ordenamiento */}
                                 <div className="flex flex-col">
                                     <label className="text-gray-600 text-sm mb-1" htmlFor="orden">Ordenar por</label>
                                     <select id="orden" className="bg-gray-200 px-4 py-2 rounded" value={orden} onChange={(e) => { setOrden(e.target.value); setPaginaActual(1); }} >
@@ -202,7 +164,6 @@ const SubcategoriaPage = () => {
                                     </span>
                                 </div>
                             </div>
-{/* ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 {productosPaginados.map((product: any) => (
                                     <div key={product.product_id} className="border rounded-lg overflow-hidden">
@@ -218,29 +179,23 @@ const SubcategoriaPage = () => {
                                             </div>
                                         )}
                                         <div className="p-4">
-                                            <h2 className="text-lg text-gray-800">{product.name}</h2>
+                                            <h2 className="text-lg text-gray-800 h-12 overflow-hidden">{product.name}</h2>
                                             <p className="text-sm text-gray-600">{product.description}</p>
                                             <p className="text-2xl mt-1 font-bold"> ${parseFloat(product.list_price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
                                             <div>
-                                                <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="bg-acuario-blue text-lg rounded-full font-semibold hover:bg-blue-500 transition px-4 py-2">
-                                                    Agregar al carrito
-                                                </button>
+                                                <button onClick={(e) => { e.currentTarget.blur(); addCart(product); }} className="btn-rounded btn-blue transition px-4 py-2 mr-1">Agregar al carrito</button>
                                                 <Link href={`/c/${categoria}/${subcategoria}/${product.product_id}`}>
-                                                    <button className="text-acuario-gray bg-gray-200 rounded-full font-semibold hover:bg-gray-300 transition px-4 py-2 mx-1"> Ver detalles</button>
+                                                    <button className="btn-rounded btn-gray transition px-4 py-2 ml-4"> Ver detalles</button>
                                                 </Link>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
                             </div>
-{/* ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ */}
                             <div className="flex justify-center mt-6 space-x-2">
                                 {Array.from({ length: totalPaginas }, (_, i) => (
-                                    <button
-                                        key={i + 1}
-                                        onClick={() => setPaginaActual(i + 1)}
-                                        className={`px-3 py-1 rounded ${paginaActual === i + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'}`}
-                                    >
+                                    <button key={i + 1} onClick={() => setPaginaActual(i + 1)}
+                                        className={`btn px-3 py-1 ${paginaActual === i + 1 ? 'btn-blue text-white' : 'bg-gray-200 text-black'}`}>
                                         {i + 1}
                                     </button>
                                 ))}
@@ -251,25 +206,14 @@ const SubcategoriaPage = () => {
                             <div className="flex-grow flex flex-col justify-center items-center">
                                 <div className="text-4xl font-semibold mb-4">Categoría {subcategoria} no encontrada.</div>
                                 <Link href={`/c/${categoria}/`}>
-                                    <p className="text-2xl text-blue-500 hover:underline">Volver</p>
+                                    <button className="btn-rounded py-3 w-40 btn-blue text-2xl">Volver</button>
                                 </Link>
                             </div>
                         </div>
                     )}
                 </div>
             </div>
-            <ModalCart
-                isOpen={isCartModalOpen}
-                onClose={() => setIsCartModalOpen(false)}
-                title="Bolsa de compra"
-                content={<p>Se agrego producto agregado a la bolsa de compra</p>}
-            />
-            <ModalCartNoLogin
-                isOpen={isCartModalNoLoginOpen}
-                onClose={() => setIsCartModalNoLoginOpen(false)}
-                title="Bolsa de compra"
-                content={<p>Se requiere estar logueado para agregar al carrito</p>}
-            />
+            <AlertModal isOpen={isCartModalOpen} onClose={() => setIsCartModalOpen(false)} message={`${productname} agregado al carrito`} />
             <br /><br /><br />
             <Footer />
         </div >

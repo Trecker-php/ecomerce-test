@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const socialLinks = [
-    { href: 'https://www.facebook.com/PinturasAcuarioDelNorte/?locale=es_LA', ico: "/assets/facebook.png", label: "Facebook" },
-    { href: 'https://www.instagram.com/pinturasacuariodelnorte?igsh=MWd3OXhycDJ0MXh0NA==', ico: "/assets/instagram.png", label: "Instagram" },
-    { href: 'https://www.tiktok.com/@pinturasacuariodelnorte?_t=ZM-8xt8yKj2vw8&_r=1', ico: "/assets/tiktok.png", label: "Tiktok" },
+    { href: 'https://www.facebook.com/PinturasAcuarioDelNorte/?locale=es_LA', ico: "/assets/socialLog/facebook.png", label: "Facebook" },
+    { href: 'https://www.instagram.com/pinturasacuariodelnorte?igsh=MWd3OXhycDJ0MXh0NA==', ico: "/assets/socialLog/instagram.png", label: "Instagram" },
+    { href: 'https://www.tiktok.com/@pinturasacuariodelnorte?_t=ZM-8xt8yKj2vw8&_r=1', ico: "/assets/socialLog/tiktok.png", label: "Tiktok" },
 ];
 
 export default function Footer() {
@@ -45,7 +45,7 @@ export default function Footer() {
                     </div>
                     <Link href="https://acuariopinturas.com/acerca-de/" passHref>
                         <br />
-                        <button className="inline-flex items-center justify-center w-full py-2 rounded-lg bg-acuario-white shadow transition-transform duration-300 hover:scale-105 hover:shadow-md font-semibold">
+                        <button className="btn inline-flex items-center justify-center w-full py-2 rounded-lg bg-acuario-white">
                             Nosotros
                         </button>
                     </Link>
