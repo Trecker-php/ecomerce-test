@@ -29,8 +29,7 @@ export default function ProductRecommendations() {
                                         <img src={product.image} alt={product.ProductName} className="w-full h-full object-cover duration-300 hover:scale-105" style={{ aspectRatio: '1/1' }} />
                                     </Link>
                                 </div>
-                                <div className="-mt-50">
-                                <h3 className="flex h-auto font-bold text-sm sm:text-lg text-gray-800">{product.ProductName}</h3>
+                                    <h3 className="flex font-bold text-sm sm:text-lg text-gray-800 h-12 overflow-hidden">{product.ProductName}</h3>
                                     {product.discount > 0 && (
                                         <div>
                                             <p className="text-sm line-through md:text-md text-red-600">
@@ -41,7 +40,6 @@ export default function ProductRecommendations() {
                                     <p className="font-bold text-xl md:text-2xl text-gray-800">
                                         MXN${product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </p>
-                                </div>
                             </div>
                         ))}
                     </div>

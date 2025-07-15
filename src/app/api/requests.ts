@@ -49,7 +49,7 @@ export interface ChangePasswordInterface {
     code: string;
     password: string;
 }
-export interface Products{
+export interface Products {
     Id: number,
     img: string,
     name: string,
@@ -267,7 +267,7 @@ export const searchCategories = async (searchTerm: string) => {
 }
 export const getProductsByCat = async (searchTerm: number) => {
     try {
-      const response = await api.get(`/products/categ/${searchTerm}`);
+        const response = await api.get(`/products/categ/${searchTerm}`);
 
         return response.data;
     } catch (error) {
@@ -470,6 +470,18 @@ export const checkExistencesByWarehouse = async (token_odoo: string, data: Locat
 export const getSaleOrders = async (token: string) => {
     try {
         const response = await api.get('/cart/sale-orders', { headers: { Authorization: `Bearer ${token}` } });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
+export const getColors = async () => {
+    try {
+        const response = await api.get(`/products/Colors`);
         return response.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {

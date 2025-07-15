@@ -76,3 +76,19 @@ body,
 .text-acuario-gray {
   @apply text-gray-800;
 }
+
+.btn {
+  @apply rounded font-semibold shadow transition-transform duration-300 hover:scale-105 hover:shadow-md;
+}
+
+.btn-rounded {
+  @apply rounded-full font-semibold shadow transition-transform duration-300 hover:scale-105 hover:shadow-md;
+}
+
+.btn-blue {
+  @apply bg-acuario-blue;
+}
+
+.btn-gray {
+  @apply bg-gray-200;
+}

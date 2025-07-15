@@ -390,7 +390,7 @@ const Checkout = () => {
                                     <br />
                                     <div className="flex items-center justify-center flex-wrap gap-4 mb-4">
                                         <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png" alt="PayPal" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
-                                        <img src="/assets/MP_RGB_HANDSHAKE_color_horizontal.png" alt="MercadoPago" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
+                                        <img src="/assets/bankLog/mercadoPago.png" alt="MercadoPago" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
                                         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Logo_de_Banregio.svg/960px-Logo_de_Banregio.svg.png" alt="Banregio" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
                                         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/BBVA_Bancomer_logo.svg/779px-BBVA_Bancomer_logo.svg.png" alt="BBVA" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
                                         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Banco_Santander_Logotipo.svg/238px-Banco_Santander_Logotipo.svg.png" alt="Santander" className="h-8 max-w-[100px] object-contain hover:scale-105 transition-transform duration-200" />
