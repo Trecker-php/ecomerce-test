@@ -2,19 +2,16 @@ import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import axios, { AxiosInstance } from 'axios';
 import { product_product_web } from './product_product_web.entity';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { product_category_web } from '../categorias/category.entity';
 
 @Injectable()
 export class ProductosService {
-     constructor(
+    constructor(
         @InjectRepository(product_product_web)
         private productRepository: Repository<product_product_web>,
-
-       @InjectRepository(product_category_web)
-        private categoryRepository: Repository<product_category_web>, 
-
-
+        @InjectRepository(product_category_web)
+        private categoryRepository: Repository<product_category_web>,
     ) { }
 
     private createAxiosInstance(token: string): AxiosInstance {
@@ -184,24 +181,8 @@ export class ProductosService {
             }
         }
     }
-    /*
-    async getAllProductsDB(): Promise<any> {
-        try {
-            console.log('Getting all products from database');
-            const response = await this.productRepository.find();
-            console.log('All products retrieved from database');
 
-            return {
-                success: true,
-                data: response,
-                message: 'All products retrieved',
-            };
-        } catch (error) {
-            this.handleError(error);
-        }
-    }
-*/
-    async getAllProductsDB(): Promise<any>  {
+    async getAllProductsDB(): Promise<any> {
         try {
             const productos = await this.productRepository.find();
             // Calcular el iva antes de mostrar
@@ -225,9 +206,9 @@ export class ProductosService {
             const response = await this.getAllProductsDB();
 
             if (response.status === 200) {
-                return response.data; 
+                return response.data;
             } else {
-                return []; 
+                return [];
             }
         } catch (error) {
             console.error('Error:', error);
@@ -235,7 +216,7 @@ export class ProductosService {
         }
     }
 
-     async getAllCategoriesDB(): Promise<any>  {
+    async getAllCategoriesDB(): Promise<any> {
         try {
             const cat = await this.categoryRepository.find();
 
@@ -255,11 +236,11 @@ export class ProductosService {
     async SearchCategoriesDB(): Promise<any[]> {
         try {
             const response = await this.getAllCategoriesDB();
-                
+
             if (response.status === 200) {
-                return response.data; 
+                return response.data;
             } else {
-                return []; 
+                return [];
             }
         } catch (error) {
             console.error('Error:', error);
@@ -267,12 +248,37 @@ export class ProductosService {
         }
     }
 
+    async getColors(): Promise<any[]> {
+        return [
+            { name: "Off Whites", tailwind: "bg-gray-100", variants: ["#f8f8f8", "#f0f0f0", "#e8e8e8"] },
+            { name: "Grises", tailwind: "bg-gray-600", variants: ["#4b5563", "#6b7280", "#9ca3af"] },
+            { name: "Azules", tailwind: "bg-blue-500", variants: ["#3b82f6", "#2563eb", "#60a5fa"] },
+            { name: "Amarillos", tailwind: "bg-yellow-400", variants: ["#facc15", "#fde047", "#fcd34d"] },
+            { name: "Magentas", tailwind: "bg-pink-300", variants: ["#f472b6", "#ec4899", "#db2777"] },
+            { name: "Naranjas", tailwind: "bg-orange-500", variants: ["#f97316", "#fb923c", "#fdba74"] },
+            { name: "Turquesas", tailwind: "bg-blue-200", variants: ["#bae6fd", "#7dd3fc", "#38bdf8"] },
+            { name: "Violetas", tailwind: "bg-purple-300", variants: ["#c4b5fd", "#a78bfa", "#8b5cf6"] },
+            { name: "Rojos", tailwind: "bg-red-500", variants: ["#ef4444", "#dc2626", "#f87171"] },
+            { name: "Verdes", tailwind: "bg-green-300", variants: ["#86efac", "#4ade80", "#22c55e"] },
+            { name: "Blancos", tailwind: "bg-white", variants: ["#ffffff", "#f9fafb", "#f3f4f6"] }
+        ];
+    }
+
     // get product by id
     async getProductById(product_id: number): Promise<any> {
         try {
             const product = await this.productRepository.findOne({ where: { product_id: product_id } });
-            // Calcular el iva antes de mostrar
+            const variants = await this.productRepository.find({ where: { name: product.name, uom_id: In([11, 589, 518]) } });
+            // Calcular el iva y agrgar muestras antes de mostrar
             product.list_price = product.list_price * 1.16;
+            product.img.push("/assets/colorTester/livingRoom.webp", "/assets/colorTester/livingRoom_1.png", "/assets/colorTester/livingRoom_2.png");
+            // Calcular el iva y agrgar muestras a las variantes
+            const variantsWithIVA = variants.map(v => ({
+                ...v,
+                list_price: +(Number(v.list_price) * 1.16).toFixed(2),
+                img: [...v.img, "/assets/colorTester/livingRoom.webp", "/assets/colorTester/livingRoom_1.png", "/assets/colorTester/livingRoom_2.png"
+                ]
+            }));
             if (!product) {
                 throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
             }
@@ -280,13 +286,14 @@ export class ProductosService {
             return {
                 success: true,
                 data: product,
+                variants: variantsWithIVA,
                 message: 'Product retrieved successfully',
             };
         } catch (error) {
             this.handleError(error);
         }
     }
-        async getProductByCateg(categ_id: number): Promise<any> {
+    async getProductByCateg(categ_id: number): Promise<any> {
         try {
             const product = await this.productRepository.find({ where: { categ_id: categ_id } });
             if (!product) {
@@ -340,7 +347,7 @@ export class ProductosService {
         } catch (error) {
             return {
                 success: false,
-                message: error.message,                
+                message: error.message,
             }
         }
     }
