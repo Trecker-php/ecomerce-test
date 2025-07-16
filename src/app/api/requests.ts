@@ -50,7 +50,7 @@ export interface ChangePasswordInterface {
     password: string;
 }
 export interface Products {
-    Id: number,
+    product_id: number,
     img: string,
     name: string,
     categoriaNombre?: string,
