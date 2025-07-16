@@ -52,6 +52,7 @@ export interface ChangePasswordInterface {
 export interface Products {
     product_id: number,
     img: string,
+    uom_id: number,
     name: string,
     categoriaNombre?: string,
     categ_id: number,

@@ -8,33 +8,33 @@ export const links = [
                 head: "Pinturas",
                 sublink: [
                     {
-                        name: "Pinturas industriales",
-                        link: "/c/pinturas/industriales",
+                        name: "ITP",
+                        link: "/ITP",
                         img: "/assets/catalog/industrial.png"
                     },
                     {
-                        name: "Pinturas para el hogar",
-                        link: "/c/pinturas/hogar",
+                        name: "VINILICA",
+                        link: "/VINILICA",
                         img: "/assets/catalog/vinilicas.png"
                     },
                     {
-                        name: "Pinturas automotrices",
-                        link: "/c/pinturas/automotrices",
+                        name: "MASTER",
+                        link: "/MASTER",
                         img: "/assets/catalog/automotriz.png"
 
                     },
                     {
-                        name: "Pinturas para madera",
-                        link: "/c/pinturas/madera",
+                        name: "ACUARIO",
+                        link: "/ACUARIO",
                         img: "/assets/catalog/madera.png"
                     },
                     {
-                        name: "Pinturas para metal",
-                        link: "/c/pinturas/metal",
+                        name: "MASTER PRUEBA",
+                        link: "/MASTER",
                         img: "/assets/catalog/esmaltes.png"
                     }
                 ],
-                href: "/c/pinturas"
+                href: "/pinturas"
             },
             {
                 head: "Herramientas",
