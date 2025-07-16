@@ -37,13 +37,16 @@ export const encontrarCategoria = (products: Products[], categories: Category[]
 
 const categorias: { data: categoryName[] } = await getCategoriesDB();
 
-export const getProductsFromCategory = async (id: number, collected: Products[] = [], filter: number[] | null = null): Promise<Products[]> => {
+export const getProductsFromCategory = async (id: number, collected: Products[] = [], filter: number[] | null = null, param?:string): Promise<Products[]> => {
     const maxId = Math.max(...categorias.data.map(c => c.odoo_category_id))
     const categoriesdata = categorias.data;
+    let categoriaNombre = ""
 
+       
     if (id > maxId) return collected;
     try {
         const categoriaactual = categorias.data.find(c => c.odoo_category_id === id)
+        categoriaNombre = categoriaactual?.name || "";
         if (!filter) {
             const basePath = categoriaactual?.parent_path || '';
             filter = categoriesdata
@@ -51,17 +54,24 @@ export const getProductsFromCategory = async (id: number, collected: Products[] 
                 .map(c => c.odoo_category_id)
                 .sort((a, b) => a - b);
         }
-
+       if(categoriaNombre === param && collected.length > 0 ){
+            collected=collected.filter((product) => product.categ_id === id)
+            return collected;
+        }
         if (filter.length === 0) return collected;
 
         const currentId = filter[0];
         const response = await getProductsByCat(currentId);
 
         const products: Products[] = response.data;
+          
 
         const allProducts = [...collected, ...products];
 
-        return await getProductsFromCategory(currentId, allProducts, filter.slice(1));
+        
+
+
+        return await getProductsFromCategory(currentId, allProducts, filter.slice(1),param);
 
     } catch (error) {
         throw error;
