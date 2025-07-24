@@ -8,7 +8,7 @@ const socialLinks = [
 
 export default function Footer() {
     return (
-        <div className="bg-acuario-blue py-10">
+        <div className="bg-acuario-blue py-10 bottom-0 w-full">
             <div className="container mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 items-start">
                 <div className="flex justify-center md:justify-start">
                     <Link href="/" passHref>

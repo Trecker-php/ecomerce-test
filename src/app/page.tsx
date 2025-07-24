@@ -17,6 +17,11 @@ export default function Home() {
       <Slider />
       <BannerCompra/>
       <Catalog />
+      <br /><br />
+      <div className="flex flex-col items-center justify-center  mx-auto rounded-2xl max-w-3xl">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-center text-gray-800 leading-tight tracking-tight">Lo que recomendamos</h1>
+      </div>
+      <br /><br />
       <Offers />
       <Informativa /> {/**  ////////////////////// */}
       <Footer /> 

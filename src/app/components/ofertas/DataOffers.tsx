@@ -13,6 +13,14 @@ type Product = {
 };
 const productsData: { data: Product[] } = await getProductsDB();
 
+const categoryMap: Record<string, string> = {
+    970: "TODOS",
+    971: "ITP",
+    14: "ACUARIO",
+    972: "VINILICA",
+    973: "MASTER"
+};
+
 const test = productsData.data
     .filter(p => p.discount > 0)  
     // .slice(0, 8)
@@ -21,7 +29,7 @@ const test = productsData.data
         ProductName: p.name,
         image: p.img,
         description: p.name,
-        category: p.categ_id,
+        category: categoryMap[p.categ_id] || "DESCONOCIDO",
         brand: p.title,
         discount: p.discount,
         list_price: p.list_price,
