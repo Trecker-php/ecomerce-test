@@ -23,10 +23,10 @@ export class ProductosController {
 
         try {
             const products = await this.externalApiService.searchProductsDB();
-            const filteredProducts = products.filter((product: any) =>
-                product.name.toLowerCase().includes(query.toLowerCase())
-            );
-
+            const filteredProducts = products.filter((product: any) => product.name.toLowerCase().includes(query.toLowerCase()));
+            filteredProducts.forEach((product: any) => {
+                product.img.push("/assets/colorTester/livingRoom.png", "/assets/colorTester/livingRoom_1.png", "/assets/colorTester/livingRoom_2.png");
+            });
             return filteredProducts;
         } catch (error) {
             console.error("Error al buscar:", error);
