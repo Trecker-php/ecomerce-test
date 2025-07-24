@@ -13,6 +13,8 @@ interface FilterContextType {
     setParamCheck: (param: string) => void;
     productosVisibles: Products[];
     setProductosVisibles: (productos: Products[]) => void;
+    xxx: string;
+    setXxx: (xxx: string) => void;
 }
 const FilterContext = createContext<FilterContextType | undefined>(undefined);
 
@@ -21,6 +23,7 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const [minPrice, setMinPrice] = useState<number | undefined>(undefined);
     const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
     const [unitMeasure, setUnitMeasure] = useState<string>('');
+    const [xxx, setXxx] = useState("");
 
     const [paramCheck, setParamCheck] = useState<string>(''); 
     const [productosVisibles, setProductosVisibles] = useState<Products[]>([]);
@@ -37,7 +40,9 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         paramCheck,
         setParamCheck,
         productosVisibles,
-        setProductosVisibles
+        setProductosVisibles,
+        xxx,
+        setXxx
     }}>
         {children}
     </FilterContext.Provider>;

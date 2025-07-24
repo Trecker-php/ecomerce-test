@@ -39,20 +39,20 @@ export const links = [
             {
                 head: "Herramientas",
                 sublink: [
+                    // {
+                    //     name: "Equipo manual",
+                    //     link: "/c/herramientas/manuales",
+                    //     img: "/assets/catalog/Complementos.png"
+                    // },
                     {
-                        name: "Herramientas manuales",
-                        link: "/c/herramientas/manuales",
-                        img: ""
-                    },
-                    {
-                        name: "Herramientas electricas",
+                        name: "Equipo electrico",
                         link: "/c/herramientas/electricas",
-                        img: ""
+                        img: "/assets/catalog/Compresores.png"
                     },
                     {
-                        name: "Herramientas de medición",
+                        name: "Equipo de aplicación",
                         link: "/c/herramientas/medicion",
-                        img: ""
+                        img: "/assets/catalog/Equipo de aplicación.png"
                     }
                 ],
                 href: "/c/herramientas"
@@ -61,19 +61,24 @@ export const links = [
                 head: "Accesorios",
                 sublink: [
                     {
-                        name: "Accesorios para pintura",
+                        name: "Aerosol",
                         link: "/c/accesorios/pintura",
-                        img: ""
+                        img: "/assets/catalog/aerosol.png"
                     },
                     {
-                        name: "Accesorios para herramientas",
+                        name: "Impermeabilizantes",
                         link: "/c/accesorios/herramientas",
-                        img: ""
+                        img: "/assets/catalog/impermeabilizantes.png"
                     },
                     {
-                        name: "Accesorios para el hogar",
+                        name: "Alberca",
                         link: "/c/accesorios/hogar",
-                        img: ""
+                        img: "/assets/catalog/Alberca.png"
+                    },
+                    {
+                        name: "Selladore",
+                        link: "/c/accesorios/hogar",
+                        img: "/assets/catalog/Selladores.png"
                     }
                 ],
                 href: "/c/accesorios"
@@ -81,3 +86,19 @@ export const links = [
         ]
     },
 ]
+
+
+// "/assets/catalog/vinilicas.png"
+// "/assets/catalog/esmaltes.png"
+// "/assets/catalog/madera.png"
+// "/assets/catalog/automotriz.png"
+// "/assets/catalog/industrial.png"
+
+// "/assets/catalog/Compresores.png"
+// "/assets/catalog/Equipo de aplicació
+// "/assets/catalog/Complementos.png"
+
+// "/assets/catalog/aerosol.png"
+// "/assets/catalog/impermeabilizantes.png"
+// "/assets/catalog/Alberca.png"
+// "/assets/catalog/Selladores.png"
