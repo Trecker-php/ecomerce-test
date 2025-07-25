@@ -36,342 +36,352 @@ const Pinturas = () => {
     const [loading, setLoading] = useState(true);
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
-    {/*
-    const itemsPorPagina = 21;
-    const [paginaActual, setPaginaActual] = useState(1);
-
-    
-    const productosparapaginacion = categoriaData.flatMap(sub => 
-    sub.products.map(product => ({
-        ...product,
-        categoria: sub.category,
-        href: sub.href,
-        title: sub.title
-    }))
-    );
-    const totalPaginas = Math.ceil(productosparapaginacion.length / itemsPorPagina);
-
-    const productosPaginados = productosparapaginacion.slice(
-    (paginaActual - 1) * itemsPorPagina,
-    paginaActual * itemsPorPagina
-    );
-    */}
-    useEffect(() => {
-        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-        SetOpenFilter(!isMobile);
-        SetopenProductDetails(null);
-    }, []);
+    {
+        const itemsPorPagina = 10;
+        const [paginaActual, setPaginaActual] = useState(1);
 
 
-    // bonita funcion uqe hice para abrir la descripcion de los productos en desktop o si es movil redirigirte a la pagina del producto
-    const openFilterCheck = (categoria: string, nombreProducto: string, product: Products) => {
-        if (window.innerWidth < 768) {
-            window.location.href = `/c/pinturas/${categoria}/${nombreProducto}`;
-        }
-        else {
-            SetopenProductDetails(product)
-        }
-    }
+        const productosparapaginacion = categoriaData.flatMap(sub =>
+            sub.products.map(product => ({
+                ...product,
+                categoria: sub.category,
+                href: sub.href,
+                title: sub.title
+            }))
+        );
+        useEffect(() => {
+            const calculopaginas = () => {
+                const totalPaginas = Math.ceil(productosparapaginacion.length / itemsPorPagina);
 
-    useEffect(() => {
-        switch (tipo) {
-            case "pinturas":
-                setbanner("/assets/prod.png");
-                break;
-            case "ITP":
-                setbanner("/assets/itp.png");
-                break
-            case "VINILICA":
-                setbanner("/assets/vinilica.png");
-                break
-            case "MASTER":
-                setbanner("/assets/MASTER.png");
-                break;
-            default:
-                break
-        }
-    }, [tipo])
+                const productosPaginados = productosparapaginacion.slice(
+                    (paginaActual - 1) * itemsPorPagina,
+                    paginaActual * itemsPorPagina
+                );
+
+                console.log("productosPaginados", productosPaginados);
+                console.log("totalpaginas", totalPaginas);
+                console.log("paginaActual", paginaActual);
+
+            }
+            calculopaginas();
+
+        }, [paginaActual, categoriaData])
 
 
 
-    const { selectedCategory, setSelectedCategory } = useFilter();
-    const categories: Category[] = catData.data || [];
-    const [cat, setCat] = useState<number | null>();
-    const { paramCheck, setParamCheck } = useFilter();
-    useEffect(() => {
-        const PARAMS = () => {
-            if (tipo === "pinturas") {
-                setSelectedCategory("TODOS");
+        useEffect(() => {
+            const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+            SetOpenFilter(!isMobile);
+            SetopenProductDetails(null);
+        }, []);
+
+
+        // bonita funcion uqe hice para abrir la descripcion de los productos en desktop o si es movil redirigirte a la pagina del producto
+        const openFilterCheck = (categoria: string, nombreProducto: string, product: Products) => {
+            if (window.innerWidth < 768) {
+                window.location.href = `/c/pinturas/${categoria}/${nombreProducto}`;
             }
             else {
-                setSelectedCategory(tipo.toString());
+                SetopenProductDetails(product)
             }
-
-        }
-        if (tipo) {
-            PARAMS();
-        }
-    }, [tipo]);
-    setParamCheck(tipo.toString());
-
-    useEffect(() => {
-        const fetchCategoryId = async () => {
-            const categoriaEncontrada = categories.find(
-                (c) => c.name.toUpperCase() === selectedCategory.toUpperCase());
-            if (categoriaEncontrada) {
-                setCat(categoriaEncontrada.odoo_category_id)
-
-            }
-
         }
 
-        if (selectedCategory) {
-            fetchCategoryId();
-        }
-    }, [selectedCategory]);
-
-    const { productosVisibles, setProductosVisibles } = useFilter();
-
-    useEffect(() => {
-        if (!selectedCategory || !cat || !catData?.data) return;
-
-        const fetchProducts = async () => {
-
-            const PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString());
-            const TODOS = catData.data
-                .filter(categoria => categoria.name.toUpperCase() !== "TODOS")
-                .map((categoria) => {
-                    const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS
-                        .filter((product: any) => product.categ_id === categoria.odoo_category_id)
-                        .map((p: any) => ({
-                            product_id: p.product_id,
-                            name: p.name,
-                            img: p.img,
-                            uom_id: p.uom_id,
-                            price: p.list_price,
-                            discount: p.discount,
-                            description: p.description
-                        }));
-
-                    return {
-                        category: categoria.name,
-                        // href: `/c/pinturas/${categoria.name.toLowerCase()}`,
-                        products: PRODUCTOS_FINAL,
-                        title: "Pinturas",
-                    };
-                })
-                .filter(c => c.products.length > 0);
-            setcategoriaData(TODOS);
-            setcategoriaOriginal(TODOS);
-            setTitle(TODOS[0]?.title || "")
-            setCategory(TODOS[0]?.category || "")
-            setMinPrice(undefined);
-            setMaxPrice(undefined);
-
-            setProductosVisibles(PRODUCTOS_ITERADOS);
-            setLoading(false)
-        }
-        fetchProducts();
-
-    }, [cat])
-
-    const { unitMeasure, setUnitMeasure } = useFilter();
-
-    useEffect(() => {
-        let filteredProducts = categoriaOriginal.map(cat => {
-            let productosFiltrados = cat.products;
-
-            if (minPrice !== undefined) {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
+        useEffect(() => {
+            switch (tipo) {
+                case "pinturas":
+                    setbanner("/assets/prod.png");
+                    break;
+                case "ITP":
+                    setbanner("/assets/itp.png");
+                    break
+                case "VINILICA":
+                    setbanner("/assets/vinilica.png");
+                    break
+                case "MASTER":
+                    setbanner("/assets/MASTER.png");
+                    break;
+                default:
+                    break
             }
-            if (maxPrice !== undefined) {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.price < maxPrice);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "1L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 11);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "4L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 589);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "19L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 518);
-            }
-
-            return {
-                ...cat,
-                products: productosFiltrados
-            };
-        });
-        filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
-
-        setcategoriaData(filteredProducts)
-    }
-        , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
+        }, [tipo])
 
 
-    const [product_odoo_id, setProductOdooId] = useState("");
-    const [ModalCart, setModalCart] = useState(false);
 
-
-    const showProduct = (sku: string) => {
-        setModalCart(true);
-    }
-
-    const addCart = (product: any) => {
-        const token = getCookie("token");
-
-        if (typeof token === "string") {
-            createSaleOrderWeb(token).then((response) => {
-                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", product?.price_product, token, 0).then((response) => {
-                    showProduct(product_odoo_id);
-                });
-            });
-        } else {
-            // setIsCartModalNoLoginOpen(true);
-            const addProductToLocalStorage = async () => {
-                const id = Number(product?.product_id || 0);
-                if (!id) return console.error("ID inválido:", product);
-                const prodRes = await getProductById(id);
-                const prod = prodRes?.data || {};
-                const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
-                const index = lista.findIndex(item => item.product_id === id);
-                if (index >= 0) {
-                    lista[index].quantity = (lista[index].quantity || 1) + 1;
-                } else {
-                    lista.push({
-                        product_id: prod.product_id ?? id,
-                        name: prod.name ?? "",
-                        default_code: prod.default_code ?? "",
-                        barcode: prod.barcode ?? "",
-                        list_price: prod.list_price ?? 0,
-                        odoo_product_id: prod.odoo_product_id ?? "",
-                        img: prod.img ?? [],
-                        description: prod.description ?? "",
-                        discount: prod.discount ?? 0,
-                        title: prod.title ?? "",
-                        quantity: 1,
-                    });
+        const { selectedCategory, setSelectedCategory } = useFilter();
+        const categories: Category[] = catData.data || [];
+        const [cat, setCat] = useState<number | null>();
+        const { paramCheck, setParamCheck } = useFilter();
+        useEffect(() => {
+            const PARAMS = () => {
+                if (tipo === "pinturas") {
+                    setSelectedCategory("TODOS");
                 }
-                localStorage.setItem("listDic", JSON.stringify(lista));
-                setModalCart(true);
-            };
-            addProductToLocalStorage();
+                else {
+                    setSelectedCategory(tipo.toString());
+                }
+
+            }
+            if (tipo) {
+                PARAMS();
+            }
+        }, [tipo]);
+        setParamCheck(tipo.toString());
+
+        useEffect(() => {
+            const fetchCategoryId = async () => {
+                const categoriaEncontrada = categories.find(
+                    (c) => c.name.toUpperCase() === selectedCategory.toUpperCase());
+                if (categoriaEncontrada) {
+                    setCat(categoriaEncontrada.odoo_category_id)
+
+                }
+
+            }
+
+            if (selectedCategory) {
+                fetchCategoryId();
+            }
+        }, [selectedCategory]);
+
+        const { productosVisibles, setProductosVisibles } = useFilter();
+
+        useEffect(() => {
+            if (!selectedCategory || !cat || !catData?.data) return;
+
+            const fetchProducts = async () => {
+
+                const PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString());
+                const TODOS = catData.data
+                    .filter(categoria => categoria.name.toUpperCase() !== "TODOS")
+                    .map((categoria) => {
+                        const PRODUCTOS_FINAL = PRODUCTOS_ITERADOS
+                            .filter((product: any) => product.categ_id === categoria.odoo_category_id)
+                            .map((p: any) => ({
+                                product_id: p.product_id,
+                                name: p.name,
+                                img: p.img,
+                                uom_id: p.uom_id,
+                                price: p.list_price,
+                                discount: p.discount,
+                                description: p.description
+                            }));
+
+                        return {
+                            category: categoria.name,
+                            // href: `/c/pinturas/${categoria.name.toLowerCase()}`,
+                            products: PRODUCTOS_FINAL,
+                            title: "Pinturas",
+                        };
+                    })
+                    .filter(c => c.products.length > 0);
+                setcategoriaData(TODOS);
+                setcategoriaOriginal(TODOS);
+                setTitle(TODOS[0]?.title || "")
+                setCategory(TODOS[0]?.category || "")
+                setMinPrice(undefined);
+                setMaxPrice(undefined);
+
+                setProductosVisibles(PRODUCTOS_ITERADOS);
+                setLoading(false)
+            }
+            fetchProducts();
+
+        }, [cat])
+
+        const { unitMeasure, setUnitMeasure } = useFilter();
+
+        useEffect(() => {
+            let filteredProducts = categoriaOriginal.map(cat => {
+                let productosFiltrados = cat.products;
+
+                if (minPrice !== undefined) {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
+                }
+                if (maxPrice !== undefined) {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.price < maxPrice);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "1L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 11);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "4L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 589);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "19L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 518);
+                }
+
+                return {
+                    ...cat,
+                    products: productosFiltrados
+                };
+            });
+            filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
+
+            setcategoriaData(filteredProducts)
         }
-    }
+            , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
 
 
-    return (
-        <div className="bg-white min-h-screen flex flex-col text-acuario-gray">
-            <Navbar />
-            {loading ? (
-                <div className="flex-grow flex justify-center items-center">
-                    <p className=" text-lg animate-pulse">Cargando...</p>
-                </div>
-            ) : categoriaData.length > 0 ? (
-                <div className="flex w-auto md:ml-7">
-                    <div className="flex-1 md:px-12 md:py-8">
-                        {categoriaData.map((subcategory) => (
-                            <div key={subcategory.category} class-4e="mb-8" >
-                                <h2 className="text-4xl font-extrabold ml-4 pb-2">{category}</h2>
-                                <button className="absolute left-0 z-50 sm:btn bg-white ml-3 h-10 w-10 md:bg-transparent md:shadow-none" onClick={() => SetOpenFilter(!openFilter)}>
-                                    {openFilter ? <ChevronLeftIcon /> : <Bars3Icon />}
-                                </button>
-                                {openFilter && (
-                                    <div className={`w-full md:w-auto h-full ${openFilter ? "sm:block" : "sm:hidden"} fixed md:absolute top-0 md:top-auto left-0 z-50 md:z-40 md:mt-10 `} >
-                                        <AnimatePresence>
-                                            <motion.div key="productDetails" initial={{ x: -25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -25, opacity: 0 }} transition={{ duration: 0.3 }} >
-                                                <SideBar onClose={() => SetOpenFilter(false)} />
-                                            </motion.div>
-                                        </AnimatePresence>
-                                    </div>
-                                )}
-                                <div className={` grid gap-2 grid-cols-2 ${openFilter ? "md:grid-cols-3 w-4/5 ml-auto" : "md:grid-cols-4 w-full ml-auto"}`}>
-                                    {subcategory.products.map((product: any, index: any) => (
-                                        <div key={index} onMouseEnter={() => SetopenProductDetails(product)} className="border rounded-lg w-full h-full shadow-md md:p-4 flex flex-col justify-between" >
-                                            <Link href={`/${subcategory.category.toLowerCase()}/${product.name}`}>
-                                                <button className="block mb-2">
-                                                    <img src={product.img} alt={product.name} className="w-full h-auto object-contain mx-auto transition-transform duration-300 hover:scale-105" />
-                                                </button>
-                                            </Link>
-                                            <h3 className="font-sans text-lg font-semibold text-center">{product.name}</h3>
-                                            <div className="text-xl font-bold items-center w-full text-center gap-2 py-4">
-                                                {product.discount > 0 && (
-                                                    <div className="text-sm mx-1">
-                                                        <span className="font-semibold">{product.discount}%</span>
-                                                        <span className="line-through text-red-600">
-                                                            ${parseFloat(product.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        const [product_odoo_id, setProductOdooId] = useState("");
+        const [ModalCart, setModalCart] = useState(false);
+
+
+        const showProduct = (sku: string) => {
+            setModalCart(true);
+        }
+
+        const addCart = (product: any) => {
+            const token = getCookie("token");
+
+            if (typeof token === "string") {
+                createSaleOrderWeb(token).then((response) => {
+                    createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", product?.price_product, token, 0).then((response) => {
+                        showProduct(product_odoo_id);
+                    });
+                });
+            } else {
+                // setIsCartModalNoLoginOpen(true);
+                const addProductToLocalStorage = async () => {
+                    const id = Number(product?.product_id || 0);
+                    if (!id) return console.error("ID inválido:", product);
+                    const prodRes = await getProductById(id);
+                    const prod = prodRes?.data || {};
+                    const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
+                    const index = lista.findIndex(item => item.product_id === id);
+                    if (index >= 0) {
+                        lista[index].quantity = (lista[index].quantity || 1) + 1;
+                    } else {
+                        lista.push({
+                            product_id: prod.product_id ?? id,
+                            name: prod.name ?? "",
+                            default_code: prod.default_code ?? "",
+                            barcode: prod.barcode ?? "",
+                            list_price: prod.list_price ?? 0,
+                            odoo_product_id: prod.odoo_product_id ?? "",
+                            img: prod.img ?? [],
+                            description: prod.description ?? "",
+                            discount: prod.discount ?? 0,
+                            title: prod.title ?? "",
+                            quantity: 1,
+                        });
+                    }
+                    localStorage.setItem("listDic", JSON.stringify(lista));
+                    setModalCart(true);
+                };
+                addProductToLocalStorage();
+            }
+        }
+
+
+        return (
+            <div className="bg-white min-h-screen flex flex-col text-acuario-gray">
+                <Navbar />
+                <div className='flex w-full'>
+
+                    <button className="absolute left-0  z-50 sm:btn bg-white ml-3 h-10 w-10 md:bg-transparent md:shadow-none" onClick={() => SetOpenFilter(!openFilter)}>
+                        {openFilter ? <ChevronLeftIcon /> : <Bars3Icon />}</button>
+                    {openFilter && (
+                        <div className={`w-full sw-full md:w-auto z-30  shadow-lg ${openFilter ? "sm:block" : "sm:hidden"} fixed md:relative top-0  left-0  md:mt-10 `} >
+                            <AnimatePresence>
+                                <motion.div key="productDetails" initial={{ x: -25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -25, opacity: 0 }} transition={{ duration: 0.3 }} >
+                                    <SideBar onClose={() => SetOpenFilter(false)} />
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
+                    )}
+                    {loading ? (
+                        <div className="flex-grow flex justify-center items-center">
+                            <p className=" text-lg animate-pulse">Cargando...</p>
+                        </div>
+                    ) : categoriaData.length > 0 ? (
+                        <div className="flex w-auto ">
+
+                            <div className={`flex-1 md:px-12 md:py-8 transition-all duration-300 ${openFilter ? "" : ""}`}>
+
+
+                                {categoriaData.map((subcategory) => (
+                                    <div key={subcategory.category} className="mb-8 mt-6" >
+
+                                        <h2 className="text-4xl font-extrabold flex ml-4 border-b mb-4 tracking-tight pb-2">{subcategory.category}</h2>
+
+                                        <div className={`grid gap-2 grid-cols-2 ${openFilter ? "md:grid-cols-3 w-4/5 ml-full" : "md:grid-cols-4 w-full ml-full"}`}>
+                                            {subcategory.products.map((product: any, index: any) => (
+
+                                                <div key={index} onMouseEnter={() => SetopenProductDetails(product)} className="border rounded-lg w-full h-full shadow-md md:p-4 flex flex-col justify-between" >
+
+                                                    <Link href={`/${subcategory.category.toLowerCase()}/${product.name}`}>
+                                                        <button className="block mb-2">
+                                                            <img src={product.img} alt={product.name} className="w-full h-auto object-contain mx-auto transition-transform duration-300 hover:scale-105" />
+                                                        </button>
+                                                    </Link>
+                                                    <h3 className="font-sans text-lg font-semibold text-center">{product.name}</h3>
+                                                    <div className="text-xl font-bold items-center w-full text-center gap-2 py-4">
+                                                        {product.discount > 0 && (
+                                                            <div className="text-sm mx-1">
+                                                                <span className="font-semibold">{product.discount}%</span>
+                                                                <span className="line-through text-red-600">
+                                                                    ${parseFloat(product.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                        <span className="text-3xl w-full">
+                                                            ${(parseFloat(product.price) - (parseFloat(product.price) * (0.01 * parseFloat(product.discount)))).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </span>
                                                     </div>
-                                                )}
-                                                <span className="text-3xl w-full">
-                                                    ${(parseFloat(product.price) - (parseFloat(product.price) * (0.01 * parseFloat(product.discount)))).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                                </span>
-                                            </div>
-                                            <button onClick={() => addCart(product)} className="btn-rounded btn-blue min-w-1 py-2 flex justify-center m-2" >
-                                                <ShoppingCartIcon className="h-6 mr-2" />Agregar
-                                            </button>
+                                                    <button onClick={() => addCart(product)} className="btn-rounded btn-blue min-w-1 py-2 flex justify-center m-2" >
+                                                        <ShoppingCartIcon className="h-6 mr-2" />Agregar
+                                                    </button>
+                                                </div>
+                                            ))}
                                         </div>
-                                    ))}
-                                </div>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
-                    <div className={`invisible md:visible w-1/4 p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
-                        <AnimatePresence mode="wait">
-                            {openProductDetails && (
-                                <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[700px] overflow-y-auto" >
-                                    <div className="relative w-full">
-                                        <button onClick={() => SetopenProductDetails(null)} className="transition-transform duration-300 hover:scale-105 absolute left-0 top-1/2 -translate-y-1/2 z-40 gap-2">
-                                            <XMarkIcon className="w-6 h-6" />
-                                        </button>
-                                        <h1 className="text-3xl font-bold text-center">Detalles del Producto</h1>
-                                    </div>
-                                    <img src={openProductDetails.img} alt={openProductDetails.name} />
-                                    <div>
-                                        <p className="text-xl font-semibold">Nombre:</p>
-                                        <h2 className="text-lg">{openProductDetails.name}</h2>
-                                    </div>
-                                    <div>
-                                        <p className="text-xl font-semibold">Detalles:</p>
-                                        <p className="leading-relaxed">
-                                            consectetur adipiscing elit. Sed porttitor lorem a libero molestie scelerisque.
-                                            Nam volutpat eros vel nisl maximus, et euismod velit ultrices. Integer tempor,
-                                            leo interdum vehicula feugiat, nibh dui molestie purus, sit amet condimentum massa
-                                            odio in nulla. Mauris blandit euismod mi, vitae elementum mauris tincidunt vel.
-                                            Nullam dolor mi, imperdiet sed malesuada sit amet, rhoncus eget velit. Donec at
-                                            vehicula erat. Proin efficitur erat vel tortor venenatis vehicula.
-                                        </p>
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </div>
-            ) : (
-                <div className="flex-grow flex">
-                    <div className="sticky">
-                        <h2 className="text-4xl font-extrabold ml-4 pb-2">{category}</h2>
-                        <button className="absolute left-0 z-50 sm:btn bg-white ml-3 h-10 w-10 md:bg-transparent md:shadow-none" onClick={() => SetOpenFilter(!openFilter)}>
-                            {openFilter ? <ChevronLeftIcon /> : <Bars3Icon />}
-                        </button>
-                        {openFilter && (
-                            <div className={`w-full h-full ${openFilter ? "sm:block" : "sm:hidden"} fixed md:absolute top-0 md:top-auto left-0 z-50 md:z-40 md:mt-10 `} >
-                                <AnimatePresence>
-                                    <motion.div key="productDetails" initial={{ x: -25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -25, opacity: 0 }} transition={{ duration: 0.3 }} >
-                                        <SideBar onClose={() => SetOpenFilter(false)} />
-                                    </motion.div>
+                            <div className={`invisible md:visible w-1/4 p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
+                                <AnimatePresence mode="wait">
+                                    {openProductDetails && (
+                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[700px] overflow-y-auto" >
+                                            <div className="relative w-full">
+                                                <button onClick={() => SetopenProductDetails(null)} className="transition-transform duration-300 hover:scale-105 absolute left-0 top-1/2 -translate-y-1/2 z-40 gap-2">
+                                                    <XMarkIcon className="w-6 h-6" />
+                                                </button>
+                                                <h1 className="text-3xl font-bold text-center">Detalles del Producto</h1>
+                                            </div>
+                                            <img src={openProductDetails.img} alt={openProductDetails.name} />
+                                            <div>
+                                                <p className="text-xl font-semibold">Nombre:</p>
+                                                <h2 className="text-lg">{openProductDetails.name}</h2>
+                                            </div>
+                                            <div>
+                                                <p className="text-xl font-semibold">Detalles:</p>
+                                                <p className="leading-relaxed">
+                                                    consectetur adipiscing elit. Sed porttitor lorem a libero molestie scelerisque.
+                                                    Nam volutpat eros vel nisl maximus, et euismod velit ultrices. Integer tempor,
+                                                    leo interdum vehicula feugiat, nibh dui molestie purus, sit amet condimentum massa
+                                                    odio in nulla. Mauris blandit euismod mi, vitae elementum mauris tincidunt vel.
+                                                    Nullam dolor mi, imperdiet sed malesuada sit amet, rhoncus eget velit. Donec at
+                                                    vehicula erat. Proin efficitur erat vel tortor venenatis vehicula.
+                                                </p>
+                                            </div>
+                                        </motion.div>
+                                    )}
                                 </AnimatePresence>
+
                             </div>
-                        )}
-                    </div>
-                    <div className="items-center justify-center flex-grow px-4 text-center py-16 sm:py-24">
-                        <h1 className=" text-2xl font-semibold">No hay productos diponibles de {tipo}</h1>
-                    </div>
+                        </div>
+                    ) : (
+                        <div className="flex-grow flex">
+
+                            <div className="items-center justify-center flex-grow px-4 text-center py-16 sm:py-24">
+                                <h1 className=" text-2xl font-semibold">No hay productos diponibles de {tipo}</h1>
+                            </div>
+                        </div>
+                    )}
                 </div>
-            )}
-            <AlertModal isOpen={ModalCart} onClose={() => setModalCart(false)} message="Producto agregado a la bolsa de compra" />
-            <Footer />
-        </div>
-    );
-};
-export default Pinturas;
+                <AlertModal isOpen={ModalCart} onClose={() => setModalCart(false)} message="Producto agregado a la bolsa de compra" />
+                <Footer />
+            </div>
+        );
+    };
+}
+export default Pinturas
