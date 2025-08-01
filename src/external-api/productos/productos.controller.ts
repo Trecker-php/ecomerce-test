@@ -33,6 +33,15 @@ export class ProductosController {
             throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    
+    @Get('PaginationProducts')
+    async getpagination(@Query("page") page: number = 1 , @Query("limit") limit:number=10, @Query('categ_id') categ_id: number): Promise<any> 
+    {
+        return this.externalApiService.getPaginationProducts(page, limit, categ_id);  
+    }
+
+
     @Get('searchCategories')
     async searchCategories(@Query('query') query: string): Promise<any> {
         if (!query) {
