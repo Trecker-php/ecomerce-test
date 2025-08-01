@@ -104,3 +104,28 @@ body,
 .font-work-sans {
   font-family: "Work Sans", sans-serif;
 }
+
+.icon-grande {
+  transform: scale(1.5); 
+}
+/*sweet alert noc arga bien sus propias animaciones bravo*/
+.swal2-animate-success-icon .swal2-success-line-tip {
+  animation: swal2-animate-success-line-tip 0.75s;
+}
+.swal2-animate-success-icon .swal2-success-line-long {
+  animation: swal2-animate-success-line-long 0.75s;
+}
+.swal2-animate-success-icon .swal2-success-ring {
+  animation: swal2-rotate-success-circular-line 4s infinite linear;
+}
+
+@keyframes success-ring-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+.swal2-animate-success-icon .swal2-success-ring {
+  transform-origin: 50% 50%;
+  animation: success-ring-spin 1s ease-out forwards;}
+

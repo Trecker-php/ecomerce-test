@@ -11,7 +11,7 @@ import { getColors, createSaleOrderWeb, getProductById, createSaleOrderLineWeb, 
 import { getCookie } from "cookies-next";
 import { motion, AnimatePresence } from "framer-motion";
 import Offers from "../../components/ofertas/Offers";
-
+import Swal from "sweetalert2";
 interface Product {
     product_id: number;
     name: string;
@@ -134,7 +134,22 @@ const ProductPage = () => {
                     });
                 }
                 localStorage.setItem("listDic", JSON.stringify(lista));
-                setModalCart(true);
+                Swal.fire({
+                    title: "Producto agregado al carrito",
+                    text: product.name,
+                    width: 800,
+                    heightAuto: true,
+                    icon: "success",
+                    iconColor: "#008CFF",
+                    customClass: {
+                        popup: 'swal2-show',
+                        icon: 'icon-grande swal2-animate-success-icon'
+                    },
+                    timer: 3500,
+                    confirmButtonText: "Aceptar",
+                    confirmButtonColor: "#008CFF",
+
+                })
             };
             addProductToLocalStorage();
         }
@@ -244,23 +259,23 @@ const ProductPage = () => {
                                                 <span>
                                                     <b>Lorem ipsum dolor sit amet:</b><br />
                                                     <span className="font-inter">
-                                                    Consectetur adipiscing elit. Sed porttitor lorem a libero molestie scelerisque. Nam volutpat eros vel nisl maximus, et euismod velit ultrices.
-                                                    Integer tempor, leo interdum vehicula feugiat, nibh dui molestie purus, sit amet condimentum massa odio in nulla. Mauris blandit euismod mi, vitae elementum mauris tincidunt vel
-                                                    Nullam dolor mi, imperdiet sed malesuada sit amet, rhoncus eget velit. Donec at vehicula erat. Proin efficitur erat vel tortor venenatis vehicula.
+                                                        Consectetur adipiscing elit. Sed porttitor lorem a libero molestie scelerisque. Nam volutpat eros vel nisl maximus, et euismod velit ultrices.
+                                                        Integer tempor, leo interdum vehicula feugiat, nibh dui molestie purus, sit amet condimentum massa odio in nulla. Mauris blandit euismod mi, vitae elementum mauris tincidunt vel
+                                                        Nullam dolor mi, imperdiet sed malesuada sit amet, rhoncus eget velit. Donec at vehicula erat. Proin efficitur erat vel tortor venenatis vehicula.
                                                     </span>
                                                     <br />
                                                     <b>Vestibulum eget sem bibendum:</b><br />
                                                     <span className="font-roboto">
-                                                    Congue sapien at, ultricies diam. Donec venenatis bibendum maximus. Mauris mollis turpis a ex aliquet, vitae rhoncus velit scelerisque.
-                                                    Maecenas convallis ex sit amet tellus auctor dignissim sed ut dui. Mauris ex urna, posuere et lobortis eu, ornare vel nunc. Quisque sed felis vel sem eleifend sodales sit amet quis diam.
-                                                    Ut at purus id eros pulvinar egestas ut vitae elit.
+                                                        Congue sapien at, ultricies diam. Donec venenatis bibendum maximus. Mauris mollis turpis a ex aliquet, vitae rhoncus velit scelerisque.
+                                                        Maecenas convallis ex sit amet tellus auctor dignissim sed ut dui. Mauris ex urna, posuere et lobortis eu, ornare vel nunc. Quisque sed felis vel sem eleifend sodales sit amet quis diam.
+                                                        Ut at purus id eros pulvinar egestas ut vitae elit.
                                                     </span>
                                                     <br />
                                                     <b>Praesent mi orci:</b><br />
                                                     <span className="font-worksans">
-                                                    Fermentum ac suscipit vitae, sagittis in nulla. Nam sodales, nisl eget pellentesque scelerisque, justo nisi aliquet nisi, quis aliquet ipsum mauris sit amet metus.
-                                                    Maecenas viverra tortor et nisl lacinia semper. Pellentesque malesuada vulputate metus ac ornare. Duis felis sapien, pharetra sit amet sapien eget, ultricies pretium mauris.
-                                                    Donec pulvinar imperdiet mauris eget imperdiet. Donec id dolor dolor.
+                                                        Fermentum ac suscipit vitae, sagittis in nulla. Nam sodales, nisl eget pellentesque scelerisque, justo nisi aliquet nisi, quis aliquet ipsum mauris sit amet metus.
+                                                        Maecenas viverra tortor et nisl lacinia semper. Pellentesque malesuada vulputate metus ac ornare. Duis felis sapien, pharetra sit amet sapien eget, ultricies pretium mauris.
+                                                        Donec pulvinar imperdiet mauris eget imperdiet. Donec id dolor dolor.
                                                     </span>
                                                 </span>
                                             </div>
