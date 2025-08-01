@@ -1321,7 +1321,36 @@ export class ProductosService {
             },
         ];
     }
+    //paginacion
+    async getPaginationProducts(page:number, limit:number,categ_id:number): Promise<any> {
+        const skip = (page - 1) * limit;
+        try {
+            //find and count tiene propiedades especiales para paginacion y condiciones que genial
+            //[products, total] es una destructuracion del array de find and count
+            const [products, total] = await this.productRepository.findAndCount({
+                skip: skip,
+                take: limit,
+                where: {categ_id: categ_id},
+                order: {
+                    product_id: "ASC",
+                },
+            });
 
+            return {
+                success: true,
+                data: products,
+                total: total,
+                page: page,
+                limit: limit,
+                totalpages: Math.ceil(total / limit),
+                category: categ_id,
+                message: 'Paginados',
+            };
+        } catch (error) {
+            this.handleError(error);
+        }
+
+    }
     // get product by id
     async getProductById(product_id: number): Promise<any> {
         try {
