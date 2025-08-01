@@ -55,6 +55,7 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
     }
     const handleReset = () => {
         setSelectedCategory("TODOS");
+        setXxx("")
         setMinPrice(undefined);
         setMaxPrice(undefined);
         setUnitMeasure("");
@@ -62,20 +63,19 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
     useEffect(() => {
         const precios = () => {
 
-            if (productosVisibles.length === 0) {
-                const processedProducts = data.data.map(p => ({
-                    ...p,
-                    price: Math.round(p.list_price * 100) / 100
-                }));
-                const prices = processedProducts.map(product => product.price)
-                const Maxprice = Math.max(...prices);
+            // if (productosVisibles.length == 0) {
+            //     console.log(productosVisibles, "ola")
+            //     const processedProducts = data.data.map(p => ({
+            //         ...p,
+            //         price: Math.round(p.list_price * 100) / 100
+            //     }));
+            //     const prices = processedProducts.map(product => product.price)
+            //     const Maxprice = Math.max(...prices);
 
-                setPriceLimit(Maxprice)
-                setMaxPrice(Maxprice);
+            //     setPriceLimit(Maxprice)
+            //     setMaxPrice(Maxprice);
 
-            }
-
-            else {
+            // }
                 const processedProducts = productosVisibles.map(p => ({
                     ...p,
                     price: Math.round(p.list_price * 100) / 100
@@ -84,9 +84,8 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
                 const Maxprice = Math.max(...prices);
          
                 setPriceLimit(Maxprice + 200)
-                setMaxPrice(Maxprice + 200);
 
-            }
+            
 
         }
         precios();

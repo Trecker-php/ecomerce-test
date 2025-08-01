@@ -64,24 +64,19 @@ const Pinturas = () => {
             }
         }*/}
 
-    useEffect(() => {
-        switch (tipo) {
-            case "pinturas":
-                setbanner("/assets/prod.png");
-                break;
-            case "ITP":
-                setbanner("/assets/itp.png");
-                break
-            case "VINILICA":
-                setbanner("/assets/vinilica.png");
-                break
-            case "MASTER":
-                setbanner("/assets/MASTER.png");
-                break;
-            default:
-                break
-        }
-    }, [tipo])
+                const productosPaginados = productosparapaginacion.slice(
+                    (paginaActual - 1) * itemsPorPagina,
+                    paginaActual * itemsPorPagina
+                );
+
+                console.log("productosPaginados", productosPaginados);
+                console.log("totalpaginas", totalPaginas);
+                console.log("paginaActual", paginaActual);
+
+            }
+            calculopaginas();
+
+        }, [paginaActual, categoriaData])
 
 
 
@@ -239,33 +234,9 @@ const Pinturas = () => {
             if (minPrice !== undefined) {
                 productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
             }
-            if (maxPrice !== undefined) {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.price < maxPrice);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "1L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 11);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "4L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 589);
-            }
-            if (unitMeasure !== undefined && unitMeasure === "19L") {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 518);
-            }
-
-            return {
-                ...cat,
-                products: productosFiltrados
-            };
-        });
-        filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
-
-        setcategoriaData(filteredProducts)
-    }
-        , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
+        }, [tipo])
 
 
-    const [product_odoo_id, setProductOdooId] = useState("");
-    const [ModalCart, setModalCart] = useState(false);
 
 
         const showProduct = (sku: string) => {
