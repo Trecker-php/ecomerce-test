@@ -42,7 +42,7 @@ const Pinturas = () => {
 
 
         const productosparapaginacion = categoriaData.flatMap(sub =>
-            sub.products.map(product => ({
+            sub.products.map((product: any) => ({
                 ...product,
                 categoria: sub.category,
                 href: sub.href,
