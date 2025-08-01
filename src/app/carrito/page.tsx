@@ -6,7 +6,7 @@ import { ExclamationCircleIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Navbar from '../components/navbar/Navbar';
 import { getCart, deleteItemCart, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
 import { getCookie } from 'cookies-next';
-
+import Swal from 'sweetalert2';
 interface CartItemProps {
     id: number;
     name: string;
@@ -210,6 +210,23 @@ export default function ShoppingCart() {
         } else {
             setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));
         }
+        Swal.fire({
+            title: "Producto eliminado del carrito",
+            text: "",
+            width: 800,
+            heightAuto: true,
+            icon: "success",
+            iconColor: "#008CFF",
+            customClass: {
+                popup: 'swal2-show',
+                icon: 'icon-grande swal2-animate-success-icon'
+            },
+            timer: 3500,
+            confirmButtonText: "Aceptar",
+            confirmButtonColor: "#008CFF",
+
+        })
+
     };
 
     const verificar = async () => {
@@ -314,18 +331,25 @@ export default function ShoppingCart() {
                 </div>
             </div>
             {noCart && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-                    <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Error</h2>
-                        <div className="mb-4">
-                            <h2>Carrito vacío</h2>
-                        </div>
-                        <button onClick={() => { setNoCart(false) }} className="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-colors">
-                            Cerrar
-                        </button>
-                    </div>
-                </div>
-            )}
+            Swal.fire({
+                    title: "Agrega un producto al carrito",
+                    width: 800,
+                    heightAuto: true,
+                    icon: "error",
+                    customClass: {
+                        popup: 'swal2-show',
+                        icon: 'icon-grande'
+                    },
+                    timer: 3500,
+                    confirmButtonText: "Aceptar",
+                    confirmButtonColor: "#008CFF",
+
+                }).then(() => {
+                    setNoCart(false)
+})
+
+            )
+            }
             {noLoggin && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
                     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
