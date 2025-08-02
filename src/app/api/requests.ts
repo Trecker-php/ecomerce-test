@@ -255,6 +255,17 @@ export const searchProducts = async (searchTerm: string) => {
         throw error;
     }
 }
+export const pagination = async (page: number = 1,limit:number=10,categ_id?:number) => {
+    try {
+        const response = await api.get(`/products/PaginationProducts`, { params: { page,limit,categ_id } });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
 export const searchCategories = async (searchTerm: string) => {
     try {
         const response = await api.get(`/products/searchCategories`, { params: { query: searchTerm } });

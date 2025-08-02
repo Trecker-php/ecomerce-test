@@ -6,25 +6,28 @@ import Link from "next/link";
 import Footer from "@/app/components/footer/Footer";
 import SideBar from "./SideBar";
 import { useFilter } from "./FilterContext";
-import { Category, Products, getCategoriesDB } from "@/app/api/requests"
-import { getProductsFromCategory } from "@/app/utils/requests";
-import { use, useEffect, useState } from "react";
+import { Category, Products, getCategoriesDB, pagination } from "@/app/api/requests"
+import { getProductsFromCategory, paginationCategory } from "@/app/utils/requests";
+import { useEffect, useState } from "react";
 import AlertModal from "@/app/components/alert/AlertModal";
 import { motion, AnimatePresence } from "framer-motion";
 
 
 import { getProductById, getWarehouse, createSaleOrderWeb, createSaleOrderLineWeb } from "@/app/api/requests";
 import { getCookie } from "cookies-next";
-const catData: { data: Category[] } = await getCategoriesDB()
 import { XMarkIcon, ShoppingCartIcon, ChevronLeftIcon, ChevronRightIcon, Bars3Icon } from "@heroicons/react/24/outline";
+import { CircularProgress, Pagination } from "@mui/material";
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
+import { useRef } from "react";
 
+const catData: { data: Category[] } = await getCategoriesDB()
 
 const Pinturas = () => {
     const params = useParams();
 
     const tipo = params.categoria || "pinturas";
     //const categoria = params[1] || "TODOS";
-
 
     const [banner, setbanner] = useState("");
     const [categoriaData, setcategoriaData] = useState<any[]>([]);
@@ -36,10 +39,13 @@ const Pinturas = () => {
     const [loading, setLoading] = useState(true);
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
+    const itemsPorPagina = 10;
+    let [paginaActual, setPaginaActual] = useState(1);
     {
-        const itemsPorPagina = 10;
-        const [paginaActual, setPaginaActual] = useState(1);
 
+        const pasarpagina = (event: React.ChangeEvent<unknown>, value: number) => {
+            setPaginaActual(value);
+        };
 
         const productosparapaginacion = categoriaData.flatMap(sub =>
             sub.products.map((product: any) => ({
@@ -50,8 +56,21 @@ const Pinturas = () => {
             }))
         );
         useEffect(() => {
-            const calculopaginas = () => {
-                const totalPaginas = Math.ceil(productosparapaginacion.length / itemsPorPagina);
+            const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+            SetOpenFilter(!isMobile);
+            SetopenProductDetails(null);
+        }, []);
+
+
+        // bonita funcion uqe hice para abrir la descripcion de los productos en desktop o si es movil redirigirte a la pagina del producto
+        {/*const openFilterCheck = (categoria: string, nombreProducto: string, product: Products) => {
+            if (window.innerWidth < 768) {
+                window.location.href = `/c/pinturas/${categoria}/${nombreProducto}`;
+            }
+            else {
+                SetopenProductDetails(product)
+            }
+        }*/}
 
                 const productosPaginados = productosparapaginacion.slice(
                     (paginaActual - 1) * itemsPorPagina,
@@ -69,54 +88,19 @@ const Pinturas = () => {
 
 
 
-        useEffect(() => {
-            const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-            SetOpenFilter(!isMobile);
-            SetopenProductDetails(null);
-        }, []);
-
-
-        // bonita funcion uqe hice para abrir la descripcion de los productos en desktop o si es movil redirigirte a la pagina del producto
-        const openFilterCheck = (categoria: string, nombreProducto: string, product: Products) => {
-            if (window.innerWidth < 768) {
-                window.location.href = `/c/pinturas/${categoria}/${nombreProducto}`;
-            }
-            else {
-                SetopenProductDetails(product)
-            }
-        }
-
-        useEffect(() => {
-            switch (tipo) {
-                case "pinturas":
-                    setbanner("/assets/prod.png");
-                    break;
-                case "ITP":
-                    setbanner("/assets/itp.png");
-                    break
-                case "VINILICA":
-                    setbanner("/assets/vinilica.png");
-                    break
-                case "MASTER":
-                    setbanner("/assets/MASTER.png");
-                    break;
-                default:
-                    break
-            }
-        }, [tipo])
-
-
-
         const { selectedCategory, setSelectedCategory } = useFilter();
         const categories: Category[] = catData.data || [];
         const [cat, setCat] = useState<number | null>();
+        const prevCatRef = useRef<number | null>(970);
         const { paramCheck, setParamCheck } = useFilter();
+        
         useEffect(() => {
             const PARAMS = () => {
                 if (tipo === "pinturas") {
                     setSelectedCategory("TODOS");
                 }
                 else {
+                
                     setSelectedCategory(tipo.toString());
                 }
 
@@ -125,6 +109,8 @@ const Pinturas = () => {
                 PARAMS();
             }
         }, [tipo]);
+
+
         setParamCheck(tipo.toString());
 
         useEffect(() => {
@@ -133,24 +119,77 @@ const Pinturas = () => {
                     (c) => c.name.toUpperCase() === selectedCategory.toUpperCase());
                 if (categoriaEncontrada) {
                     setCat(categoriaEncontrada.odoo_category_id)
-
                 }
-
             }
-
             if (selectedCategory) {
                 fetchCategoryId();
+                prevCatRef.current = cat
             }
         }, [selectedCategory]);
 
         const { productosVisibles, setProductosVisibles } = useFilter();
+        const [hasMore, setHasMore] = useState(true);
+        const loader = useRef<HTMLDivElement | null>(null);
+        const [productosConcat, setProductosConcat] = useState<any[]>([])
+
+
+
+        useEffect(() => {
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && hasMore) {
+                    setTimeout(() => {
+                        setPaginaActual(prev => prev + 1);
+                    }, 250);
+                }
+            });
+
+            if (loader.current) {
+                observer.observe(loader.current);
+            }
+
+            return () => {
+                if (loader.current) {
+                    observer.unobserve(loader.current);
+                }
+            };
+        }, [hasMore, productosConcat]);
 
         useEffect(() => {
             if (!selectedCategory || !cat || !catData?.data) return;
-
             const fetchProducts = async () => {
+                    if(prevCatRef.current !== undefined && cat !== prevCatRef.current){ 
+                    paginaActual =1  
+                    setPaginaActual(1)
+                    prevCatRef.current = undefined
 
-                const PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString());
+                }
+                let PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString(), paginaActual, itemsPorPagina);
+
+
+                if (tipo !== "pinturas") {
+                    if (PRODUCTOS_ITERADOS.length === 0) {
+                        setHasMore(false);
+                        return;
+                    }
+                    const categoriaSeleccionada = catData.data.find(
+                        c => c.name.toUpperCase() === tipo
+                    );
+                    const tipoId = categoriaSeleccionada?.odoo_category_id;
+
+                    const filtrados = PRODUCTOS_ITERADOS.filter(
+                        p => p.categ_id === tipoId
+                    );
+
+                    setProductosConcat(prev => [...prev, ...filtrados]);
+
+                    if (productosConcat.length > 0) {
+                        PRODUCTOS_ITERADOS = productosConcat
+
+                    } else {
+                        PRODUCTOS_ITERADOS = filtrados
+
+                    }
+                }
                 const TODOS = catData.data
                     .filter(categoria => categoria.name.toUpperCase() !== "TODOS")
                     .map((categoria) => {
@@ -171,65 +210,46 @@ const Pinturas = () => {
                             // href: `/c/pinturas/${categoria.name.toLowerCase()}`,
                             products: PRODUCTOS_FINAL,
                             title: "Pinturas",
+                            count: PRODUCTOS_FINAL.length
                         };
                     })
                     .filter(c => c.products.length > 0);
+
+                 
                 setcategoriaData(TODOS);
                 setcategoriaOriginal(TODOS);
+
+
                 setTitle(TODOS[0]?.title || "")
                 setCategory(TODOS[0]?.category || "")
                 setMinPrice(undefined);
                 setMaxPrice(undefined);
 
-                setProductosVisibles(PRODUCTOS_ITERADOS);
-                setLoading(false)
-            }
-            fetchProducts();
-
-        }, [cat])
-
-        const { unitMeasure, setUnitMeasure } = useFilter();
-
-        useEffect(() => {
-            let filteredProducts = categoriaOriginal.map(cat => {
-                let productosFiltrados = cat.products;
-
-                if (minPrice !== undefined) {
-                    productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
-                }
-                if (maxPrice !== undefined) {
-                    productosFiltrados = productosFiltrados.filter((product: any) => product.price < maxPrice);
-                }
-                if (unitMeasure !== undefined && unitMeasure === "1L") {
-                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 11);
-                }
-                if (unitMeasure !== undefined && unitMeasure === "4L") {
-                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 589);
-                }
-                if (unitMeasure !== undefined && unitMeasure === "19L") {
-                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 518);
-                }
-
-                return {
-                    ...cat,
-                    products: productosFiltrados
-                };
-            });
-            filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
-
-            setcategoriaData(filteredProducts)
+            setProductosVisibles(PRODUCTOS_ITERADOS);
+            setLoading(false)
         }
-            , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
+        fetchProducts();
+
+        }, [cat, paginaActual])
 
 
-        const [product_odoo_id, setProductOdooId] = useState("");
-        const [ModalCart, setModalCart] = useState(false);
+    const { unitMeasure, setUnitMeasure } = useFilter();
+
+    useEffect(() => {
+        let filteredProducts = categoriaOriginal.map(cat => {
+            let productosFiltrados = cat.products;
+
+            if (minPrice !== undefined) {
+                productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
+            }
+        }, [tipo])
+
+
 
 
         const showProduct = (sku: string) => {
             setModalCart(true);
         }
-
         const addCart = (product: any) => {
             const token = getCookie("token");
 
@@ -266,11 +286,28 @@ const Pinturas = () => {
                         });
                     }
                     localStorage.setItem("listDic", JSON.stringify(lista));
-                    setModalCart(true);
+                    Swal.fire({
+                        title: "Producto agregado al carrito",
+                        text: product.name,
+                        heightAuto: true,
+                        icon: "success",
+                        iconColor: "#008CFF",
+                        customClass: {
+                            popup: 'swal2-show',
+                            icon: 'icon-grande swal2-animate-success-icon'
+                        },
+                        timer: 3500,
+                        confirmButtonText: "Aceptar",
+                        confirmButtonColor: "#008CFF",
+
+                    })
+
                 };
                 addProductToLocalStorage();
             }
         }
+
+
 
 
         return (
@@ -291,12 +328,12 @@ const Pinturas = () => {
                     )}
                     {loading ? (
                         <div className="flex-grow flex justify-center items-center">
-                            <p className=" text-lg animate-pulse">Cargando...</p>
+                            <CircularProgress></CircularProgress>
                         </div>
                     ) : categoriaData.length > 0 ? (
                         <div className="flex w-auto ">
-
-                            <div className={`flex-1 md:px-12 md:py-8 transition-all duration-300 ${openFilter ? "" : ""}`}>
+                            {/* el ml es para una animacion, se puede quitar, ademas creo tenia otra cosa ahi pero no recuerdo que era ejejej */}
+                            <div className={`flex-1 md:px-12 md:py-8 transition-all duration-300 ${openFilter ? "ml-6" : ""}`}>
 
 
                                 {categoriaData.map((subcategory) => (
@@ -304,7 +341,7 @@ const Pinturas = () => {
 
                                         <h2 className="text-4xl font-extrabold flex ml-4 border-b mb-4 tracking-tight pb-2">{subcategory.category}</h2>
 
-                                        <div className={`grid gap-2 grid-cols-2 ${openFilter ? "md:grid-cols-3 w-4/5 ml-full" : "md:grid-cols-4 w-full ml-full"}`}>
+                                        <div className={`grid gap-2 grid-cols-2 ${openFilter ? "md:grid-cols-3  ml-full" : "md:grid-cols-4 w-full ml-full"}`}>
                                             {subcategory.products.map((product: any, index: any) => (
 
                                                 <div key={index} onMouseEnter={() => SetopenProductDetails(product)} className="border rounded-lg w-full h-full shadow-md md:p-4 flex flex-col justify-between" >
@@ -334,13 +371,32 @@ const Pinturas = () => {
                                                 </div>
                                             ))}
                                         </div>
+                                        {hasMore && tipo !== "pinturas" && <div ref={loader} className="py-4 text-center"><CircularProgress></CircularProgress></div>}
+
                                     </div>
                                 ))}
+                                {tipo == "pinturas" && (
+                                    <div className="flex justify-center mt-6 w-full">
+                                        <Pagination count={paginationCategory.totalpages} page={paginaActual} variant="outlined" onChange={pasarpagina} showFirstButton showLastButton className="flex w-full h-full justify-center my-6"
+                                            sx={{
+                                                '& .MuiPaginationItem-root': {
+                                                    flex: 1,
+                                                    color: 'text-acuario-gray',
+                                                    borderColor: 'white',
+                                                    backgroundColor: '#008CFF',
+                                                    fontSize: '1.5rem',
+                                                    minHeight: '3.5rem',
+                                                    minWidth: '3.5rem',
+                                                }
+                                            }}
+                                        ></Pagination>
+                                    </div>
+                                )}
                             </div>
                             <div className={`invisible md:visible w-1/4 p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
                                 <AnimatePresence mode="wait">
                                     {openProductDetails && (
-                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[700px] overflow-y-auto" >
+                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[900px] overflow-y-auto" >
                                             <div className="relative w-full">
                                                 <button onClick={() => SetopenProductDetails(null)} className="transition-transform duration-300 hover:scale-105 absolute left-0 top-1/2 -translate-y-1/2 z-40 gap-2">
                                                     <XMarkIcon className="w-6 h-6" />
@@ -363,6 +419,8 @@ const Pinturas = () => {
                                                     vehicula erat. Proin efficitur erat vel tortor venenatis vehicula.
                                                 </p>
                                             </div>
+                                            <button className="btn-rounded btn-blue min-w-1  py-2 flex justify-center m-2">Ver mas detalles</button>
+
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -385,3 +443,5 @@ const Pinturas = () => {
     };
 }
 export default Pinturas
+
+

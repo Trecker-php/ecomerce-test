@@ -46,12 +46,10 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
     const handleKeywordclick = (unit: string) => {
         if (unit.toString() !== "") {
 
-            console.log("else")
             setUnitMeasure(unit);
         }
         else {
 
-            console.log("entro al if", unit, unitMeasure)
             setUnitMeasure("")
         }
     }
@@ -84,8 +82,7 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
                 }));
                 const prices = processedProducts.map(product => product.price)
                 const Maxprice = Math.max(...prices);
-                console.log(productosVisibles, "ola else")
-                console.log(Maxprice, "maxprice")
+         
                 setPriceLimit(Maxprice + 200)
 
             

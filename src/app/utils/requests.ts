@@ -1,10 +1,18 @@
-import { getCategoriesDB, getProductById, getProductsByCat, getProductsDB, Products, searchCategories } from "@/app/api/requests";
+import { getCategoriesDB, getProductById, getProductsByCat, getProductsDB, pagination, Products, searchCategories } from "@/app/api/requests";
 import { Category } from "@/app/api/requests";
 interface categoryName {
     id: number
     odoo_category_id: number,
     name: string,
     parent_path: string
+}
+
+interface pagination{
+    products: Products[],
+    total: number,
+    limit: number,
+    page: number,
+    totalPages: number
 }
 
 export async function validateToken(url: string, token: string): Promise<any> {
@@ -37,41 +45,54 @@ export const encontrarCategoria = (products: Products[], categories: Category[]
 
 const categorias: { data: categoryName[] } = await getCategoriesDB();
 
-export const getProductsFromCategory = async (id: number, collected: Products[] = [], filter: number[] | null = null, param?:string): Promise<Products[]> => {
+export let paginationCategory = { page: 1, limit: 10, totalpages: 1,totalproducts:1 };
+
+export const getProductsFromCategory = async (id: number, collected: Products[] = [], filter: number[] | null = null, param?:string, page?:number,limit?:number): Promise<Products[]> => {
     const maxId = Math.max(...categorias.data.map(c => c.odoo_category_id))
     const categoriesdata = categorias.data;
     let categoriaNombre = ""
 
-       
     if (id > maxId) return collected;
     try {
         const categoriaactual = categorias.data.find(c => c.odoo_category_id === id)
         categoriaNombre = categoriaactual?.name || "";
         if (!filter) {
             const basePath = categoriaactual?.parent_path || '';
+
             filter = categoriesdata
                 .filter(c => c.parent_path.startsWith(basePath))
                 .map(c => c.odoo_category_id)
                 .sort((a, b) => a - b);
         }
+
        if(categoriaNombre === param && collected.length > 0 ){
             collected=collected.filter((product) => product.categ_id === id)
             return collected;
         }
         if (filter.length === 0) return collected;
+       
 
         const currentId = filter[0];
-        const response = await getProductsByCat(currentId);
+       // const response = await getProductsByCat(currentId);
+     
+      
+        const response = await pagination(page,limit,currentId);
 
-        const products: Products[] = response.data;
-          
+        paginationCategory.limit = response.limit;
+         
+        paginationCategory.page = response.page;
+        paginationCategory.totalpages = response.totalpages;
+        paginationCategory.totalproducts = response.total;
+
+        const products  = response.data;
+        
 
         const allProducts = [...collected, ...products];
-
+        
         
 
 
-        return await getProductsFromCategory(currentId, allProducts, filter.slice(1),param);
+        return await getProductsFromCategory(currentId, allProducts, filter.slice(1),param,page,limit);
 
     } catch (error) {
         throw error;
