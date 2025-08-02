@@ -71,6 +71,11 @@ CREATE TABLE IF NOT EXISTS product_product_web (
 	uom_id INT,
 	categ_id INT,
 	odoo_product_id INT,
+	barcode VARCHAR(64);
+	img TEXT[],
+	description TEXT,
+	discount integer,
+	title varchar(100),
 	created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -175,6 +180,12 @@ ALTER TABLE res_partner_web ADD COLUMN last_name VARCHAR(64);
 ALTER TABLE sale_order_web ADD COLUMN delivery_type TEXT CHECK (delivery_type IN ('delivery', 'pickup'));
 /* Campo name para que el usuario identifique si direccion --Julian */
 ALTER TABLE res_partner_address_web ADD COLUMN name VARCHAR(64);
+
+/* Columnas para Info de producto */
+ALTER TABLE product_product_web
+ADD COLUMN use text,
+ADD COLUMN prep text,
+ADD COLUMN apli text;
 
 /*
 CREATE TABLE IF NOT EXISTS stores (

@@ -44,6 +44,15 @@ export class product_product_web {
     discount: number;
 
     @Column()
+    use: number;
+
+    @Column()
+    prep: number;
+
+    @Column()
+    apli: number;
+
+    @Column()
     title: string;
     @ManyToOne(() => product_product_web, (product) => product.categ_id)
     @JoinColumn({name: 'categ_id'})
