@@ -47,6 +47,14 @@ const Pinturas = () => {
             setPaginaActual(value);
         };
 
+        const productosparapaginacion = categoriaData.flatMap(sub =>
+            sub.products.map((product: any) => ({
+                ...product,
+                categoria: sub.category,
+                href: sub.href,
+                title: sub.title
+            }))
+        );
         useEffect(() => {
             const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
             SetOpenFilter(!isMobile);
