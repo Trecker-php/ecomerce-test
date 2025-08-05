@@ -171,7 +171,6 @@ const ProductPage = () => {
             addProductToLocalStorage();
         }
     }
-
     return (
         <div className="bg-acuario-white min-h-screen flex flex-col text-acuario-gray overflow-hidden">
             <Navbar />

@@ -47,14 +47,6 @@ const Pinturas = () => {
             setPaginaActual(value);
         };
 
-        const productosparapaginacion = categoriaData.flatMap(sub =>
-            sub.products.map((product: any) => ({
-                ...product,
-                categoria: sub.category,
-                href: sub.href,
-                title: sub.title
-            }))
-        );
         useEffect(() => {
             const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
             SetOpenFilter(!isMobile);
@@ -72,19 +64,24 @@ const Pinturas = () => {
             }
         }*/}
 
-                const productosPaginados = productosparapaginacion.slice(
-                    (paginaActual - 1) * itemsPorPagina,
-                    paginaActual * itemsPorPagina
-                );
-
-                console.log("productosPaginados", productosPaginados);
-                console.log("totalpaginas", totalPaginas);
-                console.log("paginaActual", paginaActual);
-
+        useEffect(() => {
+            switch (tipo) {
+                case "pinturas":
+                    setbanner("/assets/prod.png");
+                    break;
+                case "ITP":
+                    setbanner("/assets/itp.png");
+                    break
+                case "VINILICA":
+                    setbanner("/assets/vinilica.png");
+                    break
+                case "MASTER":
+                    setbanner("/assets/MASTER.png");
+                    break;
+                default:
+                    break
             }
-            calculopaginas();
-
-        }, [paginaActual, categoriaData])
+        }, [tipo])
 
 
 
@@ -225,26 +222,50 @@ const Pinturas = () => {
                 setMinPrice(undefined);
                 setMaxPrice(undefined);
 
-            setProductosVisibles(PRODUCTOS_ITERADOS);
-            setLoading(false)
-        }
-        fetchProducts();
+                setProductosVisibles(PRODUCTOS_ITERADOS);
+                setLoading(false)
+            }
+            fetchProducts();
 
         }, [cat, paginaActual])
 
 
-    const { unitMeasure, setUnitMeasure } = useFilter();
+        const { unitMeasure, setUnitMeasure } = useFilter();
 
-    useEffect(() => {
-        let filteredProducts = categoriaOriginal.map(cat => {
-            let productosFiltrados = cat.products;
+        useEffect(() => {
+            let filteredProducts = categoriaOriginal.map(cat => {
+                let productosFiltrados = cat.products;
 
-            if (minPrice !== undefined) {
-                productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
-            }
-        }, [tipo])
+                if (minPrice !== undefined) {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.price > minPrice);
+                }
+                if (maxPrice !== undefined) {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.price < maxPrice);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "1L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 11);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "4L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 589);
+                }
+                if (unitMeasure !== undefined && unitMeasure === "19L") {
+                    productosFiltrados = productosFiltrados.filter((product: any) => product.uom_id == 518);
+                }
+
+                return {
+                    ...cat,
+                    products: productosFiltrados
+                };
+            });
+            filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
+
+            setcategoriaData(filteredProducts)
+        }
+            , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
 
 
+        const [product_odoo_id, setProductOdooId] = useState("");
+        const [ModalCart, setModalCart] = useState(false);
 
 
         const showProduct = (sku: string) => {
