@@ -6,7 +6,7 @@ import Link from "next/link";
 import Footer from "@/app/components/footer/Footer";
 import SideBar from "./SideBar";
 import { useFilter } from "./FilterContext";
-import { Category, Products, getCategoriesDB, pagination } from "@/app/api/requests"
+import { Category, Products, getCategoriesDB } from "@/app/api/requests"
 import { getProductsFromCategory, paginationCategory } from "@/app/utils/requests";
 import { useEffect, useState } from "react";
 import AlertModal from "@/app/components/alert/AlertModal";
@@ -18,7 +18,6 @@ import { getCookie } from "cookies-next";
 import { XMarkIcon, ShoppingCartIcon, ChevronLeftIcon, ChevronRightIcon, Bars3Icon } from "@heroicons/react/24/outline";
 import { CircularProgress, Pagination } from "@mui/material";
 import Swal from 'sweetalert2'
-import withReactContent from 'sweetalert2-react-content'
 import { useRef } from "react";
 
 const catData: { data: Category[] } = await getCategoriesDB()
@@ -29,7 +28,6 @@ const Pinturas = () => {
     const tipo = params.categoria || "pinturas";
     //const categoria = params[1] || "TODOS";
 
-    const [banner, setbanner] = useState("");
     const [categoriaData, setcategoriaData] = useState<any[]>([]);
     const [categoriaOriginal, setcategoriaOriginal] = useState<any[]>([]);
     const { minPrice, setMinPrice } = useFilter();
@@ -64,7 +62,7 @@ const Pinturas = () => {
             }
         }*/}
 
-        useEffect(() => {
+      {/*  useEffect(() => {
             switch (tipo) {
                 case "pinturas":
                     setbanner("/assets/prod.png");
@@ -81,8 +79,7 @@ const Pinturas = () => {
                 default:
                     break
             }
-        }, [tipo])
-
+        }, [tipo]) */}
 
 
         const { selectedCategory, setSelectedCategory } = useFilter();
@@ -90,14 +87,14 @@ const Pinturas = () => {
         const [cat, setCat] = useState<number | null>();
         const prevCatRef = useRef<number | null>(970);
         const { paramCheck, setParamCheck } = useFilter();
-        
+
         useEffect(() => {
             const PARAMS = () => {
                 if (tipo === "pinturas") {
                     setSelectedCategory("TODOS");
                 }
                 else {
-                
+
                     setSelectedCategory(tipo.toString());
                 }
 
@@ -150,19 +147,24 @@ const Pinturas = () => {
                 }
             };
         }, [hasMore, productosConcat]);
+        const [query, setQuery] = useState<string | null>(null);
 
         useEffect(() => {
             if (!selectedCategory || !cat || !catData?.data) return;
             const fetchProducts = async () => {
-                    if(prevCatRef.current !== undefined && cat !== prevCatRef.current){ 
-                    paginaActual =1  
+                if (prevCatRef.current !== undefined && cat !== prevCatRef.current) {
+                    paginaActual = 1
                     setPaginaActual(1)
-                    prevCatRef.current = undefined
+                    prevCatRef.current = null
 
                 }
-                let PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString(), paginaActual, itemsPorPagina);
+                const params = new URLSearchParams(window.location.search);
+                const q = params.get('query');
+                setQuery(q);
 
+                let PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString(), paginaActual, itemsPorPagina,q);
 
+                
                 if (tipo !== "pinturas") {
                     if (PRODUCTOS_ITERADOS.length === 0) {
                         setHasMore(false);
@@ -187,6 +189,7 @@ const Pinturas = () => {
 
                     }
                 }
+
                 const TODOS = catData.data
                     .filter(categoria => categoria.name.toUpperCase() !== "TODOS")
                     .map((categoria) => {
@@ -195,13 +198,15 @@ const Pinturas = () => {
                             .map((p: any) => ({
                                 product_id: p.product_id,
                                 name: p.name,
-                                img: p.img,
+                                categ_id: p.categ_id,
+                                category:categoria.name,
+                                img: p.img[0],
                                 uom_id: p.uom_id,
                                 price: p.list_price,
                                 discount: p.discount,
                                 description: p.description
-                            }));
-
+                            }))
+                            .sort((a, b) => a.uom_id - b.uom_id)
                         return {
                             category: categoria.name,
                             // href: `/c/pinturas/${categoria.name.toLowerCase()}`,
@@ -212,11 +217,10 @@ const Pinturas = () => {
                     })
                     .filter(c => c.products.length > 0);
 
-                 
+
                 setcategoriaData(TODOS);
                 setcategoriaOriginal(TODOS);
-
-
+                
                 setTitle(TODOS[0]?.title || "")
                 setCategory(TODOS[0]?.category || "")
                 setMinPrice(undefined);
@@ -260,6 +264,7 @@ const Pinturas = () => {
             filteredProducts = filteredProducts.filter(cat => cat.products.length > 0);
 
             setcategoriaData(filteredProducts)
+
         }
             , [minPrice, maxPrice, categoriaOriginal, unitMeasure]);
 
@@ -271,6 +276,13 @@ const Pinturas = () => {
         const showProduct = (sku: string) => {
             setModalCart(true);
         }
+
+        const reproducirsonido = () => {
+            const checkmark = new Audio("/soundEffects/mark.mp3")
+            checkmark.play().catch((err => { console.error(err) }))
+            console.error(checkmark)
+        }
+
         const addCart = (product: any) => {
             const token = getCookie("token");
 
@@ -330,7 +342,6 @@ const Pinturas = () => {
 
 
 
-
         return (
             <div className="bg-white min-h-screen flex flex-col text-acuario-gray">
                 <Navbar />
@@ -367,7 +378,7 @@ const Pinturas = () => {
 
                                                 <div key={index} onMouseEnter={() => SetopenProductDetails(product)} className="border rounded-lg w-full h-full shadow-md md:p-4 flex flex-col justify-between" >
 
-                                                    <Link href={`/${subcategory.category.toLowerCase()}/${product.name}`}>
+                                                    <Link href={`/${subcategory.category.toLowerCase()}/${product.name}${product.uom_id}/`}>
                                                         <button className="block mb-2">
                                                             <img src={product.img} alt={product.name} className="w-full h-auto object-contain mx-auto transition-transform duration-300 hover:scale-105" />
                                                         </button>
@@ -386,7 +397,7 @@ const Pinturas = () => {
                                                             ${(parseFloat(product.price) - (parseFloat(product.price) * (0.01 * parseFloat(product.discount)))).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </span>
                                                     </div>
-                                                    <button onClick={() => addCart(product)} className="btn-rounded btn-blue min-w-1 py-2 flex justify-center m-2" >
+                                                    <button onClick={() => { addCart(product); reproducirsonido() }} className="btn-rounded btn-blue min-w-1 py-2 flex justify-center m-2" >
                                                         <ShoppingCartIcon className="h-6 mr-2" />Agregar
                                                     </button>
                                                 </div>
@@ -417,7 +428,7 @@ const Pinturas = () => {
                             <div className={`invisible md:visible w-1/4 p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
                                 <AnimatePresence mode="wait">
                                     {openProductDetails && (
-                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[900px] overflow-y-auto" >
+                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[800px] overflow-y-auto" >
                                             <div className="relative w-full">
                                                 <button onClick={() => SetopenProductDetails(null)} className="transition-transform duration-300 hover:scale-105 absolute left-0 top-1/2 -translate-y-1/2 z-40 gap-2">
                                                     <XMarkIcon className="w-6 h-6" />

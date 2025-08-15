@@ -64,7 +64,7 @@ export const SearchBar = ({ openSearch, setIsOpenSearch }: SearchBarProps) => {
             const newRecent = Input;
             recientes.push(newRecent);
             localStorage.setItem('recents', JSON.stringify(recientes));
-            window.location.href = `/Busqueda/?query=${encodeURIComponent(Input)}`;
+            window.location.href = `/pinturas/?query=${encodeURIComponent(Input)}`;
         }
     };
 
@@ -111,7 +111,7 @@ export const SearchBar = ({ openSearch, setIsOpenSearch }: SearchBarProps) => {
                                             <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent" />
                                         </div>
                                     ) : (results.map((result, id) => (
-                                        <Link href={`/c/${result.categ_id}/industriales/${result.Id}`} key={id}
+                                        <Link href={`/${result.categoriaNombre?.toLocaleLowerCase()}/${result.name}${result.uom_id}`} key={id}
                                             className="bg-white rounded-xl shadow hover:shadow-md transition flex overflow-hidden" >
                                             <img src={result.img} alt={result.name} className="object-cover w-40 h-40 duration-300 hover:scale-105" />
                                             <div className="p-3 flex flex-col gap-1">
