@@ -25,7 +25,7 @@ const ResultadosPage = () => {
 
 
 
-
+    
 
     //PRUEBA PRUEBA PRUEBA
     const [product, setProducts] = useState([]);

@@ -8,6 +8,15 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      keyframes: {
+        pulseOut: {
+          '0%': { transform: 'scale(1)', opacity: '1' },
+          '100%': { transform: 'scale(1.5)', opacity: '0' },
+        },
+      },
+      animation: {
+        pulseOut: 'pulseOut 2s ease-out',
+      },
       screens: {
         'lg-custom': '1140px'
       },

@@ -37,9 +37,11 @@ interface ColorType {
 };
 
 const ProductPage = () => {
+    const [uom_extraido, setuomextraido] = useState(0)
+    const [tipo,setTipo] = useState("")
     const idproducto = useParams();
     const parametros = idproducto?.producto || [];
-    const tipo = parametros
+
 
     const decodedsku = decodeURIComponent(String(tipo))
     const [product, setProduct] = useState<Product | undefined>(undefined);
@@ -61,7 +63,6 @@ const ProductPage = () => {
     const [showArrow, setShowArrow] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [pdfDisponible, setPdfDisponible] = useState(false);
-
     useEffect(() => {
         if (xxx) {
             setShowArrow(true);
@@ -70,6 +71,22 @@ const ProductPage = () => {
         }
     }, [xxx]);
 
+    useEffect(() => {
+        const parametros = idproducto?.producto || [];
+        let tipo = parametros.toString()
+        const regex = tipo.match(/^(.+?)%?(\d+)$/)
+    
+        if (regex) {
+            if(tipo)
+            setTipo(regex[1])
+
+            setuomextraido(parseInt(regex[2]))
+
+        }
+    if (uom_extraido && uom_extraido !== 0 && Array.isArray(variants) && variants.length > 0) {
+        searchProd(uom_extraido);
+    }
+    }, [parametros,idproducto,variants])
     const searchProd = async (uom_id: number) => {
         const p = variants.find(v => v.uom_id === uom_id);
         if (p) {
@@ -88,16 +105,18 @@ const ProductPage = () => {
             setVariants(fetchedProduct);
             setColorsList(colorsList);
             setProduct(fetchedProduct[0]);
-            setSelectedUom(fetchedProduct[0].uom_id);
+            setSelectedUom(uom_extraido);
+            
             setLoading(false);
             if (fetchedProduct) {
-                setSelectedImage(fetchedProduct[0].img[0]);
+                //setSelectedImage(fetchedProduct[0].img[0]);
                 setCategoria(fetchedProduct.categ_id);
                 setProductOdooId(fetchedProduct.odoo_product_id);
                 setPriceProduct(fetchedProduct.list_price);
             }
         };
         fetchProduct();
+
     }, [tipo]);
 
     useEffect(() => {
