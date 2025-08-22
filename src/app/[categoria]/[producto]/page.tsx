@@ -135,11 +135,27 @@ const ProductPage = () => {
 
     const addCart = () => {
         const token = getCookie("token");
-
+        
         if (typeof token === "string") {
             createSaleOrderWeb(token).then((response) => {
-                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", price_product, token, 0).then((response) => {
+                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", price_product, token, 0,product?.img).then((response) => {
                     showProduct(product_odoo_id);
+                     Swal.fire({
+                    title: "Producto agregado al carrito",
+                    text: product?.name,
+                    width: 800,
+                    heightAuto: true,
+                    icon: "success",
+                    iconColor: "#008CFF",
+                    customClass: {
+                        popup: 'swal2-show',
+                        icon: 'icon-grande swal2-animate-success-icon'
+                    },
+                    timer: 3500,
+                    confirmButtonText: "Aceptar",
+                    confirmButtonColor: "#008CFF",
+
+                })
                 });
             });
         } else {

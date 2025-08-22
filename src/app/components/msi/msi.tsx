@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { useEffect } from "react";
 
 export default function MSI() {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") || '' : '';
+    let token = '';
+    useEffect(()=>{
+     token = typeof window !== "undefined" ? localStorage.getItem("token") || '' : '';
+
+    })
 
     return (
         (!token && (

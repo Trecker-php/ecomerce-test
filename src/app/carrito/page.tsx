@@ -180,6 +180,7 @@ export default function ShoppingCart() {
                         sale_order_line_id: item.sale_order_line_id,
                         product_odoo_id: item.product_odoo_id,
                     }));
+                        console.log(formattedCart.image,"nomames")
                     setCartItems(formattedCart);
                 }
                 setIsLoading(false);

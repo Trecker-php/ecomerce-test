@@ -48,13 +48,11 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
             setUnitMeasure(unit);
             setXxx(unit)
             setlastunit(unit)
-            console.log("if", unit)
         }
         else if (lastunit.includes(unit)) {
             setUnitMeasure("")
             setXxx("")
             setlastunit("")
-            console.log("else", unit)
         }
         else{
 

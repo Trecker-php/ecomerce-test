@@ -75,6 +75,7 @@ export async function middleware(request: NextRequest) {
                 token: request.cookies.get('token')?.value 
             }),
         });
+        
 
         if (!response.ok) {
             throw new Error('Token verification failed');
@@ -104,7 +105,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.next();
 
     } catch (error) {
-        console.error('Middleware error:', error);
+        throw new Error('Middleware error:')
         return NextResponse.redirect(new URL('/i', request.url));
     }
 }
@@ -114,4 +115,6 @@ export const config = {
     matcher: [
         '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*$).*)',
     ],
-};
+      //matcher: ["/admin/:path*", "/profile/:path*"],
+
+};  

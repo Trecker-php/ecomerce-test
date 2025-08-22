@@ -5,7 +5,7 @@ import NavLinksMobile from "./NavLinksMobile";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { verifyToken, getCart } from "@/app/api/requests";
-import { deleteCookie } from "cookies-next";
+import { deleteCookie, getCookie } from "cookies-next";
 import { SearchBar } from "./SearchBar"
 import MSI from "../../components/msi/msi";
 
@@ -24,10 +24,13 @@ const Navbar = () => {
     const [counter, setCounter] = useState<string | null>(null);
     const [listDic, setListDic] = useState<string | null>(null);
 
+    const [role,setrole] = useState <string | null>(null)
     const cartLength = async () => {
         if (token) {
             const cartItems = await getCart(token || '');
-            setCount(cartItems.data.reduce((total: number, item: any) => total + item.product_uom_qty, 0))
+            if(cartItems.data > 0){
+            setCount(cartItems.data((total: number, item: any) => total + item.product_uom_qty, 0))
+            }
         } else {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
             setCount(lista.reduce((total: number, item: any) => total + item.quantity, 0))
@@ -60,6 +63,20 @@ const Navbar = () => {
             setIsLoggedIn(false);
         }
     }, []);
+    useEffect(() => {
+         const checkRole = async () => {
+        try{
+            const token = getCookie("token") || '';
+            const result = await verifyToken(token);
+          
+            setrole(result.data.user.role);
+        }catch{
+            setrole(null);
+        }
+        }
+        checkRole();
+    }, [token]);
+   
 
     const closeSession = async () => {
         setIsLoading(true);
@@ -109,6 +126,7 @@ const Navbar = () => {
     const AccountMenu = () => (
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
             <Link href="/cuenta/perfil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Perfil</Link>
+            <Link href="/admin" className={`block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-[#4d8ecf] ${role == "admin" ? "opacity-100" : "opacity-0 hidden "}`}>Panel de admin</Link>
             {/* <Link href="/cuenta/pedidos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Pedidos</Link>
             <Link href="/cuenta/favoritos" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Favoritos</Link>
             <Link href="/cuenta/bandeja" className="block px-4 py-2 text-sm text-gray-700 hover:bg-[#4d8ecf]">Bandeja de entrada</Link>

@@ -77,15 +77,11 @@ export const getProductsFromCategory = async (id: number, collected: Products[] 
         }
 
         if (filter.length === 0) return collected;
-        console.log(filter,"filtros AVER")
-        console.log(collected,"Paso2")
-
+  
         const currentId = filter[0];
         // const response = await getProductsByCat(currentId);
-        console.log(currentId,"CURRENT")
 
         const response = await pagination(page, limit, currentId);
-        console.log(response, "response3")
         paginationCategory.limit = response.limit;
 
         paginationCategory.page = response.page;
@@ -93,7 +89,6 @@ export const getProductsFromCategory = async (id: number, collected: Products[] 
         paginationCategory.totalproducts = response.total;
 
         const products = response.data;
-        console.log(products, "products4")
 
         const allProducts = [...collected, ...products];
 
