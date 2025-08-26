@@ -51,6 +51,8 @@ export class AuthService {
                 };
             }
 
+            //quitare las cosas que dependan de odoo aqui tambien por mientras 
+
             // sacar odoo_id de user
             const odoo_id = user.odoo_partner_id;
 
@@ -69,6 +71,7 @@ export class AuthService {
                 };
             }
 
+
             // aceder al 500
             const statusCode = response?.result?.[1];
 
@@ -82,15 +85,17 @@ export class AuthService {
                     },
                 };
             }
-
+           
             // guardar token en sesion
             const odoo_token = response.result.token;            
-
 
             const payload = { email: user.email, sub: user.res_partner_id };
             const token = this.jwtService.sign(payload);
 
+
             await this.sessionsRepository.save({ res_partner_id: user.res_partner_id, session_token: token, odoo_token: odoo_token,created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+            //await this.sessionsRepository.save({ res_partner_id: user.res_partner_id, session_token: "test", odoo_token: "test",created_at: new Date(), expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000) });
+
             await this.verificationCodeService.sendMail(email, 'Login', 'You have logged in');
             if (session) {
                 await this.sessionsRepository.remove(session);
@@ -99,7 +104,7 @@ export class AuthService {
                 success: true,
                 data: {
                     user,
-                    access_token: token,
+                      access_token: token,
                     odoo_token: odoo_token,
                 },
                 message: 'User logged in',
@@ -254,6 +259,7 @@ export class AuthService {
                     success: false,
                     errors: {
                         code: 'token',
+                        session: session,
                         message: 'Token invalid',
                         token: token,
                     },
@@ -324,6 +330,9 @@ export class AuthService {
 
     async register(createUserDto: CreateUserDto, code: string): Promise<any> {
         try {
+            //quite cosas para que no dependiera de oddo ni ngrok
+
+
             // const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
 
             // if (isPhoneExist) {
@@ -424,7 +433,7 @@ export class AuthService {
             await this.userRepository.save(user);
             response_user = await this.userRepository.save(user)
             await this.verificationCodeRepository.remove(codeVerification);
-            const session = await this.loginFirstTime(user.email, odoo_token);
+            const session = await this.loginFirstTime(user.email, "12121");
 
             return {
                 success: true,

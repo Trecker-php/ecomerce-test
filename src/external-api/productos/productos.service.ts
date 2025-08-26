@@ -70,7 +70,7 @@ export class ProductosService {
                 throw new Error('Invalid response format: expected array of products');
             }
 
-            const savePromises = productsData.map(async (product: any) => {
+            const savePromises = productsData.slice(0,5).map(async (product: any) => {
                 try {
                     if (!product?.id || !product?.name) {
                         throw new Error(`Invalid product data: missing required fields for product ${product?.id}`);

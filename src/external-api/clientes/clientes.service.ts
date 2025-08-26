@@ -40,6 +40,7 @@ export class ClientesService {
         return this.postData('/partner', data);
     }
 
+
     private handleError(error: any) {
         if (error.response) {
             throw new HttpException(error.response.data, error.response.status);

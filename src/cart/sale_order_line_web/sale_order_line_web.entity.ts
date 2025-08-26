@@ -14,6 +14,9 @@ export class sale_order_line_web {
     @Column()
     product_uom_qty: number;
 
+    @Column("text",{ array: true })
+    img: string[];
+
     @Column()
     product_uom_id: number;
 

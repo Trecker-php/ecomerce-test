@@ -146,7 +146,7 @@ export class CartService {
         }
     }
 
-    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number): Promise<any> {
+    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number, img:string[]): Promise<any> {
         try {
             const productExists = await this.productProductWebRepository.findOne({ where: { odoo_product_id: product_odoo_id } });
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: tokenC } });
@@ -186,6 +186,7 @@ export class CartService {
                         product_odoo_id: product_odoo_id,
                         product_uom_qty: 1,
                         name: name,
+                        img: productExists.img,
                         price_unit: price_unit,
                         discount: productExists.discount || 0
                     });
