@@ -62,7 +62,7 @@ const Pinturas = () => {
             }
         }*/}
 
-      {/*  useEffect(() => {
+        {/*  useEffect(() => {
             switch (tipo) {
                 case "pinturas":
                     setbanner("/assets/prod.png");
@@ -162,9 +162,9 @@ const Pinturas = () => {
                 const q = params.get('query');
                 setQuery(q);
 
-                let PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString(), paginaActual, itemsPorPagina,q);
+                let PRODUCTOS_ITERADOS = await getProductsFromCategory(cat, undefined, undefined, tipo.toString(), paginaActual, itemsPorPagina, q);
 
-                
+
                 if (tipo !== "pinturas") {
                     if (PRODUCTOS_ITERADOS.length === 0) {
                         setHasMore(false);
@@ -199,7 +199,8 @@ const Pinturas = () => {
                                 product_id: p.product_id,
                                 name: p.name,
                                 categ_id: p.categ_id,
-                                category:categoria.name,
+                                category: categoria.name,
+                                odoo_product_id: p.odoo_product_id,
                                 img: p.img[0],
                                 uom_id: p.uom_id,
                                 price: p.list_price,
@@ -220,7 +221,7 @@ const Pinturas = () => {
 
                 setcategoriaData(TODOS);
                 setcategoriaOriginal(TODOS);
-                
+
                 setTitle(TODOS[0]?.title || "")
                 setCategory(TODOS[0]?.category || "")
                 setMinPrice(undefined);
@@ -285,11 +286,28 @@ const Pinturas = () => {
 
         const addCart = (product: any) => {
             const token = getCookie("token");
+            setProductOdooId(product.odoo_product_id)
 
             if (typeof token === "string") {
                 createSaleOrderWeb(token).then((response) => {
-                    createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", product?.price_product, token, 0).then((response) => {
-                        showProduct(product_odoo_id);
+                    createSaleOrderLineWeb(Number(product.odoo_product_id), product?.name || "", product?.price, token, 0, product?.img).then((response) => {
+                        
+                        Swal.fire({
+                            title: "Producto agregado al carrito",
+                            text: product?.name,
+                            width: 800,
+                            heightAuto: true,
+                            icon: "success",
+                            iconColor: "#008CFF",
+                            customClass: {
+                                popup: 'swal2-show',
+                                icon: 'icon-grande swal2-animate-success-icon'
+                            },
+                            timer: 3500,
+                            confirmButtonText: "Aceptar",
+                            confirmButtonColor: "#008CFF",
+
+                        })
                     });
                 });
             } else {

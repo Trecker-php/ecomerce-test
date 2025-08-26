@@ -11,6 +11,7 @@ import Informativa from "./components/informativa/Info";
 import Ideas from "./paintIdeas/ideas";
 
 export default function Home() {
+
   return (
     <div>
       {/* <MSI /> */}

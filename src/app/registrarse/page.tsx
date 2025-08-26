@@ -185,11 +185,10 @@ export default function RegisterPage() {
                 setIsLoading(false);
                 return;
             }
-
             if (responseUser.success) { // && responseUser.data?.data?.user
                 const user = responseUser.data.data.user;
                 const resPartnerId = user.res_partner_id;
-
+               
                 if (!resPartnerId) {
                     console.error('El usuario no tiene un res_partner_id');
                     showAlert('Error al crear el usuario. Falta información.');

@@ -4,7 +4,9 @@ import Navbar from "../components/navbar"
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 
 
+
 export default function UsuariosPage() {
+
     return (
         <>
             <Navbar />

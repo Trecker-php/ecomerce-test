@@ -18,7 +18,7 @@ export default function AdminPage() {
                 }
             });
         } else {
-            window.location.href = "/";
+            window.location.href = "/unauthorized";
         }
     }, []);
     return (

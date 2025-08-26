@@ -398,7 +398,7 @@ export const createSaleOrderWeb = async (token: string, finish?: any) => {
     }
 }
 
-export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string, product_uom_qty: number) => {
+export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string, product_uom_qty: number,img:string[]) => {
     try {
         const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC, product_uom_qty }, {
             headers: {
