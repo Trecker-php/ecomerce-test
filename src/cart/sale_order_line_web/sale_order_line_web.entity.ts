@@ -31,6 +31,12 @@ export class sale_order_line_web {
 
     @Column()
     quantity_currently: number;
+    
+    @Column()
+    color: string;
+    
+    @Column()
+    colorname:string;
 
     @Column()
     discount: number;

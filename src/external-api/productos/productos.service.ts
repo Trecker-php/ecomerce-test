@@ -247,6 +247,35 @@ export class ProductosService {
             return [];
         }
     }
+    async getProductByTag(tag: string): Promise<any> {
+        try{
+            const response = await this.productRepository.find({
+                where: { tag: In([tag.toUpperCase()]) }
+            })
+            if(response.length > 0){
+            return {
+                status: 200,
+                message: 'Productos encontrados',
+                data: response
+            }}
+            else{
+                return {
+                    status: 404,
+                    message: 'No se encontraron productos con la etiqueta especificada',
+                    data: []
+                }
+            }
+
+        }
+        catch (error){
+            return {
+                status: 500,
+                message: 'Error',
+                data: error
+            }
+
+        }
+    }
 
     async getColors(): Promise<any[]> {
         return [

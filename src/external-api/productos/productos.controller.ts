@@ -98,6 +98,10 @@ export class ProductosController {
     async updateProduct(@Param('product_id') product_id: number, @Body() updateData: string): Promise<any> {
         return this.externalApiService.updateProduct(product_id, updateData);
     }
-    
+
+    @Get('tag/:tag')
+    async getProductByTag(@Param('tag') tag: string): Promise<any> {
+        return this.externalApiService.getProductByTag(tag);
+    }
 
 }
