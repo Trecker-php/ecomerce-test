@@ -143,6 +143,7 @@ export class UserService {
         }
     }
 
+
     //agregado phone y mobile, cambiando sus referencias y agregando a la enttity res_partner_web
     async update(token: string, first_name: string, last_name: string, phone: string, mobile:string): Promise<any> {
         try {

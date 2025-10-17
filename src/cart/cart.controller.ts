@@ -31,7 +31,7 @@ export class CartController {
         return await this.cartServices.saleOrderWeb(tokenC, finish);
     }
     @Post('sale-order-line-web')
-    async addProduct(@Body('product_odoo_id') product_odoo_id: number, @Body('name') name: string, @Body('price_unit') price_unit: number, @Headers('Authorization') token: string, @Body('product_uom_qty') qty: number,img:string[]): Promise<any> {
+    async addProduct(@Body('product_odoo_id') product_odoo_id: number, @Body('name') name: string, @Body('price_unit') price_unit: number, @Headers('Authorization') token: string, @Body('product_uom_qty') qty: number, @Body('img') img: string[],@Body('color') color: string,@Body('colorName') colorName: string): Promise<any> {
         const tokenC = token ? token.split(' ')[1] : null;
         if (!tokenC) {
             return {
@@ -40,7 +40,7 @@ export class CartController {
             }
         }
 
-        return await this.cartServices.saleOrderLineWeb(product_odoo_id, name, price_unit, tokenC, qty,img);
+        return await this.cartServices.saleOrderLineWeb(product_odoo_id, name, price_unit, tokenC, qty,img,color,colorName);
     }
 
     @Get('sale-orders')

@@ -146,7 +146,7 @@ export class CartService {
         }
     }
 
-    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number, img:string[]): Promise<any> {
+    async saleOrderLineWeb(product_odoo_id: number, name: string, price_unit: number, tokenC: string, qty: number, img: string[], color: string, colorname: string): Promise<any> {
         try {
             const productExists = await this.productProductWebRepository.findOne({ where: { odoo_product_id: product_odoo_id } });
             const sessionExists = await this.resPartnerSessionWebRepository.findOne({ where: { session_token: tokenC } });
@@ -154,11 +154,14 @@ export class CartService {
             const saleOrderWebExists = await this.saleOrderWebRepository.findOne({ where: { partner_web_id: partner_web_id, status: 'draft' } });
             const saleOrderLine = await this.saleOrderLineWebRepository.findOne({ where: { product_odoo_id: productExists.odoo_product_id, sale_order_web_id: saleOrderWebExists.sale_order_web_id } });
             switch (true) {
+
+
                 case qty > 0:
+
                     await this.saleOrderLineWebRepository.update(
                         {
                             product_odoo_id: productExists.odoo_product_id,
-                            sale_order_web_id: saleOrderWebExists.sale_order_web_id
+                            sale_order_web_id: saleOrderWebExists.sale_order_web_id,
                         },
                         {
                             product_uom_qty: qty
@@ -187,11 +190,14 @@ export class CartService {
                         product_uom_qty: 1,
                         name: name,
                         img: productExists.img,
+                        color: color,
+                        colorname: colorname,
                         price_unit: price_unit,
                         discount: productExists.discount || 0
                     });
                     return {
                         title: 'Sale order line created',
+                        color: color,
                         message: 'Sale order line created'
                     };
 
@@ -208,19 +214,42 @@ export class CartService {
                     };
 
             }
-            // Si ESXISTE el producto, se suma
-            await this.saleOrderLineWebRepository.increment(
-                {
+            const existingLine = await this.saleOrderLineWebRepository.findOne({
+                where: {
                     product_odoo_id: productExists.odoo_product_id,
-                    sale_order_web_id: saleOrderWebExists.sale_order_web_id
+                    sale_order_web_id: saleOrderWebExists.sale_order_web_id,
+                    color: color 
                 },
-                'product_uom_qty',
-                1
-            );
+            });
+
+            if (existingLine) {
+                await this.saleOrderLineWebRepository.increment(
+                    {
+                        product_odoo_id,
+                        sale_order_web_id: saleOrderWebExists.sale_order_web_id,
+                        color: color,
+                    },
+                    'product_uom_qty',
+                    1,
+                );
+            } else {
+                await this.saleOrderLineWebRepository.save({
+                    sale_order_web_id: saleOrderWebExists.sale_order_web_id,
+                    product_odoo_id: product_odoo_id,
+                    product_uom_qty: 1,
+                    name: name,
+                    img: productExists.img,
+                    color: color,
+                    colorname: colorname,
+                    price_unit: price_unit,
+                    discount: productExists.discount || 0
+                });
+            }
 
 
             return {
                 title: 'Sale order line created',
+                color: color,
                 message: 'Sale order line created',
             }
 

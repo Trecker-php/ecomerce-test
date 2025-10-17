@@ -29,10 +29,12 @@ import { CartModule } from './cart/cart.module';
 import { sale_order_line_web } from './cart/sale_order_line_web/sale_order_line_web.entity';
 import { sale_order_web } from './cart/sale_order_web/sale_order_web.entity';
 import { product_category_web } from './external-api/categorias/category.entity';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
     RecaptchaModule,
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',

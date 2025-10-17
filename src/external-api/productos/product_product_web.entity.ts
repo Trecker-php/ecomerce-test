@@ -36,6 +36,9 @@ export class product_product_web {
 
     @Column("text", { array: true })
     img: string[];
+    
+    @Column()
+    color: string;
 
     @Column()
     description: string;
@@ -51,6 +54,9 @@ export class product_product_web {
 
     @Column()
     apli: number;
+
+    @Column()
+    tag: string;
 
     @Column()
     title: string;
