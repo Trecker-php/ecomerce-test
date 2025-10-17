@@ -7,6 +7,9 @@ import AlertModal from '@/app/components/alert/AlertModal'
 import { getCookie } from "cookies-next"
 import { verifyToken, getAllWarehouses, getAddress, setDeliveryType, getCart, postOdoo, createSaleOrderWeb, createAddress } from "@/app/api/requests"
 import { TruckIcon, ShoppingBagIcon, ChatBubbleBottomCenterIcon, ChevronRightIcon, MapPinIcon } from "@heroicons/react/24/outline"
+import Link from 'next/link'
+import Direcciones from "./../../cuenta/perfil/Direcciones";
+
 
 type AddressType = { name: string; state: string; city: string; zip_code: string; neighborhood: string; street: string; number_street: string }
 const initialAddress: AddressType = { name: "", state: "", city: "", zip_code: "", neighborhood: "", street: "", number_street: "" }
@@ -39,8 +42,16 @@ const Checkout = () => {
 
     const toggle = () => setI(!I)
     const toggleInv = () => setC(!C)
+    let isAddressIncomplete = false
 
-    const isAddressIncomplete = !Address.state || !Address.city || !Address.zip_code || !Address.neighborhood || !Address.street || !Address.number_street
+    if (!Address) {
+        isAddressIncomplete = true
+
+    }
+    else {
+        isAddressIncomplete = !Address.state || !Address.city || !Address.zip_code || !Address.neighborhood || !Address.street || !Address.number_street
+
+    }
     const isUserInfoEmpty = !usrName || !Email
     const isDisabled = !selectedDelivery || (selectedDelivery === "H" && (F || isAddressIncomplete || (!token && isUserInfoEmpty))) || (selectedDelivery === "pickup" && (!warehouse_id || (!token && isUserInfoEmpty)))
 
@@ -75,6 +86,7 @@ const Checkout = () => {
         setF(!F)
         setIsFormValid(!F)
     }
+
 
     const handleCreateAddress = async () => {
         const token = localStorage.getItem('token')
@@ -218,13 +230,25 @@ const Checkout = () => {
                                                             Aceptar
                                                         </button>
                                                     </>) : (<>
-                                                        {addres?.length > 0 && (
-                                                            <select value={addresName} onChange={(e) => setAddresName(e.target.value)}
-                                                                className="w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm" >
-                                                                {addres.map((a, index) => (<option key={index} value={a.name}> {a.name} </option>))}
-                                                            </select>
+                                                        {isAddressIncomplete ? (
+                                                            <>
+                                                                <Link href="/cuenta/perfil">
+                                                                    <button className="text-blue-600 hover:underline transition-colors" > Agregar </button>
+                                                                </Link>
+                                                            </>
+
+                                                        ) : (
+                                                            <>
+                                                                {addres?.length > 0 && (
+                                                                    <select value={addresName} onChange={(e) => setAddresName(e.target.value)}
+                                                                        className="w-full border border-gray-300 rounded-md py-1 pl-3 pr-8 text-sm" >
+                                                                        {addres.map((a, index) => (<option key={index} value={a.name}> {a.name} </option>))}
+                                                                    </select>
+                                                                )}
+                                                                <button onClick={handleToggleEditUser} className="text-blue-600 hover:underline transition-colors" > Editar </button>
+                                                            </>
                                                         )}
-                                                        <button onClick={handleToggleEditUser} className="text-blue-600 hover:underline transition-colors" > Editar </button>
+
                                                     </>)}
                                                 </div>
                                             </div>
@@ -275,10 +299,17 @@ const Checkout = () => {
                                                 </div>
                                             ) : (
                                                 <div>
-                                                    {!token ? (<p>Correo: {Email}</p>) : (<p>Nombre: {Address.name}</p>)}
-                                                    {!token && (<p>A nombre de: {usrName}</p>)}
-                                                    <p>Dirección: {[Address.street, Address.number_street, Address.neighborhood, Address.city, Address.zip_code, Address.state].filter(Boolean).join(', ')}</p>
-                                                    {token && (<p>Numero de telefono: {userPhone}</p>)}
+                                                    {isAddressIncomplete ? (
+                                                        <p>Dirección de entrega no disponible</p>
+                                                    ) : (
+                                                        <>
+                                                            {!token ? (<p>Correo: {Email}</p>) : (<p>Nombre: {Address.name}</p>)}
+                                                            {!token && (<p>A nombre de: {usrName}</p>)}
+                                                            <p>Dirección: {[Address.street, Address.number_street, Address.neighborhood, Address.city, Address.zip_code, Address.state].filter(Boolean).join(', ')}</p>
+                                                            {token && (<p>Numero de telefono: {userPhone}</p>)}
+                                                        </>
+                                                    )}
+
                                                 </div>
                                             )}
                                         </motion.div>)}

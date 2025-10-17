@@ -9,11 +9,13 @@ export default function Ideas() {
             title: "Pintar mi casa", name: "COVER MASTER ACRILICA",
             content: "Pintura acrílica Premium para interiores y exteriores, con tecnología antihongos y acabado fino, ideal para muros, plafones y yeso.\n\n - logo leed\n - Antibacterial\n - Máximo rendimiento\n - Libre de plomo",
             img: ["/assets/xxx/kitchen.webp", "/assets/1000x1000/master_galon_1000.webp", "MASTER®"],
+            link: "/tag/HOGAR"
         },
         {
             title: "Proteger mi techo", name: "SELLAMURO 501",
             content: "Sellador que bloquea porosidad y prolonga la vida del acabado, ideal para superficies que necesitan mantenimiento o repintado.\n\n - Lavable\n - Exterior / Interior\n - Proporciona mayor rendimiento a los acabados",
             img: ["/assets/xxx/bedroom.jpeg", "/assets/1000x1000/501_galon_1000.webp", "SELLAMURO 501®"],
+            link: "/tag/TECHO"
         },
         {
             title: "Renovar mis muebles", name: "C-PRICE VINILICA",
@@ -38,9 +40,9 @@ export default function Ideas() {
     ];
     const [room, setRoom] = useState(catalog[0]);
     var [select, setSelect] = useState(catalog[0].title);
-
+//md:mx-40
     return (
-        <div id="ideas" className="bg-white rounded-xl shadow-lg grid grid-cols-[auto_2fr] md:grid-cols-[auto_1fr_1fr] grid-rows-[auto_auto] gap-4 my-10 mx-4 md:mx-40 md:h-[40rem]">
+        <div id="ideas" className="bg-white rounded-xl shadow-lg grid grid-cols-[auto_2fr] md:grid-cols-[auto_1fr_1fr] max-w-[100rem]  grid-rows-[auto_auto] gap-4 my-10 mx-4 md:mx-10 md:h-[40rem]">
             <div className="col-span-2 md:row-start-1 flex items-center justify-center mt-4 md:mt-6">
                 <h2 className="text-2xl md:text-6xl font-extrabold bg-gradient-to-r from-blue-500 to-blue-600 bg-clip-text text-transparent leading-none">
                     ¿Que estás buscando?
@@ -62,7 +64,7 @@ export default function Ideas() {
                     <Link href={`/MASTER/${room.name}`}>
                         <img src={room.img[1]} alt={room.title} className="transition-transform duration-300 hover:scale-105 | w-72 h-72 object-contain mt-2 md:mt-0" />
                     </Link>
-                    <Link rel="stylesheet" href="/ITP" >
+                    <Link rel="stylesheet" href={`${room.link}`} >
                         <button className="btn-rounded btn-blue py-2 px-4">Ver más</button>
                     </Link>
                 </div>

@@ -7,6 +7,7 @@ import Navbar from '../components/navbar/Navbar';
 import { getCart, deleteItemCart, createSaleOrderLineWeb, createSaleOrderWeb } from '../api/requests';
 import { getCookie } from 'cookies-next';
 import Swal from 'sweetalert2';
+
 interface CartItemProps {
     id: number;
     name: string;
@@ -17,6 +18,8 @@ interface CartItemProps {
     product_odoo_id: number;
     image: string;
     sale_order_line_id: number;
+    color: string;
+    colorName: string;
 }
 
 const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => {
@@ -36,11 +39,11 @@ const Modal: React.FC<{ message: string; onClose: () => void }> = ({ message, on
     );
 };
 
-const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQuantityChange: () => void; }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete, onQuantityChange }) => {
+const CartItem: React.FC<CartItemProps & { onDelete: (id?: number, color?: string) => void; onQuantityChange: () => void; }> = ({ id, name, quantity, token, description, price_unit, image, sale_order_line_id, onDelete, onQuantityChange,color,colorName }) => {
     const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
     const [modal, setModal] = useState<{ message: string; isVisible: boolean }>({ message: '', isVisible: false });
     const motionProps = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.75, ease: "easeOut" }, };
-
+    
     const deleteItem = async () => {
         const token = getCookie('token');
 
@@ -53,10 +56,10 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
             }
         } else {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
-            const updatedList = lista.filter(item => item.product_id !== id);
+            //            const updatedList = lista.filter(item => item.product_id !== id && item.color !== color);
+            const updatedList = lista.filter(item => item.color !== color);
             localStorage.setItem("listDic", JSON.stringify(updatedList));
             onDelete();
-            setModal({ message: 'Producto eliminado', isVisible: true });
         }
     };
 
@@ -73,14 +76,15 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
         if (!token) {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
             const updated = lista.map((item: any) =>
-                item.product_id === id ? { ...item, quantity: selectedQuantity } : item
+                //item.product_id === id ? { ...item, quantity: selectedQuantity } : item
+                item.color === color ? { ...item, quantity: selectedQuantity } : item
             );
             localStorage.setItem("listDic", JSON.stringify(updated));
             onQuantityChange();
         } else {
             const handler = setTimeout(() => {
                 createSaleOrderWeb(token).then(() => {
-                    createSaleOrderLineWeb(Number(id), name, price_unit, token, selectedQuantity).then(() => {
+                    createSaleOrderLineWeb(Number(id), name, price_unit, token, selectedQuantity, "", color,colorName).then(() => {
                         onQuantityChange();
                     });
                 });
@@ -95,9 +99,10 @@ const CartItem: React.FC<CartItemProps & { onDelete: (id?: number) => void; onQu
     return (
         <motion.div {...motionProps}>
             <div className="bg-acuario-white rounded-xl shadow border border-gray-200 p-4 sm:p-6 mb-6 flex flex-col md:flex-row items-start gap-4">
-                <img src={image[0]} alt={name} className="w-auto md:w-40 h-48 md:h-40 object-cover rounded-lg mx-auto md:mx-0" />
+                <img src={image[0]} alt={name} className="w-auto md:w-40 h-48 md:h-40 object-cover rounded-lg mx-auto md:mx-0" style={{ backgroundColor: color }} />
                 <div className="flex flex-col flex-1 justify-between space-y-2">
                     <h3 className="font-bold text-lg md:text-xl text-center md:text-left text-acuario-gray">{name}</h3>
+                    <h2 className="font-bold text-lg md:text-xl text-center md:text-left text-acuario-gray">Color:{colorName == null ? "No seleccionado":colorName}</h2>
                     <span className="font-bold text-2xl text-center md:text-left text-acuario-gray">
                         ${(price_unit * selectedQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
@@ -145,7 +150,6 @@ export default function ShoppingCart() {
     const [DeliveryCost, setDeliveryCost] = useState(false);
     const [emptyCart, setEmptyCart] = useState(false)
     const motionProps = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.75, ease: "easeOut" }, };
-
     useEffect(() => {
         const fetchCart = async () => {
             try {
@@ -163,6 +167,8 @@ export default function ShoppingCart() {
                         price_unit: prod.list_price,
                         product_odoo_id: prod.odoo_product_id,
                         image: prod.img,
+                        color: prod.color,
+                        colorName: prod.colorName,
                         sale_order_line_id: 0,
                     })));
                 } else {
@@ -177,11 +183,12 @@ export default function ShoppingCart() {
                         quantity: item.product_uom_qty,
                         price_unit: item.price_unit,
                         image: item.img,
+                        color: item.color,
+                        colorName: item.colorname,
                         sale_order_line_id: item.sale_order_line_id,
                         product_odoo_id: item.product_odoo_id,
                     }));
-                        console.log(formattedCart.image,"nomames")
-                    setCartItems(formattedCart);
+                        setCartItems(formattedCart);
                 }
                 setIsLoading(false);
             } catch (error) {
@@ -207,6 +214,8 @@ export default function ShoppingCart() {
                 product_odoo_id: prod.odoo_product_id,
                 image: '/assets/prueba-prod.jpeg',
                 sale_order_line_id: 0,
+                color: prod.color,
+                colorName: prod.colorName,
             })));
         } else {
             setCartItems((prevItems) => prevItems.filter((item) => item.sale_order_line_id !== id));

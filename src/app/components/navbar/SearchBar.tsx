@@ -11,15 +11,17 @@ type SearchBarProps = {
     openSearch: boolean;
     setIsOpenSearch: (value: boolean) => void;
 }
-const productsData: { data: Products[] } = await getProductsDB();
-const catData: { data: Category[] } = await getCategoriesDB();
 
 export const SearchBar = ({ openSearch, setIsOpenSearch }: SearchBarProps) => {
     const [Input, SetInput] = useState("")
     const [results, setResults] = useState<Products[]>([])
     const [loading, setLoading] = useState(false);
     const recentSearches = JSON.parse(localStorage.getItem('recents') || '[]');
+    const [productsData, setproductsData] = useState({ data: [] } as { data: Products[] });
+    const [catData, setCatData] = useState({ data: [] } as { data: Category[] });
+
     const productosConCategoria = encontrarCategoria(productsData.data, catData.data);
+    
     const Search = (value: string): Products[] => {
         const normalizedValue = value.toLowerCase();
 
@@ -38,6 +40,16 @@ export const SearchBar = ({ openSearch, setIsOpenSearch }: SearchBarProps) => {
                 return aStarts - bStarts;
             })
     }
+    
+    useEffect(()=>{
+        const get = async() =>{
+            const productsData: { data: Products[] } = await getProductsDB();
+            const catData: { data: Category[] } = await getCategoriesDB();
+            setproductsData(productsData);
+            setCatData(catData);
+        }
+        get();
+    },[results.length >0])
 
     useEffect(() => {
         if (openSearch) {

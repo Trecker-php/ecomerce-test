@@ -28,14 +28,15 @@ const Navbar = () => {
     const cartLength = async () => {
         if (token) {
             const cartItems = await getCart(token || '');
-            if(cartItems.data > 0){
-            setCount(cartItems.data((total: number, item: any) => total + item.product_uom_qty, 0))
+            if(cartItems.data.length > 0){
+            setCount(cartItems.data.reduce((total: number, item: any) => total + item.product_uom_qty, 0))
             }
         } else {
             const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
             setCount(lista.reduce((total: number, item: any) => total + item.quantity, 0))
         }
     };
+    
 
     useEffect(() => {
         setCounter(localStorage.getItem("counter"));

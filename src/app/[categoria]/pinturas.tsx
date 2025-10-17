@@ -401,16 +401,16 @@ const Pinturas = () => {
                                                             <img src={product.img} alt={product.name} className="w-full h-auto object-contain mx-auto transition-transform duration-300 hover:scale-105" />
                                                         </button>
                                                     </Link>
-                                                    <h3 className="font-sans text-lg font-semibold text-center">{product.name}</h3>
-                                                    <div className="text-xl font-bold items-center w-full text-center gap-2 py-4">
-                                                        {product.discount > 0 && (
-                                                            <div className="text-sm mx-1">
+                                                    <h3 className="font-sans text-lg font-semibold text-center truncate">{product.name}</h3>
+                                                    <div className="text-xl font-bold items-center w-full text-center py-4">
+                                                        {/* */}
+                                                            <div className={`text-sm mx-1 ${product.discount ? "" : "invisible"}`}>
                                                                 <span className="font-semibold">{product.discount}%</span>
                                                                 <span className="line-through text-red-600">
                                                                     ${parseFloat(product.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </span>
                                                             </div>
-                                                        )}
+                                                        
                                                         <span className="text-3xl w-full">
                                                             ${(parseFloat(product.price) - (parseFloat(product.price) * (0.01 * parseFloat(product.discount)))).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </span>
@@ -442,11 +442,11 @@ const Pinturas = () => {
                                         ></Pagination>
                                     </div>
                                 )}
-                            </div>
-                            <div className={`invisible md:visible w-1/4 p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
+                            </div>  
+                            <div className={`invisible md:visible w-1/4 min-w-[250px] max-w-[450px] p-5 fixed md:sticky max-h-screen scrollbar-hidden top-0 ${openProductDetails ? "opacity-100 shadow-xl" : ""}`}>
                                 <AnimatePresence mode="wait">
                                     {openProductDetails && (
-                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 max-h-[800px] overflow-y-auto" >
+                                        <motion.div key="colorSelector" initial={{ x: 25, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 25, opacity: 0 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 h-full overflow-y-auto" >
                                             <div className="relative w-full">
                                                 <button onClick={() => SetopenProductDetails(null)} className="transition-transform duration-300 hover:scale-105 absolute left-0 top-1/2 -translate-y-1/2 z-40 gap-2">
                                                     <XMarkIcon className="w-6 h-6" />
@@ -454,9 +454,9 @@ const Pinturas = () => {
                                                 <h1 className="text-3xl font-bold text-center">Detalles del Producto</h1>
                                             </div>
                                             <img src={openProductDetails.img} alt={openProductDetails.name} />
-                                            <div>
+                                            <div className="">
                                                 <p className="text-xl font-semibold">Nombre:</p>
-                                                <h2 className="text-lg">{openProductDetails.name}</h2>
+                                                <h2 className="text-lg break-words whitespace-normal overflow-hidden ">{openProductDetails.name}</h2>
                                             </div>
                                             <div>
                                                 <p className="text-xl font-semibold">Detalles:</p>

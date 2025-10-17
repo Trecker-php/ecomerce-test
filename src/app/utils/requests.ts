@@ -1,4 +1,4 @@
-import { getCategoriesDB, getProductById, getProductsByCat, getProductsDB, pagination, Products, searchProducts } from "@/app/api/requests";
+import { getCategoriesDB, pagination, Products, searchProducts } from "@/app/api/requests";
 import { Category } from "@/app/api/requests";
 interface categoryName {
     id: number
@@ -14,6 +14,10 @@ interface pagination {
     page: number,
     totalPages: number
 }
+
+//algun momento tenemos que proteger mejor esta key
+
+
 
 export async function validateToken(url: string, token: string): Promise<any> {
     try {
@@ -102,3 +106,4 @@ export const getProductsFromCategory = async (id: number, collected: Products[] 
         throw error;
     }
 }
+

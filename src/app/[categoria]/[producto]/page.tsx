@@ -9,7 +9,7 @@ import Link from "next/link";
 import Footer from "@/app/components/footer/Footer";
 import { getColors, createSaleOrderWeb, getProductById, createSaleOrderLineWeb, searchProducts } from "@/app/api/requests";
 import { getCookie } from "cookies-next";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, color } from "framer-motion";
 import Swal from "sweetalert2";
 import Recommendations from "../../components/recommended/recommended";
 import Information from "../../components/prodInfo/Information";
@@ -58,6 +58,7 @@ const ProductPage = () => {
     const [variants, setVariants] = useState<Product[]>([]);
     const uomButtons = [{ uomId: 11, label: "1 Lt" }, { uomId: 589, label: "4 Lt" }, { uomId: 518, label: "19 Lt" },];
     const [selectedColor, setSelectedColor] = useState<ColorType | null>(null);
+    const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
     const [colorsList, setColorsList] = useState<ColorType[]>([]);
     const [xxx, setXxx] = useState("");
     const [showArrow, setShowArrow] = useState(false);
@@ -135,12 +136,11 @@ const ProductPage = () => {
 
     const addCart = () => {
         const token = getCookie("token");
-        
         if (typeof token === "string") {
             createSaleOrderWeb(token).then((response) => {
-                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", price_product, token, 0,product?.img).then((response) => {
+                createSaleOrderLineWeb(Number(product_odoo_id), product?.name || "", price_product, token, 0,product?.img,xxx,selectedVariant).then((response) => {
                     showProduct(product_odoo_id);
-                     Swal.fire({
+                    Swal.fire({
                     title: "Producto agregado al carrito",
                     text: product?.name,
                     width: 800,
@@ -167,7 +167,8 @@ const ProductPage = () => {
                 const prod = prodRes?.data || {};
                 const lista: any[] = JSON.parse(localStorage.getItem("listDic") || "[]");
                 const index = lista.findIndex(item => item.product_id === id);
-                if (index >= 0) {
+
+                if (index >= 0 && lista[index].color == xxx) {
                     lista[index].quantity = (lista[index].quantity || 1) + 1;
                 } else {
                     lista.push({
@@ -181,6 +182,8 @@ const ProductPage = () => {
                         description: prod.description ?? "",
                         discount: prod.discount ?? 0,
                         title: prod.title ?? "",
+                        color:xxx || "",
+                        colorName: selectedVariant || "",
                         quantity: 1,
                     });
                 }
@@ -284,7 +287,7 @@ const ProductPage = () => {
                                                             <div className="flex flex-wrap justify-center gap-4 mt-4 max-h-72 overflow-y-auto">
                                                                 {selectedColor.variants.map((variant: any, index) => (
                                                                     <div key={index} className="flex flex-col items-center">
-                                                                        <button className="w-20 h-20 btn shadow-xl" style={{ backgroundColor: variant.hex }} onClick={() => setXxx(variant.hex)} />
+                                                                        <button className="w-20 h-20 btn shadow-xl" style={{ backgroundColor: variant.hex }} onClick={() => { setXxx(variant.hex); setSelectedVariant(variant.name); }} />
                                                                         <p className="mt-2 text-sm text-center">
                                                                             {variant.name.split(" ").slice(0, 1).join(" ")}<br />
                                                                             {variant.name.split(" ").slice(1).join(" ")}

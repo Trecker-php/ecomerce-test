@@ -11,9 +11,6 @@ interface FetchResponse {
     data: Product[];
 
 }
-const response = await fetch("http://127.0.0.1:3030/products/all-db");
-
-const data: FetchResponse = await response.json();
 
 const SideBar = ({ onClose }: { onClose: () => void }) => {
     const {
@@ -103,6 +100,10 @@ const SideBar = ({ onClose }: { onClose: () => void }) => {
 
     useEffect(() => {
         const fetchCategories = async () => {
+            const response = await fetch("http://127.0.0.1:3030/products/all-db");
+
+            const data: FetchResponse = await response.json();
+
             try {
 
                 const categorias = await getCategoriesDB();

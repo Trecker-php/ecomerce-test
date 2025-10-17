@@ -17,6 +17,7 @@ interface Address {
 }
 
 interface AddressForm {
+    name: string;
     street: string;
     number_street: string;
     neighborhood: string;
@@ -32,6 +33,7 @@ export default function Direcciones() {
     const [editing, setEditing] = useState<number | null>(null);
     const [showForm, setShowForm] = useState(false);
     const [addressForm, setAddressForm] = useState<AddressForm>({
+        name: '',
         street: '',
         number_street: '',
         neighborhood: '',
@@ -68,6 +70,7 @@ export default function Direcciones() {
     const handleEdit = (address: Address) => {
         setEditing(address.res_partner_address_web_id);
         setAddressForm({
+            name: address.name,
             street: address.street,
             number_street: address.number_street,
             neighborhood: address.neighborhood,
@@ -102,10 +105,15 @@ export default function Direcciones() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
+            if(addressForm.zip_code.length > 5 || isNaN(Number(addressForm.zip_code))){
+                setAlertMessage('El código postal debe tener menos de 5 caracteres y debe ser un número');
+                setIsAlertOpen(true);
+                return;
+            }
+
             const token = localStorage.getItem('token');
             const url = editing ? 'http://localhost:3030/address' : 'http://localhost:3030/address/new';
             const method = editing ? 'PUT' : 'POST';
-
             // Si es un POST (nueva dirección), necesitamos obtener primero el res_partner_id
             let body = {
                 ...addressForm,
@@ -123,8 +131,8 @@ export default function Direcciones() {
                     };
                 }
             }
-
             const response = await fetch(url, {
+                
                 method,
                 headers: {
                     'Content-Type': 'application/json',
@@ -152,6 +160,7 @@ export default function Direcciones() {
         setEditing(null);
         setShowForm(false);
         setAddressForm({
+            name: '',
             street: '',
             number_street: '',
             neighborhood: '',
@@ -184,6 +193,16 @@ export default function Direcciones() {
                 {showForm && (
                     <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md mb-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block mb-2">Nombre</label>
+                                <input
+                                    type="text"
+                                    value={addressForm.name}
+                                    onChange={(e) => setAddressForm({ ...addressForm, name: e.target.value })}
+                                    className="w-full px-3 py-2 border rounded"
+                                    required
+                                />
+                            </div>
                             <div>
                                 <label className="block mb-2">Calle</label>
                                 <input
