@@ -322,7 +322,7 @@ export const nerbyStores = async (origin: string, destinations: string) => {
         let minDistance = Infinity;
         
         if (!data.rows || data.rows.length === 0) {
-        console.error('No se recibieron filas en Distance Matrix API', data)
+        console.error('Distance matrix api fallo', data)
         return
         }
         data.rows[0].elements.forEach((response: any, index: number) => {
