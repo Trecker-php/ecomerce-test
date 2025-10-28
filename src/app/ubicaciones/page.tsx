@@ -122,16 +122,14 @@ const ContactDetails = () => {
 
     const destinations = acuarioTiendas.map(tienda => `${tienda.lat},${tienda.lng}`).join('|');
 
-    console.log(destinations)
     function Geocoding() {
         const geocodingAPIloaded = useMapsLibrary("geocoding")
         const [Service, setService] = useState<google.maps.Geocoder>()
         const [result, setResult] = useState<google.maps.GeocoderResult>()
-        const [address, setAddress] = useState('Av. Juarez 3243-OTE Torreón, Coah.')
+        const [address, setAddress] = useState()
         const [center, setcenter] = useState({ lat: 0, lng: 0 })
         const [open, setopen] = useState(false)
-        
-        const [directions, setDirections] = useState<google.maps.DirectionsService>()
+
 
         useEffect(() => {
             if (!geocodingAPIloaded) return;
@@ -140,35 +138,42 @@ const ContactDetails = () => {
 
         useEffect(() => {
             if (!Service) return;
-            navigator.geolocation.getCurrentPosition((position) => {
-                console.log(position, "posicion actual")
+            navigator.geolocation.getCurrentPosition(async (position) => {
                 const lat = position.coords.latitude
                 const lng = position.coords.longitude
 
                 const origin = `${lat},${lng}`
-                nerbyStores(origin, destinations).then(store => { setAddress(store), console.log(store, "Oa") })
                 setcenter({ lat, lng })
-                Service.geocode({ address }, (results, status) => {
-                    if (status === 'OK' && results) {
-                        setResult(results[0])
+                const store = await nerbyStores(origin, destinations)
+                console.log(store, "tienda cercana recibida de la api")
+                if (store) setAddress(store.closestStore)
 
-                    }
-                })
             },
             )
 
         }, [Service])
 
-   
+        useEffect(() => {
+            if (!Service || !address) return;
+
+            Service.geocode({ address }, (results, status) => {
+                if (status === 'OK' && results) {
+                    setResult(results[0])
+
+                }
+            })
+        }, [address])
+
         if (!Service) return <div>nada</div>;
 
         return (
             <div>
                 <Map
                     mapId="8b12dd8a16d59fc52d16f27c"
-                    center={center}
-                    zoom={14}
+                    defaultCenter={center}
+                    defaultZoom={15}
                     gestureHandling='greedy'
+                    mapTypeControl={false}
                     fullscreenControl={false}
                     style={{ width: '100%', height: '400px' }}>
                     <AdvancedMarker position={center} onClick={() => setopen(!open)}>
@@ -176,10 +181,13 @@ const ContactDetails = () => {
                             background={"bg-acuario-blue"}
                         ></Pin>
                     </AdvancedMarker>
-
+                    <Directions origin={center} store={{
+                        lat: result?.geometry.location.lat() || 0,
+                        lng: result?.geometry.location.lng() || 0
+                    }}></Directions>
                     {open && <InfoWindow position={center} >
                         <div className="bg-white w-full rounded-lg shadow-md ">
-                            <h2 className="text-md top-0 left-0 font-bold">Tienda más cercana</h2>
+                            <h2 className="text-md top-0 left-0 font-bold">Tu ubicacion</h2>
                         </div>
                     </InfoWindow>
                     }
@@ -189,34 +197,130 @@ const ContactDetails = () => {
         )
     }
 
+    function Directions({ origin, store }: { origin: any, store: { lat: number; lng: number } }) {
+        const map = useMap()
+        const routesLibrary = useMapsLibrary("routes")
+        const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService>()
+        const [directionsRenderer, setDirectionsRenderer] = useState<google.maps.DirectionsRenderer>()
+        const [routes, setroutes] = useState<any>()
+
+        const [index, setindex] = useState(0)
+        const selected = routes?.[index]
+        const legs = selected?.legs[0]
+
+        const closest = store
+        const center = origin
+        const polyline = new google.maps.Polyline({
+            path: [],
+            strokeColor: 'bg-acuario-blue',
+            strokeOpacity: 6.0,
+            strokeWeight: 5,
+            map: map,
+        })
+        const endmarker = document.createElement('div');
+        endmarker.className = 'bg-acuario-blue w-14 h-14 rounded-full';
+        endmarker.innerHTML = '<div class="bg-white w-2 h-2 rounded-full m-1"> AAAAAAAA</div>';
+
+        useEffect(() => {
+            if (!map || !routesLibrary) return;
+
+            setDirectionsService(new routesLibrary.DirectionsService())
+            setDirectionsRenderer(new routesLibrary.DirectionsRenderer({ map, suppressMarkers: true }))
+
+        }, [map, routesLibrary])
+
+        useEffect(() => {
+            if (!directionsService || !directionsRenderer) return;
+            if (!store || !center) return;
+
+
+            const originPos = center
+            const destinationPos = closest
+            if (originPos.lat === 0 && originPos.lng === 0) return;
+            if (destinationPos.lat === 0 && destinationPos.lng === 0) return;
+            directionsService.route(
+                {
+                    origin: originPos,
+                    destination: destinationPos,
+                    travelMode: google.maps.TravelMode.WALKING,
+                },
+                (result, status) => {
+                    if (status === google.maps.DirectionsStatus.OK && result) {
+                        directionsRenderer.setDirections(result);
+                        setroutes(result.routes)
+
+                        const marker = new google.maps.marker.AdvancedMarkerElement({
+                            position: destinationPos,
+                            map: map,
+                            title: "Tienda Acuario",
+                        });
+
+                        const infowindow = new google.maps.InfoWindow({
+                            content: `<div class="bg-white w-1/2 right-0 top-0 h-1/2 rounded-lg shadow-md p-2">
+                            <h2 class="text-md top-0 left-0 font-bold">Tienda Acuario</h2>
+                            <p>PRUEBA HOLAAAAAAAAAAAA<p>
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQfrKED_wwy84qnHFJ7_e_uK-n5a2GmJSQEA&s" alt="Acuario Logo" class="w-20 h-auto"/>
+                            <p><p>
+                        </div>`,
+                        })
+
+                        marker.addEventListener("click", () => {
+                            infowindow.open({
+                                anchor: marker,
+                                map,
+                            });
+                        });
+
+                        const anim = result.routes[0].overview_path
+                        animateroute(anim)
+                    } else {
+                        console.error(`error fetching directions`, result, status);
+                    }
+                }
+            );
+        }, [directionsService, directionsRenderer, center, closest])
+        if (!legs) return null
+
+
+        function animateroute(anim: any) {
+            let count = 0
+            const interval = setInterval(() => {
+                if (count >= anim.length) {
+                    clearInterval(interval)
+                } else {
+                    polyline.getPath().push(anim[count])
+                    count++
+                }
+            }, 20)
+        }
+
+        return (
+            <div>
+                <div className='absolute top-0 right-0 mr-6 mt-6 w-1/4 h-auto rounded-sm shadow-lg p-6 bg-acuario-blue font-bold'>
+                    <h1 className='bold'>Tienda mas cercana</h1>
+                    <h1>{selected.summary}</h1>
+                    <p>{legs.start_address.split(",")[0]} hacia {legs.end_address.split(",")[0]}</p>
+                    <p>Distancia: {legs.distance?.text}</p>
+                    <p>Llegas en: {legs.duration?.text} caminando</p>
+                </div>
+                <div className='absolute top-0 left-0 end-0 mr-6 w-1/4 h-full rounded-sm shadow-lg p-6 bg-white font-bold'>
+                <img className='top-0 w-full' src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZaLeehs-xqPTYNwgW-Y5zwM-Ek1KcSE3LsA&s'></img>
+                <h1>Prueba preview tienda</h1>  
+
+
+                </div>
+            </div>
+        )
+
+    }
 
 
     return (
         <div className="min-h-screen">
             <Navbar />
             <div className="rounded-lg overflow-hidden shadow-md w-full h-full">
-                <APIProvider apiKey={process.env.NEXT_PUBLIC_MAPS_KEY || ''}>
-                    <Map
-                        defaultCenter={{ lat: 25.538348920790092, lng: -103.41383360483547 }}
-                        defaultZoom={18}
-                        gestureHandling='greedy'
-                        style={{ width: '100%', height: '400px' }}
-                    >
-                    </Map>
-                    <Marker position={{ lat: 25.538348920790092, lng: -103.41383360483547 }} />
-                    <InfoWindow position={{ lat: 25.538348920790092, lng: -103.41383360483547 }}>
-                        <div className="bg-white w-full rounded-lg shadow-md ">
-                            <h2 className="text-md top-0 left-0 font-bold">Pinturas Acuario del Norte</h2>
-                            <p>Av. Juarez 3243-OTE</p>
-                            <p>Nuevo Torreón</p>
-                            <p>27060 Torreón, Coah.</p>
-                            <p>México</p>
-                            <p>Ver en Google Maps</p>
-                        </div>
-                    </InfoWindow>
-                </APIProvider>
+
                 <div>
-                    <h1>test</h1>
                     <APIProvider apiKey={process.env.NEXT_PUBLIC_MAPS_KEY || ''}>
                         <Geocoding></Geocoding>
                     </APIProvider>
@@ -224,7 +328,6 @@ const ContactDetails = () => {
                 </div>
 
             </div>
-            <button className='btn-blue rounded-lg shadow-lg hover:scale-105'>Encontrar tienda cercana</button>
 
             <div className="container mx-auto px-4 py-8">
                 <h1 className="text-3xl font-bold mb-8">Detalles de contacto</h1>
