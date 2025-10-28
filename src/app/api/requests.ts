@@ -290,6 +290,18 @@ export const getProductsByCat = async (searchTerm: number) => {
     }
 }
 
+export const getProductsByTag = async (tag: string) => {
+    try {
+        const response = await api.get(`/products/tag/${tag}`);
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
 export const getCategoriesDB = async () => {
     try {
         const response = await api.get('/products/all-cat');
@@ -301,6 +313,37 @@ export const getCategoriesDB = async () => {
         throw error;
     }
 }
+
+export const nerbyStores = async (origin: string, destinations: string) => {
+    try {
+        const response = await api.get('/user/location', { params: { origin, destinations } });
+        const data = response.data;
+        let closestStore = null;
+        let minDistance = Infinity;
+        
+        if (!data.rows || data.rows.length === 0) {
+        console.error('No se recibieron filas en Distance Matrix API', data)
+        return
+        }
+        data.rows[0].elements.forEach((response: any, index: number) => {
+            if(response.status ==="OK" && response.distance.value < minDistance){
+                minDistance = response.distance.value;
+                closestStore = data.destination_addresses[index];
+            }
+        })
+        return {
+            closestStore,
+            minDistance
+        };
+    }
+    catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
 
 
 export const putProduct = async (product_id: number, data: any) => {
@@ -398,9 +441,9 @@ export const createSaleOrderWeb = async (token: string, finish?: any) => {
     }
 }
 
-export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string, product_uom_qty: number,img:string[]) => {
+export const createSaleOrderLineWeb = async (product_odoo_id: number, name: string, price_unit: number, tokenC: string, product_uom_qty: number,img:string[],color:string | null,colorName:string | null) => {
     try {
-        const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC, product_uom_qty }, {
+        const response = await api.post('/cart/sale-order-line-web', { product_odoo_id, name, price_unit, tokenC, product_uom_qty,img,color,colorName}, {
             headers: {
                 Authorization: `Bearer ${tokenC}`
             }

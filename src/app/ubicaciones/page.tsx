@@ -1,9 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navbar from "../components/navbar/Navbar";
-import { nameRegex, phoneRegex, emailRegex } from '../utils/regex'; 
+import { nameRegex, phoneRegex, emailRegex } from '../utils/regex';
 import AlertModal from '../components/alert/AlertModal';
+import Script from 'next/script';
+import { APIProvider, useMapsLibrary, InfoWindow, Map, Marker, AdvancedMarker, Pin, useMap } from '@vis.gl/react-google-maps';
+import { nerbyStores } from '../api/requests';
+
 
 const ContactDetails = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -11,22 +15,23 @@ const ContactDetails = () => {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
-    const [stores, setStores] = useState<{ store_id: number; slug_store: string; name_store: string }[]>([]);
+    const [stores, setStores] = useState<{ stock_warehouse_id: number; slug_store: string; name: string }[]>([]);
+    //  const [stores, setStores] = useState<{ store_id: number; slug_store: string; name_store: string }[]>([]);
     const [departments, setDepartments] = useState<{ departament_id: number; slug_departament: string; name_departament: string; email: string }[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
 
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();    
+        e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        
         // Find the selected store and department
         const selectedStore = stores.find(store => store.slug_store === formData.get('sucursal'));
         const selectedDepartment = departments.find(dept => dept.slug_departament === formData.get('correo_departamento'));
-    
+
         const data = {
-            name_store: selectedStore?.name_store || '',
+            name_store: selectedStore?.name || '',
             name_departament: selectedDepartment?.name_departament || '',
             email_departament: selectedDepartment?.email || '',
             user_name: formData.get('name') as string,
@@ -35,7 +40,7 @@ const ContactDetails = () => {
             report_title: formData.get('subject') as string,
             report_message: formData.get('message') as string,
         };
-    
+
         try {
             setIsLoading(true);
             const response = await fetch('http://localhost:3030/reports', {
@@ -45,7 +50,7 @@ const ContactDetails = () => {
                 },
                 body: JSON.stringify(data),
             });
-    
+
             const result = await response.json();
             if (result.status === 201) {
                 setIsLoading(false);
@@ -93,7 +98,7 @@ const ContactDetails = () => {
 
             if (result.success) {
                 setIsLoggedIn(true);
-                setFirstName(result.data.user.first_name + ' ' + result.data.user.last_name);     
+                setFirstName(result.data.user.first_name + ' ' + result.data.user.last_name);
                 setEmail(result.data.user.email);
                 setPhone(result.data.user.telephone);
             } else {
@@ -106,13 +111,121 @@ const ContactDetails = () => {
         verifyToken();
     }, []);
 
+    const acuarioTiendas = [
+        { name: "Acuario1", lat: 25.538348920790092, lng: -103.41383360483547 },
+        { name: "Acuario2", lat: 25.54788575531708, lng: -103.39297306740954 },
+        { name: "Acuario3", lat: 25.5512451294244, lng: -103.3329204620966 },
+        { name: "Acuario4", lat: 25.55504307689172, lng: -103.37444700298607 },
+        { name: "Acuario5", lat: 35.047658092073455, lng: -116.91685806848317 },
+
+    ]
+
+    const destinations = acuarioTiendas.map(tienda => `${tienda.lat},${tienda.lng}`).join('|');
+
+    console.log(destinations)
+    function Geocoding() {
+        const geocodingAPIloaded = useMapsLibrary("geocoding")
+        const [Service, setService] = useState<google.maps.Geocoder>()
+        const [result, setResult] = useState<google.maps.GeocoderResult>()
+        const [address, setAddress] = useState('Av. Juarez 3243-OTE Torreón, Coah.')
+        const [center, setcenter] = useState({ lat: 0, lng: 0 })
+        const [open, setopen] = useState(false)
+        
+        const [directions, setDirections] = useState<google.maps.DirectionsService>()
+
+        useEffect(() => {
+            if (!geocodingAPIloaded) return;
+            setService(new window.google.maps.Geocoder())
+        }, [geocodingAPIloaded])
+
+        useEffect(() => {
+            if (!Service) return;
+            navigator.geolocation.getCurrentPosition((position) => {
+                console.log(position, "posicion actual")
+                const lat = position.coords.latitude
+                const lng = position.coords.longitude
+
+                const origin = `${lat},${lng}`
+                nerbyStores(origin, destinations).then(store => { setAddress(store), console.log(store, "Oa") })
+                setcenter({ lat, lng })
+                Service.geocode({ address }, (results, status) => {
+                    if (status === 'OK' && results) {
+                        setResult(results[0])
+
+                    }
+                })
+            },
+            )
+
+        }, [Service])
+
+   
+        if (!Service) return <div>nada</div>;
+
+        return (
+            <div>
+                <Map
+                    mapId="8b12dd8a16d59fc52d16f27c"
+                    center={center}
+                    zoom={14}
+                    gestureHandling='greedy'
+                    fullscreenControl={false}
+                    style={{ width: '100%', height: '400px' }}>
+                    <AdvancedMarker position={center} onClick={() => setopen(!open)}>
+                        <Pin
+                            background={"bg-acuario-blue"}
+                        ></Pin>
+                    </AdvancedMarker>
+
+                    {open && <InfoWindow position={center} >
+                        <div className="bg-white w-full rounded-lg shadow-md ">
+                            <h2 className="text-md top-0 left-0 font-bold">Tienda más cercana</h2>
+                        </div>
+                    </InfoWindow>
+                    }
+                </Map>
+
+            </div>
+        )
+    }
+
+
 
     return (
         <div className="min-h-screen">
             <Navbar />
-            <div className="rounded-lg overflow-hidden shadow-md">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28800.02586901494!2d-103.44885349273683!3d25.538269203111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x868fdb9ff3fea0a7%3A0x33fa08ff004fe952!2sPinturas%20Acuario!5e0!3m2!1sen!2smx!4v1727979933259!5m2!1sen!2smx" className="border:0 w-full" width="600" height="450" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+            <div className="rounded-lg overflow-hidden shadow-md w-full h-full">
+                <APIProvider apiKey={process.env.NEXT_PUBLIC_MAPS_KEY || ''}>
+                    <Map
+                        defaultCenter={{ lat: 25.538348920790092, lng: -103.41383360483547 }}
+                        defaultZoom={18}
+                        gestureHandling='greedy'
+                        style={{ width: '100%', height: '400px' }}
+                    >
+                    </Map>
+                    <Marker position={{ lat: 25.538348920790092, lng: -103.41383360483547 }} />
+                    <InfoWindow position={{ lat: 25.538348920790092, lng: -103.41383360483547 }}>
+                        <div className="bg-white w-full rounded-lg shadow-md ">
+                            <h2 className="text-md top-0 left-0 font-bold">Pinturas Acuario del Norte</h2>
+                            <p>Av. Juarez 3243-OTE</p>
+                            <p>Nuevo Torreón</p>
+                            <p>27060 Torreón, Coah.</p>
+                            <p>México</p>
+                            <p>Ver en Google Maps</p>
+                        </div>
+                    </InfoWindow>
+                </APIProvider>
+                <div>
+                    <h1>test</h1>
+                    <APIProvider apiKey={process.env.NEXT_PUBLIC_MAPS_KEY || ''}>
+                        <Geocoding></Geocoding>
+                    </APIProvider>
+
+                </div>
+
             </div>
+            <button className='btn-blue rounded-lg shadow-lg hover:scale-105'>Encontrar tienda cercana</button>
+
             <div className="container mx-auto px-4 py-8">
                 <h1 className="text-3xl font-bold mb-8">Detalles de contacto</h1>
 
@@ -170,8 +283,8 @@ const ContactDetails = () => {
                             <select id="sucursal" name="sucursal" className="w-full px-3 py-2 border rounded-lg">
                                 <option value="">Seleccione una sucursal</option>
                                 {stores.map(store => (
-                                    <option key={store.store_id} value={store.slug_store}>
-                                        {store.name_store}
+                                    <option key={store.stock_warehouse_id} value={store.slug_store}>
+                                        {store.name}
                                     </option>
                                 ))}
                             </select>

@@ -42,7 +42,7 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         productosVisibles,
         setProductosVisibles,
         xxx,
-        setXxx
+        setXxx,
     }}>
         {children}
     </FilterContext.Provider>;

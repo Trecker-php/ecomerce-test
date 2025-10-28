@@ -13,9 +13,9 @@ const NavLinks = () => {
             ...prev,
             [head]: !prev[head],
         }));
-    };
-
-    useEffect(() => {
+    };  
+    {/*
+          useEffect(() => {
         let lastscrollY = window.scrollY;
         const controllNavbar = () => {
             const currentScrollY = window.scrollY;
@@ -30,6 +30,8 @@ const NavLinks = () => {
         return () => window.removeEventListener("scroll", controllNavbar);
     }, []);
 
+        */}
+  
     return (
         <>
             {links.map((link) => (
@@ -42,9 +44,9 @@ const NavLinks = () => {
                     </h1>
                     {link.submenu && (
                         <div>
-                            <div className={`md:absolute md:origin-top-right md:top-20 md:group-hover:block md:z-10 md:transform md:transition-all duration-300 ease-in-out group-hover:scale-y-100 group-hover:opacity-100 pointer-events-none
+                            <div className={`md:absolute w-auto md:origin-top-right md:top-20 md:group-hover:block md:z-10 md:transform md:transition-all duration-300 ease-in-out group-hover:scale-y-100 group-hover:opacity-100 pointer-events-none
                             ${heading === link.name ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0 group-hover:pointer-events-auto"} 
-                            ${isNavbarVisible ? "" : "invisible pointer-events-none"}`}>
+                            ${isNavbarVisible ? "" : "invisible pointer-events-none opacity-0 scale-y-0"}`}>
                                 <div className="py-3 md:hidden">
                                     <div className="w-4 h-4 left-3 absolute mt-1 bg-white rotate-45"></div>
                                 </div>
@@ -60,7 +62,8 @@ const NavLinks = () => {
                                                 </span>
                                             </h1>
                                             <ul className={`${openSubMenus[mysublinks.head] ? "block" : "hidden"} md:block `}>
-                                                <div className="grid grid-flow-col auto-cols-[150px] gap-4  py-4">
+                                                {/*<div className="grid grid-flow-col auto-cols-[150px] gap-4  py-4">*/}
+                                                <div className="grid grid-flow-col md:grid-cols-3 gap-4  py-4">
                                                     {mysublinks.sublink.map((slink) => (
                                                         <li key={slink.name} className='text-sm text-gray-600 text-center transform transition-all duration-300 hover:scale-105 '>
                                                             <Link href={slink.link} className="hover:text-[#e0024d] flex flex-col items-center">
