@@ -7,7 +7,7 @@ export class ClientesService {
 
     constructor() {       
         this.axiosInstance = axios.create({
-            baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
+            baseURL: 'https://pruebas.pintacuario.mx/api',
             timeout: 5000,
         });
     }

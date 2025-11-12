@@ -9,4 +9,5 @@ export class ClientesController {
     async postUser(data: any): Promise<any> {
         return this.clientesService.postClient(data);
     }
+  
 }

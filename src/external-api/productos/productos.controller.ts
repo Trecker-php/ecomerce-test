@@ -51,13 +51,15 @@ export class ProductosController {
         try {
             const productsCategories = await this.externalApiService.SearchCategoriesDB();
             const filteredProducts = productsCategories.filter((product: any) =>
-                product.category_name.toLowerCase().includes(query.toLowerCase())
+                product.name.includes((query.toUpperCase()))
             );
 
             return filteredProducts;
         } catch (error) {
             console.error("Error al buscar:", error);
+    
             throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
+           
         }
 
     }
@@ -102,6 +104,13 @@ export class ProductosController {
     @Get('tag/:tag')
     async getProductByTag(@Param('tag') tag: string): Promise<any> {
         return this.externalApiService.getProductByTag(tag);
+    }
+
+    @Get('temp/:product_id')
+    async getProductTempora(@Headers('Authorization') authHeader: string,@Param('product_id') product_id: number): Promise<any> {
+        const token = authHeader ? authHeader.split(' ')[1] : null;
+        return this.externalApiService.temp(product_id,token);   
+
     }
 
 }

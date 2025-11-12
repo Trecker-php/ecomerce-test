@@ -330,7 +330,6 @@ export class AuthService {
 
     async register(createUserDto: CreateUserDto, code: string): Promise<any> {
         try {
-            //quite cosas para que no dependiera de oddo ni ngrok
 
 
             // const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
@@ -446,7 +445,7 @@ export class AuthService {
             return {
                 success: false,
                 message: 'Error creating user',
-                m: error.message
+                m: error.message,
             }
         }
     }
