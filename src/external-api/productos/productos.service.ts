@@ -16,13 +16,28 @@ export class ProductosService {
 
     private createAxiosInstance(token: string): AxiosInstance {
         return axios.create({
-            baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
+            baseURL: 'https://pruebas.pintacuario.mx/api',
             timeout: 5000,
             headers: {
                 Authorization: `Bearer ${token}`, // Usa el token recibido
                 ContentType: 'application/json',
             },
         });
+    }   
+
+    public async temp(id: number, token: string): Promise<any> {
+        const axiosInstance = this.createAxiosInstance(token); // Crear una instancia con el token
+
+        try {
+            const response = await axiosInstance.get(`/${id}`);
+            return response.data;
+        } catch (error) {
+            return {
+                error:error.message,
+                errorFull: error,
+                path:axiosInstance.defaults.baseURL + `/${id}`
+            }
+        }
     }
 
     // Método genérico para GET
