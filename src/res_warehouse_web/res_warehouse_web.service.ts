@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { res_warehouse_web } from './res_warehouse_web.entity';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 @Injectable()
 export class StoresService {
@@ -61,4 +61,7 @@ export class StoresService {
             }
         }
     }
+       public async getLocations(): Promise<res_warehouse_web[]> {
+        return this.storesRepository.find({ where: {lat:Not(IsNull()), lng:Not(IsNull()) } });
+        }   
 }

@@ -32,6 +32,7 @@ import { product_category_web } from './external-api/categorias/category.entity'
 import { ConfigModule } from '@nestjs/config';
 import { InspectorModule } from './external-api/inspector-tempora/inspector.module';
 
+
 @Module({
   imports: [
     RecaptchaModule,

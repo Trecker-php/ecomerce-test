@@ -19,4 +19,16 @@ export class res_warehouse_web {
 
     @Column()
     updated_at: Date;
+
+    @Column('numeric', { precision: 30, scale: 20 })
+    lat: string;
+
+    @Column('numeric', { precision: 30, scale: 20 })
+    lng: string; 
+
+    @Column()
+    description: string;
+
+    @Column("text", { array: true })
+    img: string[];
 }
