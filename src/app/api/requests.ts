@@ -314,6 +314,19 @@ export const getCategoriesDB = async () => {
     }
 }
 
+export const getLocationData = async () => {
+    try {
+        const response = await api.get('/stores/location');
+        console.log(response.data, "data de ubicaciones desde requests")
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            return error.response.data;
+        }
+        throw error;
+    }
+}
+
 export const nerbyStores = async (origin: string, destinations: string) => {
     try {
         const response = await api.get('/user/location', { params: { origin, destinations } });
