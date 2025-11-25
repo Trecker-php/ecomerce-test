@@ -6,7 +6,7 @@ import { nameRegex, phoneRegex, emailRegex } from '../utils/regex';
 import AlertModal from '../components/alert/AlertModal';
 import Script from 'next/script';
 import { APIProvider, useMapsLibrary, InfoWindow, Map, Marker, AdvancedMarker, Pin, useMap } from '@vis.gl/react-google-maps';
-import { nerbyStores } from '../api/requests';
+import { getLocationData, nerbyStores } from '../api/requests';
 
 
 const ContactDetails = () => {
@@ -21,6 +21,8 @@ const ContactDetails = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
+
+    const [AcuarioTiendas, setAcuarioTiendas] = useState<Array<{ name: string; lat: number; lng: number;desc:string;img:string[] }>>([])
 
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -106,22 +108,33 @@ const ContactDetails = () => {
             }
         };
 
+
+
         fetchStores();
         fetchDepartments();
         verifyToken();
+
     }, []);
 
-    const acuarioTiendas = [
-        { name: "Acuario1", lat: 25.538348920790092, lng: -103.41383360483547 },
-        { name: "Acuario2", lat: 25.54788575531708, lng: -103.39297306740954 },
-        { name: "Acuario3", lat: 25.5512451294244, lng: -103.3329204620966 },
-        { name: "Acuario4", lat: 25.55504307689172, lng: -103.37444700298607 },
-        { name: "Acuario5", lat: 35.047658092073455, lng: -116.91685806848317 },
+    useEffect(() => {
+        const setAcuario = async () => {
+            const data = await getLocationData();
 
-    ]
+            const filtered = data.map((item: any) => ({
+                name: item.shop_name,
+                lat: parseFloat(item.lat),
+                lng: parseFloat(item.lng),
+                desc: item.description,
+                img: item.img
+            }));
 
-    const destinations = acuarioTiendas.map(tienda => `${tienda.lat},${tienda.lng}`).join('|');
+            setAcuarioTiendas(filtered);
+        }
+        setAcuario();
+    }, [])
+        console.log(AcuarioTiendas, "tiendas de acuario desde use effect")
 
+    const destinations = AcuarioTiendas.map(tienda => `${tienda.lat},${tienda.lng}`).join('|');
     function Geocoding() {
         const geocodingAPIloaded = useMapsLibrary("geocoding")
         const [Service, setService] = useState<google.maps.Geocoder>()
@@ -145,7 +158,6 @@ const ContactDetails = () => {
                 const origin = `${lat},${lng}`
                 setcenter({ lat, lng })
                 const store = await nerbyStores(origin, destinations)
-                console.log(store, "tienda cercana recibida de la api")
                 if (store) setAddress(store.closestStore)
 
             },
@@ -203,7 +215,7 @@ const ContactDetails = () => {
         const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService>()
         const [directionsRenderer, setDirectionsRenderer] = useState<google.maps.DirectionsRenderer>()
         const [routes, setroutes] = useState<any>()
-
+        const [ShopName, setShopName] = useState<string>("")
         const [index, setindex] = useState(0)
         const selected = routes?.[index]
         const legs = selected?.legs[0]
@@ -217,6 +229,7 @@ const ContactDetails = () => {
             strokeWeight: 5,
             map: map,
         })
+
         const endmarker = document.createElement('div');
         endmarker.className = 'bg-acuario-blue w-14 h-14 rounded-full';
         endmarker.innerHTML = '<div class="bg-white w-2 h-2 rounded-full m-1"> AAAAAAAA</div>';
@@ -252,7 +265,7 @@ const ContactDetails = () => {
                         const marker = new google.maps.marker.AdvancedMarkerElement({
                             position: destinationPos,
                             map: map,
-                            title: "Tienda Acuario",
+                            title: AcuarioTiendas.find(t => t.lat === destinationPos.lat && t.lng === destinationPos.lng)?.name || "Acuario test" ,
                         });
 
                         const infowindow = new google.maps.InfoWindow({
@@ -270,6 +283,8 @@ const ContactDetails = () => {
                                 map,
                             });
                         });
+
+                        setShopName(marker.title || "")
 
                         const anim = result.routes[0].overview_path
                         animateroute(anim)
@@ -304,8 +319,8 @@ const ContactDetails = () => {
                     <p>Llegas en: {legs.duration?.text} caminando</p>
                 </div>
                 <div className='absolute top-0 left-0 end-0 mr-6 w-1/4 h-full rounded-sm shadow-lg p-6 bg-white font-bold'>
-                <img className='top-0 w-full' src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZaLeehs-xqPTYNwgW-Y5zwM-Ek1KcSE3LsA&s'></img>
-                <h1>Prueba preview tienda</h1>  
+                    <img className='top-0 w-full' src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZaLeehs-xqPTYNwgW-Y5zwM-Ek1KcSE3LsA&s'></img>
+                    <h1>{ShopName}</h1>
 
 
                 </div>

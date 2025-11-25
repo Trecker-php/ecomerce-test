@@ -222,7 +222,7 @@ export default function RegisterPage() {
                     showAlert('Verifica los datos de la direccion');
                 }
             } else {
-                console.error('Error creating user');
+                console.error('Error creating user',e , responseUser.error);
                 showAlert('Verifica los datos ingresados');
             }
         } catch (error) {
