@@ -42,8 +42,7 @@ export class ProductosService {
 
     // Método genérico para GET
     private async getData(path: string, token: string): Promise<any> {
-        const axiosInstance = this.createAxiosInstance(token); // Crear una instancia con el token
-
+         const axiosInstance = this.createAxiosInstance(token)
         try {
             const response = await axiosInstance.get(path);
             return response.data;
@@ -79,6 +78,7 @@ export class ProductosService {
     async getProducts(token: string): Promise<any> {
         try {
             const response = await this.getData('products', token); // Llama a la API externa usando el token
+
             const productsData = Array.isArray(response) ? response : response.data;
 
             if (!Array.isArray(productsData)) {
@@ -120,9 +120,9 @@ export class ProductosService {
                     //         productData,
                     //     );
                     // }
-
                     return {
                         success: true,
+                        producTest:productData,
                         productId: product.id,
                         action: productExists ? 'updated' : 'created',
                     };
@@ -142,10 +142,13 @@ export class ProductosService {
             const errors = results.filter(result => !result.success);
             const successCount = results.filter(result => result.success).length;
 
+            const producttest = results.map(r => r.producTest);
+
             const summary = {
                 total: results.length,
                 successful: successCount,
                 failed: errors.length,
+                test: producttest,
                 created: results.filter(r => r.success && r.action === 'created').length,
                 updated: results.filter(r => r.success && r.action === 'updated').length,
             };
@@ -172,7 +175,7 @@ export class ProductosService {
         } catch (error) {
             console.error('Critical error in getProducts:', error);
             return {
-                success: false,
+                success: false, 
                 message: 'Error saving products',
                 error: error.message,
             };
@@ -182,7 +185,6 @@ export class ProductosService {
     async getAllProductsOdoo(token: string): Promise<any> {
         try {
             const products = await this.getProducts(token);
-
             return {
                 success: true,
                 data: products,
