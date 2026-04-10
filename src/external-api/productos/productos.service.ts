@@ -16,7 +16,7 @@ export class ProductosService {
 
     private createAxiosInstance(token: string): AxiosInstance {
         return axios.create({
-            baseURL: 'https://pruebas.pintacuario.mx/api',
+            baseURL: 'https://test.pintacuario.mx/api',
             timeout: 5000,
             headers: {
                 Authorization: `Bearer ${token}`, // Usa el token recibido

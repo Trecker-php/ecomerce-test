@@ -9,7 +9,7 @@ export class VentasService {
         const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3MzAzMTYyMzh9.FWok9BGBv7L5ecjeJfuRo7ZTJEy9byxnHdJnOe4dN2I";
 
         this.axiosInstance = axios.create({
-            baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
+            baseURL: 'https://test.pintacuario.mx/api',
             timeout: 5000,
             headers: {
                 Authorization: `Bearer ${token}`,
