@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { useState, useCallback, useEffect } from 'react';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
-import Recaptcha from '../components/recaptcha/page';
 import { emailRegex } from '@/app/utils/regex';
 import { sendEmailCode } from '../api/requests';
 import { verifyToken, verifyRecaptcha, verifyEmail } from '../api/requests';
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 export default function MainPage() {
     // Estado para controlar el loading
     const [isLoading, setIsLoading] = useState(false);
-
+    const { executeRecaptcha } = useGoogleReCaptcha();
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (token) {
@@ -32,14 +32,13 @@ export default function MainPage() {
     };
 
     const handleVerify = useCallback(async (token: string) => {
-        if (token === recaptchaToken) return;
-        setRecaptchaToken(token);
+
 
         // Iniciar el loading
         setIsLoading(true);
 
         try {
-            const response = await verifyRecaptcha(token);
+            console.log('Token de reCAPTCHA:', response);
             if (response.success) {
                 const verification = await verifyEmail(email);
                 // Guardar el email en localStorage
@@ -62,8 +61,25 @@ export default function MainPage() {
         }
     }, [recaptchaToken, email]);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!executeRecaptcha) {
+            console.error('reCAPTCHA no está listo');
+            return;
+        }
+        const token = await executeRecaptcha("form_submit");
+
+        const response = await verifyRecaptcha(token);
+
+        const data = await response.json();
+
+        if (data.success) {
+            console.log('reCAPTCHA verificado con éxito');
+        } else {
+            alert("Favor de intentar de nuevo");
+            console.error('Error de verificación de reCAPTCHA:', data['error-codes']);
+        }
+
         // Validar el email antes de continuar
         if (!emailRegex.test(email)) {
             alert('Por favor, introduce un correo electrónico válido.');
@@ -75,7 +91,7 @@ export default function MainPage() {
     };
 
     return (
-        <GoogleReCaptchaProvider reCaptchaKey="6LdOv1wqAAAAAKA2NsUS11karI6W6cnTrKCIoJ0s">
+        <div>
             <div className="flex flex-col items-center min-h-screen bg-white p-4">
                 <div className="w-full max-w-lg p-8 mt-4 rounded ">
                     <div className="flex top-0 left-0 space-x-4 mb-8">
@@ -102,7 +118,7 @@ export default function MainPage() {
                             required
                         />
 
-                        <Recaptcha action="login" onVerify={handleVerify} />
+                        <button />
 
                         <button type="submit" className="w-full btn btn-blue py-3 rounded font-bold hover:bg-gray-800 transition duration-300 mb-4">
                             Continuar
@@ -125,6 +141,7 @@ export default function MainPage() {
                     </div>
                 </div>
             )}
-        </GoogleReCaptchaProvider>
+        </div >
+
     );
 }

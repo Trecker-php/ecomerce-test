@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import Recaptcha from "./components/recaptcha/page";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -29,7 +30,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased app bg-gray-20`}
 
       >
+        <Recaptcha>
         {children}
+
+        </Recaptcha>
       </body>
     </html>
   );

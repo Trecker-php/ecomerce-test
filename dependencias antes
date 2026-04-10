@@ -1,0 +1,16 @@
+ ecommerce
+@vis.gl/react-google-maps                 1.5.5     1.7.1     1.7.1  node_modules/@vis.gl/react-google-maps               ecommerce
+axios                                    1.10.0    1.13.6    1.13.6  node_modules/axios                                   ecommerce
+cookies-next                              4.3.0     4.3.0     6.1.1  node_modules/cookies-next                            ecommerce
+eslint                                   8.57.1    8.57.1    10.0.3  node_modules/eslint                                  ecommerce
+eslint-config-next                      14.2.13   14.2.13    16.1.6  node_modules/eslint-config-next                      ecommerce
+framer-motion                            11.5.6   11.18.2   12.36.0  node_modules/framer-motion                           ecommerce
+next                                    14.2.30   14.2.35    16.1.6  node_modules/next                                    ecommerce
+postcss                                  8.4.47     8.5.8     8.5.8  node_modules/postcss                                 ecommerce
+react                                    18.3.1    18.3.1    19.2.4  node_modules/react                                   ecommerce
+react-dom                                18.3.1    18.3.1    19.2.4  node_modules/react-dom                               ecommerce
+react-google-recaptcha-v3                1.10.1    1.11.0    1.11.0  node_modules/react-google-recaptcha-v3               ecommerce
+sweetalert2                             11.22.2  11.26.22  11.26.22  node_modules/sweetalert2                             ecommerce
+sweetalert2-react-content                 5.1.0     5.1.1     5.1.1  node_modules/sweetalert2-react-content               ecommerce
+tailwindcss                              3.4.13    3.4.19     4.2.1  node_modules/tailwindcss                             ecommerce
+typescript                                5.6.2     5.9.3     5.9.3  node_modules/typescript

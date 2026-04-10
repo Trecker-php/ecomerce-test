@@ -1,43 +1,18 @@
-import { useEffect, useState } from 'react';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
+"use client"
+import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3"
+import React from "react"
 
 interface RecaptchaProps {
-  action: string;
-  onVerify: (token: string) => void;
+  children: React.ReactNode
 }
 
-const Recaptcha: React.FC<RecaptchaProps> = ({ action, onVerify }) => {
-  const { executeRecaptcha } = useGoogleReCaptcha();
-  const [shouldExecute, setShouldExecute] = useState(false);
-
-  useEffect(() => {
-    if (!executeRecaptcha || !shouldExecute) {
-      return;
-    }
-
-    const handleReCaptchaVerify = async () => {
-      try {
-        const token = await executeRecaptcha(action);
-        onVerify(token);
-      } catch (error) {
-        console.error('Error executing reCAPTCHA:', error);
-      } finally {
-        setShouldExecute(false);
-      }
-    };
-
-    handleReCaptchaVerify();
-  }, [executeRecaptcha, action, onVerify, shouldExecute]);
-
-  const startRecaptcha = () => {
-    setShouldExecute(true);
-  };
-
+const Recaptcha: React.FC<RecaptchaProps> = ({ children }) => {
   return (
-    <button id="recaptcha-button" onClick={startRecaptcha} type="button" className="hidden">
-      Verificar reCAPTCHA
-    </button>
-  );
-};
-
-export default Recaptcha;
+    <GoogleReCaptchaProvider
+      reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ""}
+    >
+      {children}
+    </GoogleReCaptchaProvider>
+  )
+}
+export default Recaptcha
