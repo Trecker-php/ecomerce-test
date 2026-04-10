@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import Navbar from "../components/navbar/Navbar";
 import { nameRegex, phoneRegex, emailRegex } from '../utils/regex';
 import AlertModal from '../components/alert/AlertModal';
@@ -22,7 +22,15 @@ const ContactDetails = () => {
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
 
-    const [AcuarioTiendas, setAcuarioTiendas] = useState<Array<{ name: string; lat: number; lng: number;desc:string;img:string[] }>>([])
+    const [AcuarioTiendas, setAcuarioTiendas] = useState<tienda[]>([]);
+    type tienda = {
+        id: number;
+        name: string;
+        lat: number;
+        lng: number;
+        desc?: string;
+        img?: string;
+    }
 
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -115,26 +123,25 @@ const ContactDetails = () => {
         verifyToken();
 
     }, []);
-
     useEffect(() => {
         const setAcuario = async () => {
             const data = await getLocationData();
 
-            const filtered = data.map((item: any) => ({
-                name: item.shop_name,
-                lat: parseFloat(item.lat),
-                lng: parseFloat(item.lng),
-                desc: item.description,
-                img: item.img
+            const filtered: tienda[] = data.map((item: any, index: number) => ({
+                id: item.id ?? index,
+                name: item.name ?? 'Default Name',
+                lat: Number(item.lat) ?? 0,
+                lng: Number(item.lng) ?? 0,
+                desc: item.description ?? "",
+                img: item.images,
             }));
-
             setAcuarioTiendas(filtered);
         }
         setAcuario();
     }, [])
-        console.log(AcuarioTiendas, "tiendas de acuario desde use effect")
-
+    
     const destinations = AcuarioTiendas.map(tienda => `${tienda.lat},${tienda.lng}`).join('|');
+    
     function Geocoding() {
         const geocodingAPIloaded = useMapsLibrary("geocoding")
         const [Service, setService] = useState<google.maps.Geocoder>()
@@ -193,10 +200,12 @@ const ContactDetails = () => {
                             background={"bg-acuario-blue"}
                         ></Pin>
                     </AdvancedMarker>
-                    <Directions origin={center} store={{
-                        lat: result?.geometry.location.lat() || 0,
-                        lng: result?.geometry.location.lng() || 0
-                    }}></Directions>
+                    <Directions origin={center} store={
+                        {
+                            lat: result?.geometry.location.lat() ?? 0,
+                            lng: result?.geometry.location.lng() ?? 0,
+                        }
+                    }></Directions>
                     {open && <InfoWindow position={center} >
                         <div className="bg-white w-full rounded-lg shadow-md ">
                             <h2 className="text-md top-0 left-0 font-bold">Tu ubicacion</h2>
@@ -209,7 +218,9 @@ const ContactDetails = () => {
         )
     }
 
+
     function Directions({ origin, store }: { origin: any, store: { lat: number; lng: number } }) {
+    
         const map = useMap()
         const routesLibrary = useMapsLibrary("routes")
         const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService>()
@@ -233,6 +244,8 @@ const ContactDetails = () => {
         const endmarker = document.createElement('div');
         endmarker.className = 'bg-acuario-blue w-14 h-14 rounded-full';
         endmarker.innerHTML = '<div class="bg-white w-2 h-2 rounded-full m-1"> AAAAAAAA</div>';
+
+        const [destionatonposition, setdestinationposition] = useState<google.maps.LatLngLiteral>({ lat: 0, lng: 0 })
 
         useEffect(() => {
             if (!map || !routesLibrary) return;
@@ -261,12 +274,16 @@ const ContactDetails = () => {
                     if (status === google.maps.DirectionsStatus.OK && result) {
                         directionsRenderer.setDirections(result);
                         setroutes(result.routes)
+                        setdestinationposition({ lat: destinationPos.lat, lng: destinationPos.lng })
+                        console.log(destinationPos, "Posnormal")
 
                         const marker = new google.maps.marker.AdvancedMarkerElement({
                             position: destinationPos,
                             map: map,
-                            title: AcuarioTiendas.find(t => t.lat === destinationPos.lat && t.lng === destinationPos.lng)?.name || "Acuario test" ,
+                            title: "",
                         });
+                        
+
 
                         const infowindow = new google.maps.InfoWindow({
                             content: `<div class="bg-white w-1/2 right-0 top-0 h-1/2 rounded-lg shadow-md p-2">
@@ -284,8 +301,6 @@ const ContactDetails = () => {
                             });
                         });
 
-                        setShopName(marker.title || "")
-
                         const anim = result.routes[0].overview_path
                         animateroute(anim)
                     } else {
@@ -294,6 +309,7 @@ const ContactDetails = () => {
                 }
             );
         }, [directionsService, directionsRenderer, center, closest])
+
         if (!legs) return null
 
 
@@ -318,12 +334,7 @@ const ContactDetails = () => {
                     <p>Distancia: {legs.distance?.text}</p>
                     <p>Llegas en: {legs.duration?.text} caminando</p>
                 </div>
-                <div className='absolute top-0 left-0 end-0 mr-6 w-1/4 h-full rounded-sm shadow-lg p-6 bg-white font-bold'>
-                    <img className='top-0 w-full' src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZaLeehs-xqPTYNwgW-Y5zwM-Ek1KcSE3LsA&s'></img>
-                    <h1>{ShopName}</h1>
-
-
-                </div>
+             
             </div>
         )
 

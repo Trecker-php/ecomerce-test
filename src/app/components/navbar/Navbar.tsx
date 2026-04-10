@@ -25,9 +25,14 @@ const Navbar = () => {
     const [listDic, setListDic] = useState<string | null>(null);
 
     const [role,setrole] = useState <string | null>(null)
+
     const cartLength = async () => {
         if (token) {
             const cartItems = await getCart(token || '');
+            if(cartItems.error){
+                setCount(0);
+                return;
+            }
             if(cartItems.data.length > 0){
             setCount(cartItems.data.reduce((total: number, item: any) => total + item.product_uom_qty, 0))
             }
@@ -37,7 +42,6 @@ const Navbar = () => {
         }
     };
     
-
     useEffect(() => {
         setCounter(localStorage.getItem("counter"));
         setListDic(localStorage.getItem("listDic"));

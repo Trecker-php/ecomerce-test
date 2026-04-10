@@ -77,12 +77,12 @@ export default function MainPage() {
     return (
         <GoogleReCaptchaProvider reCaptchaKey="6LdOv1wqAAAAAKA2NsUS11karI6W6cnTrKCIoJ0s">
             <div className="flex flex-col items-center min-h-screen bg-white p-4">
-                <div className="w-full max-w-md">
-                    <div className="flex justify-center space-x-4 mb-8">
-                        <img src="/assets/logo-acuario.png" alt="Logo de pinturas acuario del norte" width="200" height="24" />
+                <div className="w-full max-w-lg p-8 mt-4 rounded ">
+                    <div className="flex top-0 left-0 space-x-4 mb-8">
+                        <img src="/assets/logo-acuario.png" alt="Logo de pinturas acuario del norte" width="150" height="24" />
                     </div>
 
-                    <h2 className="text-2xl font-bold text-center mb-6">
+                    <h2 className="text-2xl font-inter mb-6">
                         Introduce tu dirección de correo electrónico para unirte o iniciar sesión.
                     </h2>
 
@@ -91,10 +91,12 @@ export default function MainPage() {
                     </div>
 
                     <form onSubmit={handleSubmit}>
+                        <label className='bg-white  text-xs absolute -mt-2 px-2 ml-2'>
+                            Correo Electrónico
+                        </label>
                         <input
                             type="email"
-                            placeholder="Correo electrónico"
-                            className="w-full p-3 border border-gray-300 rounded mb-4"
+                            className="w-full p-3 border border-gray-300 rounded-lg mb-4  focus:border-blue-500 focus:outline-none"
                             value={email}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleEmailChange(e)}
                             required
@@ -102,13 +104,13 @@ export default function MainPage() {
 
                         <Recaptcha action="login" onVerify={handleVerify} />
 
-                        <button type="submit" className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 transition duration-300 mb-4">
+                        <button type="submit" className="w-full btn btn-blue py-3 rounded font-bold hover:bg-gray-800 transition duration-300 mb-4">
                             Continuar
                         </button>
                     </form>
 
                     <Link href="/">
-                        <button className="w-full bg-gray-300 text-black py-3 rounded font-bold hover:bg-gray-400 transition duration-300">
+                        <button className="w-full bg-gray-300 btn text-black py-3 rounded font-bold hover:bg-gray-400 transition duration-300">
                             Volver
                         </button>
                     </Link>
