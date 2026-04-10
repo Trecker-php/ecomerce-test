@@ -38,7 +38,7 @@ import { InspectorModule } from './external-api/inspector-tempora/inspector.modu
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: 'localhost',
+      host: 'postgres',
       port: 5432,
       username: 'dev',
       password: '1234',

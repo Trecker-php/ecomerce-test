@@ -1,0 +1,30 @@
+services:
+  nestjs:
+    depends_on:
+      - postgres
+    image: nestjs-dev
+    build: .
+    ports:
+      - "3030:3030"
+    volumes:
+      - .:/app             
+      - /app/node_modules
+      - /app/src  
+    environment:
+      - NODE_ENV=development
+    command: npm start dev
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: e-commerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./mibase.sql:/docker-entrypoint-initdb.d/mibase.sql:ro
+      - ./init-roles.sql:/docker-entrypoint-initdb.d/init-roles.sql:ro
+
+volumes:
+  postgres_data:

@@ -28,7 +28,7 @@ export class AlmacenService {
         }
 
         return axios.create({
-            baseURL: 'https://db96d690ad3a3a6e.ngrok.app/api/',
+            baseURL: 'https://test.pintacuario.mx/api',
             headers: headers,
         });
     }

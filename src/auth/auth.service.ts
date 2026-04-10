@@ -331,7 +331,6 @@ export class AuthService {
     async register(createUserDto: CreateUserDto, code: string): Promise<any> {
         try {
 
-
             // const isPhoneExist = await this.userRepository.findOne({ where: { phone: createUserDto.phone } });
 
             // if (isPhoneExist) {
@@ -388,7 +387,7 @@ export class AuthService {
 
             const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
             const user = this.userRepository.create({ ...createUserDto, password: hashedPassword });
-
+            
             const userForExternalApi = {
                 name: user.name,
                 username: user.username,
@@ -399,9 +398,8 @@ export class AuthService {
 
             let response: any;
             let response_user: any;
-
+            
             response = await this.ClientesService.postClient(userForExternalApi);
-
             if (!response) {
                 return {
                     success: false,
@@ -446,6 +444,7 @@ export class AuthService {
                 success: false,
                 message: 'Error creating user',
                 m: error.message,
+                
             }
         }
     }
